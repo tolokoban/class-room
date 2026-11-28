@@ -91,7 +91,8 @@ Every background color has a matching foreground `on-` variable.
 - Shades: `-1` (darkest) … `-9` (lightest), e.g. `--theme-color-primary-5`.
 - Pair them: `background: var(--theme-color-primary-5); color: var(--theme-color-on-primary-5);`
 - App-specific extras (in `src/index.css`): `--theme-color-screen`,
-  `--theme-color-primary`, `--theme-color-primary-light`, `--theme-color-primary-dark`.
+  `--theme-color-primary`, `--theme-color-primary-light`, `--theme-color-primary-dark`,
+  `--theme-color-folder`, `--theme-color-folder-dark` (yellow folders of the file explorers, see `FileIcon`).
 - Page background: `neutral-1`.
 
 Typical usage (see `LayoutSection`):

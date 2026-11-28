@@ -69,51 +69,88 @@ const DE: typeof FR = {
   all50303: "Sie sind nicht der Eigentümer dieser Datei.",
   all50304: "Datenbankfehler beim Löschen der Datei.",
 
-  // file/list
-  all50401: "Ungültige Daten.",
-  all50402: "Diese Klasse existiert nicht.",
-  all50403: "Sie sind nicht der Eigentümer dieser Klasse.",
-
   // file/notes-get
   all50601: "Ungültige Daten.",
   all50602: "Diese Klasse existiert nicht.",
   all50603: "Sie sind nicht der Eigentümer dieser Klasse.",
-  all50604: "Der Inhalt der Notizen fehlt auf dem Server.",
 
   // file/notes-set
   all50701: "Ungültige Daten.",
   all50702: "Diese Klasse existiert nicht.",
   all50703: "Sie sind nicht der Eigentümer dieser Klasse.",
   all50704: "Datenbankfehler beim Speichern der Notizen.",
-  all50705: "Die Notizen können nicht auf dem Server gespeichert werden.",
 
   // file/upload-init
   all50801: "Ungültige Daten.",
-  all50802: "Diese Klasse existiert nicht.",
+  all50802: "Dieser Ordner existiert nicht.",
   all50803: "Diese Datei existiert nicht.",
-  all50804: "Sie sind nicht der Eigentümer dieser Klasse.",
+  all50804: "Sie sind nicht der Eigentümer dieses Ordners.",
   all50805:
-    "Eine andere Datei in dieser Klasse hat bereits diesen Namen. Um eine Datei zu ersetzen, verwenden Sie ihre Schaltfläche zum Ersetzen.",
-  all50806: "Der Name „notes.md“ ist für die Notizen der Klasse reserviert.",
-  all50807: "Die neue Datei muss vom gleichen Typ sein wie die ersetzte Datei.",
+    "Eine Datei oder ein Ordner mit diesem Namen existiert bereits in diesem Ordner. Um eine Datei zu ersetzen, verwenden Sie die Schaltfläche „Ersetzen“.",
+  all50807: "Die neue Datei muss denselben Typ haben wie die ersetzte.",
   all50808: "Die Datei ist zu groß (höchstens 100 MB).",
   all50809:
-    "Nicht genug Speicherplatz auf dem Server, oder die Datei kann nicht gespeichert werden.",
+    "Nicht genügend Speicherplatz auf dem Server, oder die Datei kann nicht gespeichert werden.",
   all50810: "Datenbankfehler beim Hochladen der Datei.",
 
   // file/upload-chunk
   all50901: "Ungültige Daten.",
   all50902: "Dieser Upload existiert nicht (oder ist abgelaufen).",
-  all50903: "Ungültiger Teil der Datei.",
+  all50903: "Ungültiger Dateiteil.",
   all50904: "Die Datei kann nicht auf dem Server gespeichert werden.",
 
   // file/upload-complete
   all51001: "Ungültige Daten.",
   all51002: "Dieser Upload existiert nicht (oder ist abgelaufen).",
-  all51003: "Teile der Datei fehlen.",
-  all51004: "Eine andere Datei in dieser Klasse hat bereits diesen Namen.",
+  all51003: "Einige Teile der Datei fehlen.",
+  all51004: "Eine Datei oder ein Ordner mit diesem Namen existiert bereits in diesem Ordner.",
   all51005: "Die Datei kann nicht auf dem Server gespeichert werden.",
   all51006: "Datenbankfehler beim Speichern der Datei.",
+
+  // file/folder-create
+  all51201: "Ungültige Daten.",
+  all51202: "Der übergeordnete Ordner existiert nicht.",
+  all51203: "Sie sind nicht der Eigentümer des übergeordneten Ordners.",
+  all51204: "Hier gibt es bereits eine Datei oder einen Ordner mit diesem Namen.",
+  all51205: "Datenbankfehler beim Erstellen des Ordners.",
+
+  // file/folder-update
+  all51301: "Ungültige Daten.",
+  all51302: "Dieser Ordner existiert nicht.",
+  all51303: "Sie sind nicht der Eigentümer dieses Ordners.",
+  all51304: "Hier gibt es bereits eine Datei oder einen Ordner mit diesem Namen.",
+  all51305:
+    "Ein Ordner kann nicht in sich selbst oder in einen seiner Unterordner verschoben werden.",
+  all51306: "Datenbankfehler beim Ändern des Ordners.",
+
+  // file/folder-delete
+  all51401: "Ungültige Daten.",
+  all51402: "Dieser Ordner existiert nicht.",
+  all51403: "Sie sind nicht der Eigentümer dieses Ordners.",
+  all51404: "Datenbankfehler beim Löschen des Ordners.",
+
+  // file/folder-assign
+  all51501: "Ungültige Daten.",
+  all51502: "Dieser Ordner oder eine dieser Klassen existiert nicht.",
+  all51503: "Sie sind nicht der Eigentümer dieses Ordners oder einer dieser Klassen.",
+  all51504: "Datenbankfehler beim Zuweisen des Ordners.",
+
+  // file/update
+  all51601: "Ungültige Daten.",
+  all51602: "Diese Datei oder dieser Ordner existiert nicht.",
+  all51603: "Sie sind nicht der Eigentümer dieser Datei oder dieses Ordners.",
+  all51604: "Hier gibt es bereits eine Datei oder einen Ordner mit diesem Namen.",
+  all51605: "Fehler beim Ändern der Datei.",
+
+  // file/classroom-tree
+  all51701: "Ungültige Daten.",
+  all51702: "Diese Klasse existiert nicht.",
+  all51703: "Sie haben keinen Zugriff auf die Dateien dieser Klasse.",
+
+  // file/version
+  all51801: "Ungültige Daten.",
+  all51802: "Diese Klasse existiert nicht.",
+  all51803: "Sie haben keinen Zugriff auf diese Dateien.",
   // room/enter, room/check, room/seats, room/kick, class/update, written/*
   all20301: "Ungültige Daten.",
   all20302: "Diese Klasse existiert nicht.",

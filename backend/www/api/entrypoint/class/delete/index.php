@@ -7,7 +7,8 @@ $ROLE = "teacher";
 
 /**
  * Delete a class room owned by the current user,
- * with all its activity results and files (including the files uploaded by the students).
+ * with all its activity results, its notes and the files uploaded by the students.
+ * The folders of the file library assigned to it are kept: only their assignments are removed.
  *
  * @param mixed $input
  * ```ts
@@ -45,10 +46,6 @@ function entrypoint($input)
         return -20403;
     }
 
-    // The rows of table `files` are deleted by cascade, but not their content.
-    $stmt = $DB->query("SELECT `id`, `name` FROM `{$DB->table("files")}` WHERE `classroom` = ?", $id);
-    $files = $stmt === false ? [] : $stmt->fetchAll();
-
     try {
         // The rows would be deleted by cascade, but not the content of the files.
         deleteUploads("`a`.`classroom` = ?", $id);
@@ -63,9 +60,8 @@ function entrypoint($input)
         return -20404;
     }
 
-    foreach ($files as $file) {
-        deleteFileContent(getFilePath((int) $file["id"], $file["name"]));
-    }
+    // The folders assigned to this class room are not visible in it anymore.
+    bumpFilesVersion($user["id"]);
 
     return 0;
 }

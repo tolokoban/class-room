@@ -1,24 +1,22 @@
 <?php
 require_once __DIR__ . "/../../../db.php";
-require_once __DIR__ . "/../../../activity.php";
-require_once __DIR__ . "/../../../class.php";
 require_once __DIR__ . "/../../../file.php";
 
 $ROLE = "teacher";
 
 /**
- * Step 1 of 3 of the upload of a file in a class room owned by the current user.
+ * Step 1 of 3 of the upload of a file in the library of the current user.
  * Then, the content is sent by chunks with `file/upload-chunk`,
  * and the upload is finalized with `file/upload-complete`.
  *
- * Give `classroomCode` to add a new file, or `fileId` to replace an existing one
+ * Give `folderId` to add a new file, or `fileId` to replace an existing one
  * (its content and its name; the mime type must stay the same).
  *
  * @param mixed $input
  * ```ts
  * {
- *   classroomCode?: string // Field `code` of table `class` (new file).
- *   fileId?: number // Field `id` of table `files` (replaced file).
+ *   folderId?: number // Field `id` of table `folder` (new file).
+ *   fileId?: number // Field `id` of table `folder_file` (replaced file).
  *   name: string // Name of the file, with its extension. Any folder is removed.
  *   size: number // Size of the file in bytes.
  *   mime: string // Mime type given by the browser.
@@ -27,11 +25,10 @@ $ROLE = "teacher";
  * @return mixed In case of success: `{ uploadId: number, chunkSize: number }`
  * where `chunkSize` is the maximum size (in bytes) of a chunk. Otherwise:
  * * -50801: Invalid input.
- * * -50802: There is no class room with this code.
+ * * -50802: There is no folder with this ID.
  * * -50803: There is no file with this ID.
- * * -50804: You are not the owner of this class room.
- * * -50805: There is already another file with this name in this class room.
- * * -50806: This name is reserved (see `NOTES_FILE_NAME`), or the replaced file is the notes of the class room.
+ * * -50804: You are not the owner of this folder or file.
+ * * -50805: There is already another file or folder with this name in this folder.
  * * -50807: The mime type is not the same as the one of the replaced file.
  * * -50808: The file is too large (see `FILE_MAX_SIZE`).
  * * -50809: Not enough space on the server, or unable to store the file (reported in the logs).
@@ -41,21 +38,18 @@ function entrypoint($input)
 {
     global $DB;
 
-    $classroomCode = $input["classroomCode"] ?? null;
+    $folderId = $input["folderId"] ?? null;
     $fileId = $input["fileId"] ?? null;
     $name = sanitizeFileName($input["name"] ?? null);
     $size = $input["size"] ?? null;
-    // Exactly one of `classroomCode` and `fileId`.
-    if (isNonEmptyString($classroomCode) === is_int($fileId) || $name === false || !is_int($size)) {
+    // Exactly one of `folderId` and `fileId`.
+    if (is_int($folderId) === is_int($fileId) || $name === false || !is_int($size)) {
         error_log("[file/upload-init] Invalid input.");
         return -50801;
     }
     $mime = normalizeMime($input["mime"] ?? null);
 
-    if (isReservedFileName($name)) {
-        error_log("[file/upload-init] The name \"$name\" is reserved.");
-        return -50806;
-    }
+    // Prepared for a future quota: this is the only place where the size of a file is accepted.
     if ($size < 0 || $size > FILE_MAX_SIZE) {
         error_log("[file/upload-init] Invalid size: $size bytes.");
         return -50808;
@@ -63,7 +57,7 @@ function entrypoint($input)
 
     $user = $_SESSION["USER"];
     if (is_int($fileId)) {
-        $file = findFile($fileId);
+        $file = findLibraryFile($fileId);
         if ($file === false) {
             error_log("[file/upload-init] File #{$fileId} does not exist.");
             return -50803;
@@ -72,30 +66,26 @@ function entrypoint($input)
             error_log("[file/upload-init] User \"{$user["login"]}\" is not the owner of file #{$fileId}.");
             return -50804;
         }
-        if (isReservedFileName($file["name"])) {
-            error_log("[file/upload-init] File #{$fileId} holds the notes of class room #{$file["classroom"]}.");
-            return -50806;
-        }
         if ($mime !== $file["mime"]) {
             error_log("[file/upload-init] Mime type mismatch for file #{$fileId}: \"$mime\" instead of \"{$file["mime"]}\".");
             return -50807;
         }
-        $classroomId = $file["classroom"];
+        $targetFolder = $file["folder"];
     } else {
-        $class = findClassByCode($classroomCode);
-        if ($class === false) {
-            error_log("[file/upload-init] Class room \"$classroomCode\" does not exist.");
+        $folder = findFolder($folderId);
+        if ($folder === false) {
+            error_log("[file/upload-init] Folder #{$folderId} does not exist.");
             return -50802;
         }
-        if ($class["user"] !== $user["id"]) {
-            error_log("[file/upload-init] User \"{$user["login"]}\" is not the owner of class room \"$classroomCode\".");
+        if ($folder["user"] !== $user["id"]) {
+            error_log("[file/upload-init] User \"{$user["login"]}\" is not the owner of folder #{$folderId}.");
             return -50804;
         }
-        $classroomId = $class["id"];
+        $targetFolder = $folderId;
     }
 
-    if (isFileNameUsed($classroomId, $name, $fileId)) {
-        error_log("[file/upload-init] Another file is already called \"$name\" in class room #$classroomId.");
+    if (isLibraryNameUsed($user["id"], $targetFolder, $name, null, $fileId)) {
+        error_log("[file/upload-init] The name \"$name\" is already used in folder #$targetFolder.");
         return -50805;
     }
 
@@ -113,9 +103,10 @@ function entrypoint($input)
 
     try {
         $DB->query(
-            "INSERT INTO `{$DB->table("file_upload")}` (`classroom`, `file`, `name`, `mime`, `size`, `time`)
-             VALUES (?, ?, ?, ?, ?, ?)",
-            $classroomId,
+            "INSERT INTO `{$DB->table("folder_upload")}` (`user`, `folder`, `file`, `name`, `mime`, `size`, `time`)
+             VALUES (?, ?, ?, ?, ?, ?, ?)",
+            $user["id"],
+            is_int($fileId) ? null : $folderId,
             $fileId,
             $name,
             $mime,
@@ -132,7 +123,7 @@ function entrypoint($input)
     $dir = dirname($path);
     if ((!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) || @file_put_contents($path, "") === false) {
         error_log("[file/upload-init] Unable to create \"$path\".");
-        $DB->query("DELETE FROM `{$DB->table("file_upload")}` WHERE `id` = ?", $uploadId);
+        $DB->query("DELETE FROM `{$DB->table("folder_upload")}` WHERE `id` = ?", $uploadId);
         return -50809;
     }
 

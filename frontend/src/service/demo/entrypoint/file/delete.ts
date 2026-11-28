@@ -1,20 +1,21 @@
 import { DemoContext, field, isInt } from "../../context";
-import { findFile, getFileApiUrl } from "../../lib/file";
-import { forgetDemoUrl } from "../../urls";
+import { bumpFilesVersion, findLibraryFile, forgetFileUrls } from "../../lib/file";
 
 /**
  * Translation of `backend/www/api/entrypoint/file/delete/index.php`.
- * The content is deleted with the row.
+ * The uploads replacing this file and the content are deleted by cascade
+ * (instead of `deleteFolderUploads()` and `deleteFileContent()`).
  */
 export default async function fileDelete(input: unknown, ctx: DemoContext): Promise<unknown> {
   const fileId = field(input, "fileId");
   if (!isInt(fileId)) return -50301;
 
-  const file = await findFile(ctx, fileId);
+  const file = await findLibraryFile(ctx, fileId);
   if (file === false) return -50302;
   if (file.user !== ctx.user.id) return -50303;
 
-  await ctx.db.delete("files", fileId);
-  forgetDemoUrl(getFileApiUrl(fileId));
+  await ctx.db.delete("folder_file", fileId);
+  forgetFileUrls([fileId]);
+  await bumpFilesVersion(ctx, ctx.user.id);
   return true;
 }

@@ -143,7 +143,8 @@ export function registerBuiltins(interp: Interpreter) {
     }
     return list(...result);
   });
-  const removeIf = (keep: boolean): Builtin =>
+  const removeIf =
+    (keep: boolean): Builtin =>
     async ([pred, x, ...rest]) => {
       const { key } = keywords(rest);
       const result: Value[] = [];
@@ -231,19 +232,38 @@ export function registerBuiltins(interp: Interpreter) {
       ? divide(1, num(first))
       : rest.reduce<number>((acc, x) => divide(acc, num(x)), num(first));
   });
-  const compare = (test: (a: number, b: number) => boolean): Builtin =>
+  const compare =
+    (test: (a: number, b: number) => boolean): Builtin =>
     (args) => {
       for (let i = 0; i < args.length - 1; i++) {
         if (!test(num(args[i]), num(args[i + 1]))) return NIL;
       }
       return T;
     };
-  def("=", compare((a, b) => a === b));
-  def("/=", compare((a, b) => a !== b));
-  def("<", compare((a, b) => a < b));
-  def(">", compare((a, b) => a > b));
-  def("<=", compare((a, b) => a <= b));
-  def(">=", compare((a, b) => a >= b));
+  def(
+    "=",
+    compare((a, b) => a === b),
+  );
+  def(
+    "/=",
+    compare((a, b) => a !== b),
+  );
+  def(
+    "<",
+    compare((a, b) => a < b),
+  );
+  def(
+    ">",
+    compare((a, b) => a > b),
+  );
+  def(
+    "<=",
+    compare((a, b) => a <= b),
+  );
+  def(
+    ">=",
+    compare((a, b) => a >= b),
+  );
   def("MIN", (args) => Math.min(...args.map(num)));
   def("MAX", (args) => Math.max(...args.map(num)));
   def("ABS", ([x]) => Math.abs(num(x)));
@@ -286,12 +306,13 @@ export function registerBuiltins(interp: Interpreter) {
   def("MAKE-HASH-TABLE", (args) => {
     const index = args.findIndex((x) => x instanceof LispSymbol && x.name === ":TEST");
     const test = index < 0 ? NIL : args[index + 1];
-    const name = test instanceof LispFunction ? test.name : test instanceof LispSymbol ? test.name : "";
+    const name =
+      test instanceof LispFunction ? test.name : test instanceof LispSymbol ? test.name : "";
     return new HashTable(name === "EQUAL" || name === "EQUALP" ? "equal" : "eql");
   });
   def("GETHASH", ([key, table, fallback]) => {
     const [value, found] = hashTable(table).get(key);
-    return new MultipleValues([found ? value : fallback ?? NIL, bool(found)]);
+    return new MultipleValues([found ? value : (fallback ?? NIL), bool(found)]);
   });
   def("REMHASH", ([key, table]) => bool(hashTable(table).delete(key)));
   def("CLRHASH", ([table]) => {
@@ -477,7 +498,8 @@ function convertCase(text: string, params: string): string {
   const at = params.includes("@");
   const lower = text.toLowerCase();
   if (colon && at) return text.toUpperCase();
-  if (colon) return lower.replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_, sep, c) => sep + c.toUpperCase());
+  if (colon)
+    return lower.replace(/(^|[^\p{L}\p{N}])(\p{L})/gu, (_, sep, c) => sep + c.toUpperCase());
   if (at) return lower.replace(/\p{L}/u, (c) => c.toUpperCase());
   return lower;
 }

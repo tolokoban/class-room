@@ -1,0 +1,49 @@
+div.page {
+  position: absolute;
+  inset: 0;
+  padding: 1em;
+  overflow: auto;
+  /* Two columns on large screens, two blocks one below the other on small ones. */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 1em;
+
+  > section {
+    flex: 1 1 min(16em, 100%);
+    max-width: 26em;
+    border-radius: 0.25em;
+    overflow: hidden;
+    background: var(--theme-color-primary-3);
+    color: var(--theme-color-on-primary-3);
+
+    > header {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.125em 0.5em;
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+      font-weight: bold;
+    }
+
+    > div {
+      padding: 0.5em;
+    }
+  }
+
+  > :last-child:not(section) {
+    flex: 3 1 min(24em, 100%);
+    max-width: 60em;
+  }
+
+  p.error {
+    margin: 0;
+    padding: 0.5em;
+    border-radius: 0.25em;
+    background: var(--theme-color-error);
+    color: var(--theme-color-on-error);
+  }
+}

@@ -1,13 +1,11 @@
 <?php
 require_once __DIR__ . "/../../../db.php";
 require_once __DIR__ . "/../../../activity.php";
-require_once __DIR__ . "/../../../file.php";
 
 $ROLE = "teacher";
 
 /**
- * Get the Markdown notes of a class room owned by the current user.
- * They are stored as the file `NOTES_FILE_NAME` of this class room.
+ * Get the Markdown notes of a class room owned by the current user (table `notes`).
  *
  * @param mixed $input
  * ```ts
@@ -20,10 +18,11 @@ $ROLE = "teacher";
  * * -50601: Invalid input.
  * * -50602: There is no class room with this code.
  * * -50603: You are not the owner of this class room.
- * * -50604: The content of the notes is missing on the server (reported in the logs).
  */
 function entrypoint($input)
 {
+    global $DB;
+
     $classroomCode = $input["classroomCode"] ?? null;
     if (!isNonEmptyString($classroomCode)) {
         error_log("[file/notes-get] Invalid input.");
@@ -42,17 +41,7 @@ function entrypoint($input)
         return -50603;
     }
 
-    $notes = findNotesFile($class["id"]);
-    if ($notes === false) {
-        return "";
-    }
-
-    $path = getFilePath($notes["id"], $notes["name"]);
-    $content = is_file($path) ? file_get_contents($path) : false;
-    if ($content === false) {
-        error_log("[file/notes-get] Missing content for the notes of class room \"$classroomCode\": \"$path\".");
-        return -50604;
-    }
-
-    return $content;
+    $stmt = $DB->query("SELECT `content` FROM `{$DB->table("notes")}` WHERE `classroom` = ?", $class["id"]);
+    $row = $stmt === false ? false : $stmt->fetch();
+    return $row === false ? "" : $row["content"];
 }

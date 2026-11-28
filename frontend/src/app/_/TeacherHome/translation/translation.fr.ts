@@ -8,6 +8,7 @@ const FR = {
   deleteConfirm: "Supprimer la salle de classe et tous les résultats d'activités ?",
   deleted: "La classe « $1 » a été supprimée.",
   written: "Mes productions écrites",
+  files: "Ma bibliothèque de fichiers",
 } satisfies Record<string, string>;
 
 export default FR;

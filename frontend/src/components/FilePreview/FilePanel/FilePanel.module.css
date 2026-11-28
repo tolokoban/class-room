@@ -1,0 +1,48 @@
+section.filePanel {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.25em;
+  overflow: hidden;
+  background: var(--theme-color-primary-3);
+  color: var(--theme-color-on-primary-3);
+
+  > header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    padding: 0.5em;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+
+    > strong {
+      overflow-wrap: anywhere;
+    }
+
+    > small {
+      opacity: 0.8;
+    }
+
+    > div {
+      display: flex;
+      gap: 0.5em;
+      margin-left: auto;
+    }
+  }
+
+  > div {
+    padding: 0.5em;
+    min-width: 0;
+
+    > p {
+      margin: 0;
+    }
+
+    > p.error {
+      background: var(--theme-color-error);
+      color: var(--theme-color-on-error);
+      padding: 0.5em;
+      border-radius: 0.25em;
+    }
+  }
+}

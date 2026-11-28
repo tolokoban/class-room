@@ -57,6 +57,9 @@ body>canvas#canvas {
     --theme-color-primary: #d70;
     --theme-color-primary-light: #f92;
     --theme-color-primary-dark: #740;
+    /* Folders of the file explorers (see `FileIcon`). */
+    --theme-color-folder: #eb3;
+    --theme-color-folder-dark: #a71;
 }
 
 progress[value] {

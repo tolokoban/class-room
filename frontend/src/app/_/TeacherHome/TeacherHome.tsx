@@ -1,5 +1,6 @@
 import {
   IconAdd,
+  IconBook,
   IconEdit,
   Theme,
   ViewButton,
@@ -65,6 +66,9 @@ export function TeacherHome({ className }: TeacherHomeProps) {
       </section>
       <ViewButton variant="text" icon={IconEdit} onClick="#/teacher/written">
         {tr.written}
+      </ViewButton>
+      <ViewButton variant="text" icon={IconBook} onClick="#/teacher/files">
+        {tr.files}
       </ViewButton>
     </div>
   );

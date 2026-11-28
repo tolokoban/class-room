@@ -1,0 +1,34 @@
+li.fileNode {
+  list-style: none;
+  /* Aligned with the names of the folders, which have a chevron. */
+  padding-left: 1.25em;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    width: 100%;
+    border: none;
+    border-radius: 0.25em;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.125em 0.25em;
+    text-align: left;
+
+    &:hover {
+      background: var(--theme-color-neutral-3);
+      color: var(--theme-color-on-neutral-3);
+    }
+
+    &.selected {
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+    }
+
+    > span {
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -25,17 +25,19 @@ describe("demo/class", () => {
   it("should delete by cascade the rows referencing a class room", async () => {
     const { ctx, call } = makeTestContext();
     const classroom = Number(await call("class/add", { code: "A", name: "Alpha" }));
-    const fileId = await ctx.db.insert("files", {
-      classroom,
-      name: "a.txt",
-      size: 1,
-      mime: "text/plain",
-    });
-    await ctx.db.setContent("files", fileId, new Blob(["a"]));
+    const { folderId } = (await call("file/folder-create", { parent: null, name: "Docs" })) as {
+      folderId: number;
+    };
+    expect(await call("file/folder-assign", { folderId, classrooms: [classroom] })).toBe(0);
+    expect(await call("file/notes-set", { classroomCode: "A", content: "# Notes" })).toBe(0);
     await ctx.db.put("seat", { classroom, computer: "c1", nickname: "Bob", time: 0 });
+    const version = await call("file/version");
     await call("class/delete", { id: classroom });
-    expect(await ctx.db.all("files")).toEqual([]);
     expect(await ctx.db.all("seat")).toEqual([]);
-    expect(await ctx.db.getContent("files", fileId)).toBeUndefined();
+    expect(await ctx.db.all("notes")).toEqual([]);
+    expect(await ctx.db.all("folder_assignment")).toEqual([]);
+    // The folders are kept, but the pages showing them must be refreshed.
+    expect(await ctx.db.all("folder")).toHaveLength(1);
+    expect(await call("file/version")).toBe(Number(version) + 1);
   });
 });

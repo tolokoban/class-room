@@ -1,0 +1,11 @@
+div.textPreview {
+  min-width: 0;
+
+  > p.notice {
+    margin: 0 0 0.5em 0;
+    padding: 0.5em;
+    border-radius: 0.25em;
+    background: var(--theme-color-secondary-5);
+    color: var(--theme-color-on-secondary-5);
+  }
+}

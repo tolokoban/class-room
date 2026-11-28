@@ -1,7 +1,7 @@
-import FR from "./translation.fr"
+import FR from "./translation.fr";
 
 const DE: typeof FR = {
-    back: "Zurück",
-}
+  back: "Zurück",
+};
 
-export default DE
+export default DE;

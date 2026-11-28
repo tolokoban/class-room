@@ -1,1 +1,1 @@
-export { default } from "./SelectLanguage"
+export { default } from "./SelectLanguage";

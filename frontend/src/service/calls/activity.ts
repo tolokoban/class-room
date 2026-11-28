@@ -62,7 +62,9 @@ export interface ActivityResultAllInput {
 /** The results per student's nickname. */
 export type ActivityResultAllOutput = Record<string, string>;
 
-export async function activityResultAll(input: ActivityResultAllInput): Promise<ActivityResultAllOutput> {
+export async function activityResultAll(
+  input: ActivityResultAllInput,
+): Promise<ActivityResultAllOutput> {
   const result = await api("activity/result-all", input);
   throwIfError(result, {
     [ApiError.ACTIVITY_RESULT_ALL_INVALID_INPUT]: "Invalid input.",
@@ -129,7 +131,8 @@ export async function activityCurrentSet(input: ActivityCurrentSetInput): Promis
     [ApiError.ACTIVITY_CURRENT_SET_INVALID_INPUT]: "Invalid input.",
     [ApiError.ACTIVITY_CURRENT_SET_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
     [ApiError.ACTIVITY_CURRENT_SET_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
-    [ApiError.ACTIVITY_CURRENT_SET_DATABASE_ERROR]: "Database error while setting the current activity.",
+    [ApiError.ACTIVITY_CURRENT_SET_DATABASE_ERROR]:
+      "Database error while setting the current activity.",
   });
 }
 

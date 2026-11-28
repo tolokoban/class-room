@@ -4,7 +4,6 @@ import { SectionHeader } from "@/components/SectionHeader";
 import { TeacherOnly } from "@/components/TeacherOnly";
 import { isTeacher, State } from "@/state";
 
-import { ClassroomFiles } from "./_/ClassroomFiles";
 import { ClassroomNotes } from "./_/ClassroomNotes";
 import { ClassroomStudents } from "./_/ClassroomStudents";
 import { CurrentActivity } from "./_/CurrentActivity";
@@ -46,11 +45,6 @@ export default function Page() {
           classroom={classroom}
           expanded={section.isExpanded("students")}
           onToggle={() => section.toggle("students")}
-        />
-        <ClassroomFiles
-          classroom={classroom}
-          expanded={section.isExpanded("files")}
-          onToggle={() => section.toggle("files")}
         />
         {/* The key resets the draft of the notes when the class room changes. */}
         <ClassroomNotes

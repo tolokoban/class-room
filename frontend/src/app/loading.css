@@ -1,7 +1,13 @@
 @keyframes anim_Loading_699fpq6nb {
-  0% { transform: scale(1); }
-  50% { transform: scale(2); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 div.Loading_699fpq6nb {

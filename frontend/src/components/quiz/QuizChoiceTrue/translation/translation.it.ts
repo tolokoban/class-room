@@ -1,8 +1,8 @@
-import FR from "./translation.fr"
+import FR from "./translation.fr";
 
 const IT: typeof FR = {
-    prefix: "È",
-    value: "VERO",
-}
+  prefix: "È",
+  value: "VERO",
+};
 
-export default IT
+export default IT;

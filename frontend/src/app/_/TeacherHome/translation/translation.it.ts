@@ -10,6 +10,7 @@ const IT: typeof FR = {
   deleteConfirm: "Eliminare la classe e tutti i risultati delle attività?",
   deleted: "La classe «$1» è stata eliminata.",
   written: "Le mie produzioni scritte",
+  files: "La mia biblioteca di file",
 };
 
 export default IT;

@@ -1,1 +1,1 @@
-export * from "./StudentLogin"
+export * from "./StudentLogin";

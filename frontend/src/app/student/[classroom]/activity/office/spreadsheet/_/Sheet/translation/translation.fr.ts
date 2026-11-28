@@ -23,6 +23,7 @@ const FR = {
   errSyntax: "#ERREUR!",
   formula: "Contenu de la cellule active",
   guessFormula: "Il faut deviner cette formule...",
+  revealFormula: "Cliquer pour afficher la formule (enseignant uniquement)",
   copy: "Copier",
   paste: "Coller",
 } satisfies Record<string, string>;

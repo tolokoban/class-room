@@ -1,1 +1,1 @@
-export * from "./Risk"
+export * from "./Risk";

@@ -28,9 +28,17 @@ export function getKey(table: TableName, row: Row): Key {
 }
 
 const DB_NAME = "class-room-demo";
-/** Increase it whenever a table is added: `upgradeneeded` creates the missing stores. */
-const DB_VERSION = 2;
+/**
+ * Increase it whenever a table is added or removed: `upgradeneeded` creates the missing
+ * stores and deletes the obsolete ones (see `OBSOLETE_TABLES`).
+ */
+const DB_VERSION = 3;
 const CONTENTS = "contents";
+/**
+ * Stores of the previous versions that do not exist anymore. Their rows and contents
+ * are simply dropped: there is no data migration in demo mode.
+ */
+const OBSOLETE_TABLES = ["files", "file_upload"];
 
 /**
  * The database is kept between the visits: it is never deleted, even on logout.
@@ -55,6 +63,7 @@ export class IndexedDbBackend implements DemoBackend {
           );
         }
         if (!db.objectStoreNames.contains(CONTENTS)) db.createObjectStore(CONTENTS);
+        dropObsoleteTables(db, request.transaction);
       });
       request.addEventListener("success", () => resolve(request.result));
       request.addEventListener("error", () => reject(request.error));
@@ -109,6 +118,17 @@ export class IndexedDbBackend implements DemoBackend {
       transaction.addEventListener("error", () => reject(transaction.error));
       transaction.addEventListener("abort", () => reject(transaction.error));
     });
+  }
+}
+
+/**
+ * Delete the stores of `OBSOLETE_TABLES`, and their contents (keys `{table}/{id}`).
+ * Must be called during `upgradeneeded` (`transaction` is the version change transaction).
+ */
+function dropObsoleteTables(db: IDBDatabase, transaction: IDBTransaction | null) {
+  for (const table of OBSOLETE_TABLES) {
+    if (db.objectStoreNames.contains(table)) db.deleteObjectStore(table);
+    transaction?.objectStore(CONTENTS).delete(IDBKeyRange.bound(`${table}/`, `${table}/\uffff`));
   }
 }
 

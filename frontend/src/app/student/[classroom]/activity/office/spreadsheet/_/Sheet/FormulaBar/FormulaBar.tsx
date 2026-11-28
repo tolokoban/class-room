@@ -1,9 +1,9 @@
 import { Theme } from "@tolokoban/ui";
 
-import { Autocomplete, useAutocomplete } from "../Autocomplete";
+import { Autocomplete } from "../Autocomplete";
 import { type SheetController } from "../hooks";
 import { handleEditorBlur, handleEditorKey } from "../keyboard";
-import { useTranslation } from "../translation";
+import { useFormulaBar } from "./hooks";
 
 import Styles from "./FormulaBar.module.css";
 
@@ -12,21 +12,30 @@ const $ = Theme.classNames;
 export interface FormulaBarProps {
   className?: string;
   sheet: SheetController;
-  /** Replace the formula of the active cell with a message inviting to guess it. */
+  /**
+   * Replace the formula of the active cell with a message inviting to guess it.
+   * A teacher can click on the message to reveal the formula.
+   */
   hideFormulas?: boolean;
 }
 
 /** Name of the active cell, followed by its content (the formula, not its value). */
 export function FormulaBar({ className, sheet, hideFormulas = false }: FormulaBarProps) {
-  const tr = useTranslation();
-  const autocomplete = useAutocomplete(sheet);
-  const hidden = hideFormulas && (sheet.cells[sheet.activeKey] ?? "").startsWith("=");
+  const { tr, autocomplete, hidden, canReveal, handleReveal } = useFormulaBar(sheet, hideFormulas);
   return (
     <div className={$.join(className, Styles.formulaBar)}>
       <div>{sheet.activeKey}</div>
       <i>fx</i>
       <div className={Styles.input}>
-        {hidden && <div className={Styles.hidden}>{tr.guessFormula}</div>}
+        {hidden && (
+          <div
+            className={$.join(Styles.hidden, canReveal && Styles.revealable)}
+            title={canReveal ? tr.revealFormula : undefined}
+            onClick={handleReveal}
+          >
+            {tr.guessFormula}
+          </div>
+        )}
         <input
           ref={autocomplete.ref}
           type="text"

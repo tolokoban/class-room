@@ -1,0 +1,7 @@
+div.folderAssign {
+  > p {
+    margin: 0.5em 0 0 0;
+    font-style: italic;
+    opacity: 0.8;
+  }
+}

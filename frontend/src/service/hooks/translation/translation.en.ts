@@ -69,33 +69,25 @@ const EN: typeof FR = {
   all50303: "You are not the owner of this file.",
   all50304: "Database error while deleting the file.",
 
-  // file/list
-  all50401: "Invalid input.",
-  all50402: "This class room does not exist.",
-  all50403: "You are not the owner of this class room.",
-
   // file/notes-get
   all50601: "Invalid input.",
   all50602: "This class room does not exist.",
   all50603: "You are not the owner of this class room.",
-  all50604: "The content of the notes is missing on the server.",
 
   // file/notes-set
   all50701: "Invalid input.",
   all50702: "This class room does not exist.",
   all50703: "You are not the owner of this class room.",
   all50704: "Database error while saving the notes.",
-  all50705: "Unable to store the notes on the server.",
 
   // file/upload-init
   all50801: "Invalid input.",
-  all50802: "This class room does not exist.",
+  all50802: "This folder does not exist.",
   all50803: "This file does not exist.",
-  all50804: "You are not the owner of this class room.",
+  all50804: "You are not the owner of this folder.",
   all50805:
-    "Another file already has this name in this class room. To replace a file, use its replace button.",
-  all50806: "The name “notes.md” is reserved for the notes of the class room.",
-  all50807: "The new file must be of the same type as the one it replaces.",
+    "A file or a folder already has this name in this folder. To replace a file, use the replace button.",
+  all50807: "The new file must have the same type as the replaced one.",
   all50808: "The file is too large (100 MB at most).",
   all50809: "Not enough space on the server, or unable to store the file.",
   all50810: "Database error while uploading the file.",
@@ -103,16 +95,60 @@ const EN: typeof FR = {
   // file/upload-chunk
   all50901: "Invalid input.",
   all50902: "This upload does not exist (or has expired).",
-  all50903: "Invalid part of the file.",
+  all50903: "Invalid chunk of file.",
   all50904: "Unable to store the file on the server.",
 
   // file/upload-complete
   all51001: "Invalid input.",
   all51002: "This upload does not exist (or has expired).",
   all51003: "Some parts of the file are missing.",
-  all51004: "Another file already has this name in this class room.",
+  all51004: "A file or a folder already has this name in this folder.",
   all51005: "Unable to store the file on the server.",
   all51006: "Database error while saving the file.",
+
+  // file/folder-create
+  all51201: "Invalid input.",
+  all51202: "The parent folder does not exist.",
+  all51203: "You are not the owner of the parent folder.",
+  all51204: "A file or a folder already has this name here.",
+  all51205: "Database error while creating the folder.",
+
+  // file/folder-update
+  all51301: "Invalid input.",
+  all51302: "This folder does not exist.",
+  all51303: "You are not the owner of this folder.",
+  all51304: "A file or a folder already has this name here.",
+  all51305: "A folder cannot be moved into itself or into one of its sub-folders.",
+  all51306: "Database error while updating the folder.",
+
+  // file/folder-delete
+  all51401: "Invalid input.",
+  all51402: "This folder does not exist.",
+  all51403: "You are not the owner of this folder.",
+  all51404: "Database error while deleting the folder.",
+
+  // file/folder-assign
+  all51501: "Invalid input.",
+  all51502: "This folder or one of these class rooms does not exist.",
+  all51503: "You are not the owner of this folder or of one of these class rooms.",
+  all51504: "Database error while assigning the folder.",
+
+  // file/update
+  all51601: "Invalid input.",
+  all51602: "This file or folder does not exist.",
+  all51603: "You are not the owner of this file or folder.",
+  all51604: "A file or a folder already has this name here.",
+  all51605: "Error while updating the file.",
+
+  // file/classroom-tree
+  all51701: "Invalid input.",
+  all51702: "This class room does not exist.",
+  all51703: "You cannot access the files of this class room.",
+
+  // file/version
+  all51801: "Invalid input.",
+  all51802: "This class room does not exist.",
+  all51803: "You cannot access these files.",
   // room/enter, room/check, room/seats, room/kick, class/update, written/*
   all20301: "Invalid input.",
   all20302: "This class room does not exist.",

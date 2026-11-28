@@ -7,7 +7,20 @@ import {
   activityResultSet,
 } from "./activity";
 import { classAdd, classDelete, classList, classUpdate } from "./class";
-import { fileDelete, fileList, fileNotesGet, fileNotesSet, fileUpload } from "./file";
+import {
+  fileClassroomTree,
+  fileDelete,
+  fileFolderAssign,
+  fileFolderCreate,
+  fileFolderDelete,
+  fileFolderUpdate,
+  fileNotesGet,
+  fileNotesSet,
+  fileTree,
+  fileUpdate,
+  fileUpload,
+  fileVersion,
+} from "./file";
 import { roomCheck, roomEnter, roomKick, roomSeats, roomStudents } from "./room";
 import { userLogin, userLogout } from "./user";
 import {
@@ -46,11 +59,18 @@ export const API = {
     update: classUpdate,
   },
   file: {
+    classroomTree: fileClassroomTree,
     delete: fileDelete,
-    list: fileList,
+    folderAssign: fileFolderAssign,
+    folderCreate: fileFolderCreate,
+    folderDelete: fileFolderDelete,
+    folderUpdate: fileFolderUpdate,
     notesGet: fileNotesGet,
     notesSet: fileNotesSet,
+    tree: fileTree,
+    update: fileUpdate,
     upload: fileUpload,
+    version: fileVersion,
   },
   room: {
     check: roomCheck,

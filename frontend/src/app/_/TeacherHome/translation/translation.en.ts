@@ -10,6 +10,7 @@ const EN: typeof FR = {
   deleteConfirm: "Delete the class room and all the activity results?",
   deleted: 'The class "$1" has been deleted.',
   written: "My written productions",
+  files: "My file library",
 };
 
 export default EN;

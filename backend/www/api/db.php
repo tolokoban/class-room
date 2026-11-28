@@ -127,11 +127,20 @@ class Database
      *
      * The SQL files use the `classroom_` prefix, which is replaced by
      * the one defined in `env.php`.
+     *
+     * @param string[] $legacyTables Names (without prefix) of tables that do not exist anymore
+     * in `structure.sql`. As long as one of them exists in the database, `$upgrade` is called
+     * (after the creation of the missing tables) to move its data and drop it.
+     * @param callable|null $upgrade Must be idempotent: it is called again if it fails.
      */
-    public function ensureStructure(string $sqlDir): void
+    public function ensureStructure(string $sqlDir, array $legacyTables = [], ?callable $upgrade = null): void
     {
         $statements = $this->readStatements("{$sqlDir}/structure.sql");
-        if ($this->isStructureUpToDate($statements)) {
+        $existing = $this->getExistingColumns();
+        if (
+            $this->isStructureUpToDate($statements, $existing)
+            && !$this->hasLegacyTables($legacyTables, $existing)
+        ) {
             return;
         }
 
@@ -161,17 +170,42 @@ class Database
                     $this->query($statement);
                 }
             }
+            if ($upgrade !== null && $this->hasLegacyTables($legacyTables, $this->getExistingColumns())) {
+                error_log("[Database] Upgrading the legacy tables: " . implode(", ", $legacyTables));
+                try {
+                    $upgrade();
+                } catch (Exception $exception) {
+                    // The upgrade is tried again by the next request.
+                    error_log("[Database] Upgrade failed: " . $exception->getMessage());
+                }
+            }
         } finally {
             $this->query("SELECT RELEASE_LOCK(?)", $lockName);
         }
     }
 
     /**
-     * @param string[] $statements
+     * Does one of these tables (names without prefix) exist in the database?
+     *
+     * @param string[] $tables
+     * @param array<string, string[]> $existing See `getExistingColumns()`.
      */
-    private function isStructureUpToDate(array $statements): bool
+    private function hasLegacyTables(array $tables, array $existing): bool
     {
-        $existing = $this->getExistingColumns();
+        foreach ($tables as $table) {
+            if (isset($existing[$this->table($table)])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @param string[] $statements
+     * @param array<string, string[]> $existing See `getExistingColumns()`.
+     */
+    private function isStructureUpToDate(array $statements, array $existing): bool
+    {
         return count($this->getMissingTables($statements, $existing)) === 0
             && count($this->getMissingColumns($statements, $existing)) === 0;
     }
@@ -282,6 +316,10 @@ if (!isset($GLOBALS["DB"])) {
     global $DB_HOST, $DB_NAME, $DB_USER, $DB_PWRD, $DB_DBUG;
     $GLOBALS["DB"] = new Database($DB_HOST, $DB_NAME, $DB_USER, $DB_PWRD, $DB_DBUG ?? false);
     // Copies of `backend/database/sql/*.sql` (see docker-compose.yaml and scripts/deploy.mjs).
-    $GLOBALS["DB"]->ensureStructure(__DIR__ . "/sql");
+    // The tables of the old "Ressources pédagogiques" are moved to the file library (see `upgrade.php`).
+    $GLOBALS["DB"]->ensureStructure(__DIR__ . "/sql", ["files", "file_upload"], function () {
+        require_once __DIR__ . "/upgrade.php";
+        upgradeLegacyFiles();
+    });
 }
 $DB = $GLOBALS["DB"];

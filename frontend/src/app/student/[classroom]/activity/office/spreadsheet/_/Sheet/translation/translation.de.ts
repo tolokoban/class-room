@@ -23,6 +23,7 @@ const DE: typeof FR = {
   errSyntax: "#FEHLER!",
   formula: "Inhalt der aktiven Zelle",
   guessFormula: "Diese Formel musst du erraten...",
+  revealFormula: "Klicken, um die Formel anzuzeigen (nur Lehrpersonen)",
   copy: "Kopieren",
   paste: "Einfügen",
 };

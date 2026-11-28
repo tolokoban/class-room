@@ -1,0 +1,53 @@
+li.folderNode {
+  list-style: none;
+
+  > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    border-radius: 0.25em;
+
+    &:hover {
+      background: var(--theme-color-neutral-3);
+      color: var(--theme-color-on-neutral-3);
+    }
+
+    &.selected {
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+    }
+
+    &.private > button.name > span {
+      font-style: italic;
+      opacity: 0.75;
+    }
+
+    > button {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      border: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 0.125em 0.25em;
+      text-align: left;
+    }
+
+    > button.chevron {
+      padding: 0;
+      opacity: 0.6;
+    }
+
+    > button.name > span {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  > ul {
+    margin: 0;
+    padding: 0 0 0 1.25em;
+  }
+}

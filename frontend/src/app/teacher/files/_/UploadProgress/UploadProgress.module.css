@@ -1,0 +1,19 @@
+div.uploadProgress {
+  display: flex;
+  flex-direction: column;
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5em;
+
+    > span {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  > progress {
+    margin: 0.25em 0;
+  }
+}

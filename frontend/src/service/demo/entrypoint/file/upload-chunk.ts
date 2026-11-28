@@ -25,10 +25,10 @@ export default async function fileUploadChunk(input: unknown, ctx: DemoContext):
     return -50903;
   }
 
-  const partial = await ctx.db.getContent("file_upload", uploadId);
-  await ctx.db.setContent("file_upload", uploadId, writeInBlob(partial, offset, content));
+  const partial = await ctx.db.getContent("folder_upload", uploadId);
+  await ctx.db.setContent("folder_upload", uploadId, writeInBlob(partial, offset, content));
   const received = Math.max(upload.received, offset + length);
-  await ctx.db.update("file_upload", uploadId, { received, time: ctx.now() });
+  await ctx.db.update("folder_upload", uploadId, { received, time: ctx.now() });
 
   return { received };
 }

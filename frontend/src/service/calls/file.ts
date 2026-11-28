@@ -1,4 +1,4 @@
-import { isString, isType } from "@tolokoban/type-guards";
+import { isNumber, isString, isType, isType$, TypeDef } from "@tolokoban/type-guards";
 
 import { resolveApiUrl } from "@/service/demo/links";
 
@@ -6,20 +6,15 @@ import { sendChunks } from "./chunks";
 import { api, ApiError, ApiErrorTypeAssertion, throwIfError } from "./service";
 
 /**
- * The Markdown notes of a class room are stored as a file with this name.
- * It is reserved: the teacher cannot upload a file with this name,
- * and it is not part of `fileList()`.
+ * File library of the teachers: folders (visible in the class rooms they are assigned to)
+ * and files. See `frontend/PROMPT.md` for the rules of visibility.
  */
-export const NOTES_FILE_NAME = "notes.md";
 
-/** Same comparison as the backend (case insensitive). */
-export function isReservedFileName(name: string): boolean {
-  return name.toLowerCase() === NOTES_FILE_NAME;
-}
-
-export interface FileItem {
-  /** Field `id` of table `files`. */
+export interface LibraryFile {
+  /** Field `id` of table `folder_file`. */
   id: number;
+  /** Field `id` of table `folder`. */
+  folder: number;
   /** Name of the file, with its extension. */
   name: string;
   /** Size in bytes. */
@@ -27,46 +22,248 @@ export interface FileItem {
   mime: string;
 }
 
-export interface FileListInput {
-  /** Field `code` of table `class`. */
-  classroomCode: string;
+/** A folder of the library of the current teacher (see `fileTree()`). */
+export interface LibraryFolder {
+  /** Field `id` of table `folder`. */
+  id: number;
+  /** `null` for a root folder. */
+  parent: number | null;
+  name: string;
+  /** Marked as private (not inherited from its ancestors). */
+  private: boolean;
+  /** IDs of the class rooms it is directly assigned to (not inherited). */
+  classrooms: number[];
+}
+
+export interface LibraryTree {
+  folders: LibraryFolder[];
+  files: LibraryFile[];
+}
+
+/** A folder as seen in a class room (see `fileClassroomTree()`). */
+export interface ClassroomFolder {
+  id: number;
+  /** `null` for the highest folders assigned to the class room. */
+  parent: number | null;
+  name: string;
+  /** Private, or inside a private folder (only the teacher sees them). */
+  private: boolean;
+}
+
+export interface ClassroomTree {
+  folders: ClassroomFolder[];
+  files: LibraryFile[];
 }
 
 /**
- * List the files of a class room of the current teacher, sorted by name.
+ * Identify a student reading the library of a class room.
+ * A teacher reading one of their class rooms does not need `computer`.
  */
-export async function fileList(input: FileListInput): Promise<FileItem[]> {
-  const result = await api("file/list", input);
-  throwIfError(result, {
-    [ApiError.FILE_LIST_INVALID_INPUT]: "Invalid input.",
-    [ApiError.FILE_LIST_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
-    [ApiError.FILE_LIST_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
-  });
+export interface ClassroomReader {
+  /** Field `code` of table `class`. */
+  classroomCode: string;
+  /** Unique identifier of the student's computer. */
+  computer?: string;
+}
+
+const FILE_TYPE: TypeDef = {
+  id: "number",
+  folder: "number",
+  name: "string",
+  size: "number",
+  mime: "string",
+};
+
+/**
+ * The whole library of the current teacher.
+ */
+export async function fileTree(): Promise<LibraryTree> {
+  const result = await api("file/tree");
   if (
-    !isType(result, ["array", { id: "number", name: "string", size: "number", mime: "string" }])
+    !isType$<LibraryTree>(result, {
+      folders: [
+        "array",
+        {
+          id: "number",
+          parent: ["|", "null", "number"],
+          name: "string",
+          private: "boolean",
+          classrooms: ["array", "number"],
+        },
+      ],
+      files: ["array", FILE_TYPE],
+    })
   ) {
-    throw new ApiErrorTypeAssertion('Invalid response for "file/list"');
+    throw new ApiErrorTypeAssertion('Invalid response for "file/tree"');
   }
   return result;
+}
+
+/**
+ * The library of the owner of a class room, as it is seen in this class room.
+ * The private folders are only sent to the owner.
+ */
+export async function fileClassroomTree(input: ClassroomReader): Promise<ClassroomTree> {
+  const result = await api("file/classroom-tree", input);
+  throwIfError(result, {
+    [ApiError.FILE_CLASSROOM_TREE_INVALID_INPUT]: "Invalid input.",
+    [ApiError.FILE_CLASSROOM_TREE_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
+    [ApiError.FILE_CLASSROOM_TREE_FORBIDDEN]: "You cannot read the files of this class room.",
+  });
+  if (
+    !isType$<ClassroomTree>(result, {
+      folders: [
+        "array",
+        { id: "number", parent: ["|", "null", "number"], name: "string", private: "boolean" },
+      ],
+      files: ["array", FILE_TYPE],
+    })
+  ) {
+    throw new ApiErrorTypeAssertion('Invalid response for "file/classroom-tree"');
+  }
+  return result;
+}
+
+/**
+ * Version of a library: it changes each time something changes in it.
+ * Without input, the library of the current teacher.
+ */
+export async function fileVersion(input: Partial<ClassroomReader> = {}): Promise<number> {
+  const result = await api("file/version", input);
+  throwIfError(result, {
+    [ApiError.FILE_VERSION_INVALID_INPUT]: "Invalid input.",
+    [ApiError.FILE_VERSION_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
+    [ApiError.FILE_VERSION_FORBIDDEN]: "You cannot read these files.",
+  });
+  if (!isNumber(result)) {
+    throw new ApiErrorTypeAssertion('Invalid response for "file/version"');
+  }
+  return result;
+}
+
+export interface FileFolderCreateInput {
+  /** `null` for a root folder. */
+  parent: number | null;
+  name: string;
+}
+
+/**
+ * Create a folder in the library of the current teacher.
+ * @returns The ID of the new folder.
+ */
+export async function fileFolderCreate(input: FileFolderCreateInput): Promise<number> {
+  const result = await api("file/folder-create", input);
+  throwIfError(result, {
+    [ApiError.FILE_FOLDER_CREATE_INVALID_INPUT]: "Invalid input.",
+    [ApiError.FILE_FOLDER_CREATE_PARENT_NOT_FOUND]: "The parent folder does not exist.",
+    [ApiError.FILE_FOLDER_CREATE_FORBIDDEN]: "You are not the owner of the parent folder.",
+    [ApiError.FILE_FOLDER_CREATE_NAME_USED]: `The name "${input.name}" is already used here.`,
+    [ApiError.FILE_FOLDER_CREATE_DATABASE_ERROR]: "Database error while creating the folder.",
+  });
+  if (!isType(result, { folderId: "number" })) {
+    throw new ApiErrorTypeAssertion('Invalid response for "file/folder-create"');
+  }
+  return result.folderId;
+}
+
+export interface FileFolderUpdateInput {
+  folderId: number;
+  name?: string;
+  /** `null` to move the folder to the root. */
+  parent?: number | null;
+  private?: boolean;
+}
+
+/**
+ * Rename, move, or mark as private a folder. Only the given attributes are changed.
+ */
+export async function fileFolderUpdate(input: FileFolderUpdateInput): Promise<void> {
+  const result = await api("file/folder-update", input);
+  throwIfError(result, {
+    [ApiError.FILE_FOLDER_UPDATE_INVALID_INPUT]: "Invalid input.",
+    [ApiError.FILE_FOLDER_UPDATE_NOT_FOUND]: "This folder does not exist.",
+    [ApiError.FILE_FOLDER_UPDATE_FORBIDDEN]: "You are not the owner of this folder.",
+    [ApiError.FILE_FOLDER_UPDATE_NAME_USED]: "This name is already used here.",
+    [ApiError.FILE_FOLDER_UPDATE_CYCLE]: "A folder cannot be moved inside itself.",
+    [ApiError.FILE_FOLDER_UPDATE_DATABASE_ERROR]: "Database error while updating the folder.",
+  });
+}
+
+export interface FileFolderDeleteInput {
+  folderId: number;
+}
+
+/**
+ * Permanently delete a folder, with all its sub-folders and files.
+ */
+export async function fileFolderDelete(input: FileFolderDeleteInput): Promise<void> {
+  const result = await api("file/folder-delete", input);
+  throwIfError(result, {
+    [ApiError.FILE_FOLDER_DELETE_INVALID_INPUT]: "Invalid input.",
+    [ApiError.FILE_FOLDER_DELETE_NOT_FOUND]: "This folder does not exist.",
+    [ApiError.FILE_FOLDER_DELETE_FORBIDDEN]: "You are not the owner of this folder.",
+    [ApiError.FILE_FOLDER_DELETE_DATABASE_ERROR]: "Database error while deleting the folder.",
+  });
+}
+
+export interface FileFolderAssignInput {
+  folderId: number;
+  /** IDs of the class rooms (it replaces the previous assignments of this folder). */
+  classrooms: number[];
+}
+
+/**
+ * Set the class rooms a folder is visible in (with all its descendants).
+ */
+export async function fileFolderAssign(input: FileFolderAssignInput): Promise<void> {
+  const result = await api("file/folder-assign", input);
+  throwIfError(result, {
+    [ApiError.FILE_FOLDER_ASSIGN_INVALID_INPUT]: "Invalid input.",
+    [ApiError.FILE_FOLDER_ASSIGN_NOT_FOUND]:
+      "This folder or one of these class rooms does not exist.",
+    [ApiError.FILE_FOLDER_ASSIGN_FORBIDDEN]: "You are not the owner of this folder or class room.",
+    [ApiError.FILE_FOLDER_ASSIGN_DATABASE_ERROR]: "Database error while assigning the folder.",
+  });
+}
+
+export interface FileUpdateInput {
+  fileId: number;
+  name?: string;
+  /** ID of the target folder. */
+  folder?: number;
+}
+
+/**
+ * Rename a file, or move it to another folder. Only the given attributes are changed.
+ */
+export async function fileUpdate(input: FileUpdateInput): Promise<void> {
+  const result = await api("file/update", input);
+  throwIfError(result, {
+    [ApiError.FILE_UPDATE_INVALID_INPUT]: "Invalid input.",
+    [ApiError.FILE_UPDATE_NOT_FOUND]: "This file or folder does not exist.",
+    [ApiError.FILE_UPDATE_FORBIDDEN]: "You are not the owner of this file or folder.",
+    [ApiError.FILE_UPDATE_NAME_USED]: "This name is already used here.",
+    [ApiError.FILE_UPDATE_DATABASE_ERROR]: "Error while updating the file.",
+  });
 }
 
 /** Maximum size (in bytes) of a file (see `FILE_MAX_SIZE` in `backend/www/api/file.php`). */
 export const FILE_MAX_SIZE = 100 * 1024 * 1024;
 
-/** Add a new file in a class room. */
+/** Add a new file in a folder. */
 export interface FileUploadNew {
-  /** Field `code` of table `class`. */
-  classroomCode: string;
+  /** Field `id` of table `folder`. */
+  folderId: number;
 }
 
 /** Replace the content and the name of a file. The new content must have the same mime type. */
 export interface FileUploadReplace {
-  /** Field `id` of table `files`. */
+  /** Field `id` of table `folder_file`. */
   fileId: number;
 }
 
 export type FileUploadInput = (FileUploadNew | FileUploadReplace) & {
-  /** Its name must be unique in the class room. */
+  /** Its name must be unique in the folder. */
   file: File;
   /** Called after each chunk with a value between 0 and 1. */
   onProgress?(progress: number): void;
@@ -75,7 +272,7 @@ export type FileUploadInput = (FileUploadNew | FileUploadReplace) & {
 };
 
 /**
- * Upload a file in a class room of the current teacher, by chunks: `file/upload-init`,
+ * Upload a file in the library of the current teacher, by chunks: `file/upload-init`,
  * `file/upload-chunk` (as many as needed) and `file/upload-complete`.
  * With `fileId`, the file replaces an existing one (which keeps its ID).
  * @returns The ID of the file.
@@ -94,11 +291,10 @@ export async function fileUpload({
   });
   throwIfError(init, {
     [ApiError.FILE_UPLOAD_INIT_INVALID_INPUT]: "Invalid input.",
-    [ApiError.FILE_UPLOAD_INIT_CLASS_NOT_FOUND]: "This class room does not exist.",
+    [ApiError.FILE_UPLOAD_INIT_FOLDER_NOT_FOUND]: "This folder does not exist.",
     [ApiError.FILE_UPLOAD_INIT_FILE_NOT_FOUND]: "This file does not exist.",
-    [ApiError.FILE_UPLOAD_INIT_FORBIDDEN]: "You are not the owner of this class room.",
-    [ApiError.FILE_UPLOAD_INIT_NAME_USED]: `There is already a file called "${file.name}" in this class room.`,
-    [ApiError.FILE_UPLOAD_INIT_RESERVED_NAME]: `The name "${file.name}" is reserved.`,
+    [ApiError.FILE_UPLOAD_INIT_FORBIDDEN]: "You are not the owner of this folder.",
+    [ApiError.FILE_UPLOAD_INIT_NAME_USED]: `The name "${file.name}" is already used in this folder.`,
     [ApiError.FILE_UPLOAD_INIT_MIME_MISMATCH]:
       "The new file must have the same type as the replaced one.",
     [ApiError.FILE_UPLOAD_INIT_TOO_LARGE]: "The file is too large.",
@@ -125,7 +321,7 @@ export async function fileUpload({
     [ApiError.FILE_UPLOAD_COMPLETE_INVALID_INPUT]: "Invalid input.",
     [ApiError.FILE_UPLOAD_COMPLETE_NOT_FOUND]: "This upload does not exist.",
     [ApiError.FILE_UPLOAD_COMPLETE_INCOMPLETE]: "Some parts of the file are missing.",
-    [ApiError.FILE_UPLOAD_COMPLETE_NAME_USED]: `There is already a file called "${file.name}" in this class room.`,
+    [ApiError.FILE_UPLOAD_COMPLETE_NAME_USED]: `The name "${file.name}" is already used in this folder.`,
     [ApiError.FILE_UPLOAD_COMPLETE_STORAGE_ERROR]: "Unable to store the file on the server.",
     [ApiError.FILE_UPLOAD_COMPLETE_DATABASE_ERROR]: "Database error while adding the file.",
   });
@@ -136,7 +332,7 @@ export async function fileUpload({
 }
 
 export interface FileDeleteInput {
-  /** Field `id` of table `files`. */
+  /** Field `id` of table `folder_file`. */
   fileId: number;
 }
 
@@ -170,7 +366,6 @@ export async function fileNotesGet(input: FileNotesGetInput): Promise<string> {
     [ApiError.FILE_NOTES_GET_INVALID_INPUT]: "Invalid input.",
     [ApiError.FILE_NOTES_GET_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
     [ApiError.FILE_NOTES_GET_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
-    [ApiError.FILE_NOTES_GET_CONTENT_MISSING]: "The content of the notes is missing on the server.",
   });
   if (!isString(result)) {
     throw new ApiErrorTypeAssertion('Invalid response for "file/notes-get"');
@@ -195,17 +390,22 @@ export async function fileNotesSet(input: FileNotesSetInput): Promise<void> {
     [ApiError.FILE_NOTES_SET_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
     [ApiError.FILE_NOTES_SET_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
     [ApiError.FILE_NOTES_SET_DATABASE_ERROR]: "Database error while saving the notes.",
-    [ApiError.FILE_NOTES_SET_STORAGE_ERROR]: "Unable to store the notes on the server.",
   });
 }
 
 /**
- * URL to open (or download) the content of a file, to use as the `href` of a link.
- * The browser displays it in a tab when it can (PDF, images, plain text, ...),
- * otherwise it downloads it.
+ * URL to open, download or fetch the content of a file of the library.
+ * A student must give the class room and their computer (the server checks that
+ * the file is visible for them); the owner of the file does not need `reader`.
+ * In demo mode, it is a blob URL registered by `file/tree` or `file/classroom-tree`.
  */
-export function getFileUrl(fileId: number): string {
-  return resolveApiUrl(`api/file/get?fileId=${fileId}`);
+export function getFileUrl(fileId: number, reader?: ClassroomReader): string {
+  const params = new URLSearchParams({ fileId: String(fileId) });
+  if (reader?.computer) {
+    params.set("classroomCode", reader.classroomCode);
+    params.set("computer", reader.computer);
+  }
+  return resolveApiUrl(`api/file/get?${params.toString()}`);
 }
 
 /**

@@ -1,20 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import React from "react";
 
 import { API } from "@/service/calls";
 import {
-  FileDeleteInput,
-  FileItem,
+  ClassroomReader,
+  ClassroomTree,
   FileNotesSetInput,
-  FileUploadInput,
+  LibraryTree,
 } from "@/service/calls/file";
 import { ApiError } from "@/service/calls/service";
 
 import { useApiError } from "./apiError";
 
-export interface FileListResult {
+export interface FileQueryResult<Data> {
   isLoading: boolean;
   error: ApiError | null;
-  data: FileItem[] | undefined;
+  data: Data | undefined;
 }
 
 export interface FileMutationResult<Input, Output> {
@@ -23,68 +24,123 @@ export interface FileMutationResult<Input, Output> {
   mutate(input: Input): Promise<Output>;
 }
 
-const FILE_LIST_KEY = "file/list";
+const FILE_TREE_KEY = "file/tree";
+const FILE_CLASSROOM_TREE_KEY = "file/classroom-tree";
+const FILE_VERSION_KEY = "file/version";
 const FILE_NOTES_KEY = "file/notes-get";
 
-export interface FileNotesResult {
-  isLoading: boolean;
-  error: ApiError | null;
-  /** Markdown notes saved on the server. */
-  data: string | undefined;
-}
+/** Delay (in ms) between two checks of the version of a library (see `useFilesVersionWatcher()`). */
+const VERSION_POLLING_INTERVAL = 4000;
 
 /**
- * Fetch the files of a class room of the current teacher.
+ * Fetch the whole library of the current teacher.
  */
-export function useServiceFileList(classroomCode: string): FileListResult {
+export function useServiceFileTree(): FileQueryResult<LibraryTree> {
   const { data, isLoading, error } = useQuery({
-    queryKey: [FILE_LIST_KEY, classroomCode],
-    queryFn: () => API.file.list({ classroomCode }),
+    queryKey: [FILE_TREE_KEY],
+    queryFn: () => API.file.tree(),
   });
 
-  return {
-    isLoading,
-    error: useApiError(error),
-    data,
-  };
+  return { isLoading, error: useApiError(error), data };
 }
 
 /**
- * Upload a new file in a class room, or replace an existing one (see `API.file.upload()`).
- * Every `useServiceFileList()` is refreshed on success.
+ * Fetch the library of the owner of a class room, as it is seen in this class room.
+ * Give `computer` for a student.
  */
-export function useServiceFileUpload(): FileMutationResult<FileUploadInput, number> {
+export function useServiceClassroomTree(reader: ClassroomReader): FileQueryResult<ClassroomTree> {
+  const { data, isLoading, error } = useQuery({
+    queryKey: [FILE_CLASSROOM_TREE_KEY, reader.classroomCode, reader.computer ?? ""],
+    queryFn: () => API.file.classroomTree(reader),
+  });
+
+  return { isLoading, error: useApiError(error), data };
+}
+
+/**
+ * Poll the version of a library every few seconds, and refresh the trees
+ * (`useServiceFileTree()` and `useServiceClassroomTree()`) when it changes.
+ * Network errors are ignored: we try again at the next tick.
+ * @param reader A class room to watch the library of its owner,
+ * or `undefined` for the library of the current teacher.
+ */
+export function useFilesVersionWatcher(reader?: ClassroomReader) {
+  const queryClient = useQueryClient();
+  const { data } = useQuery({
+    queryKey: [FILE_VERSION_KEY, reader?.classroomCode ?? "", reader?.computer ?? ""],
+    queryFn: () => API.file.version(reader ?? {}),
+    refetchInterval: VERSION_POLLING_INTERVAL,
+    retry: false,
+  });
+  const previous = React.useRef<number | undefined>(undefined);
+  React.useEffect(() => {
+    if (data === undefined) return;
+
+    if (previous.current !== undefined && previous.current !== data) {
+      void queryClient.invalidateQueries({ queryKey: [FILE_TREE_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FILE_CLASSROOM_TREE_KEY] });
+    }
+    previous.current = data;
+  }, [data, queryClient]);
+}
+
+/**
+ * A mutation of the library: every tree is refreshed on success.
+ */
+function useLibraryMutation<Input, Output>(
+  mutationFn: (input: Input) => Promise<Output>,
+): FileMutationResult<Input, Output> {
   const queryClient = useQueryClient();
   const { mutateAsync, isPending, error } = useMutation({
-    mutationFn: API.file.upload,
+    mutationFn,
     onSuccess() {
-      void queryClient.invalidateQueries({ queryKey: [FILE_LIST_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FILE_TREE_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FILE_CLASSROOM_TREE_KEY] });
     },
   });
 
   return { isPending, error: useApiError(error), mutate: mutateAsync };
 }
 
-/**
- * Permanently delete a file.
- * Every `useServiceFileList()` is refreshed on success.
- */
-export function useServiceFileDelete(): FileMutationResult<FileDeleteInput, void> {
-  const queryClient = useQueryClient();
-  const { mutateAsync, isPending, error } = useMutation({
-    mutationFn: API.file.delete,
-    onSuccess() {
-      void queryClient.invalidateQueries({ queryKey: [FILE_LIST_KEY] });
-    },
-  });
+/** Create a folder (see `API.file.folderCreate()`). */
+export function useServiceFolderCreate() {
+  return useLibraryMutation(API.file.folderCreate);
+}
 
-  return { isPending, error: useApiError(error), mutate: mutateAsync };
+/** Rename, move or mark as private a folder (see `API.file.folderUpdate()`). */
+export function useServiceFolderUpdate() {
+  return useLibraryMutation(API.file.folderUpdate);
+}
+
+/** Delete a folder and its content (see `API.file.folderDelete()`). */
+export function useServiceFolderDelete() {
+  return useLibraryMutation(API.file.folderDelete);
+}
+
+/** Set the class rooms of a folder (see `API.file.folderAssign()`). */
+export function useServiceFolderAssign() {
+  return useLibraryMutation(API.file.folderAssign);
+}
+
+/** Rename or move a file (see `API.file.update()`). */
+export function useServiceFileUpdate() {
+  return useLibraryMutation(API.file.update);
+}
+
+/** Upload a new file, or replace an existing one (see `API.file.upload()`). */
+export function useServiceFileUpload() {
+  return useLibraryMutation(API.file.upload);
+}
+
+/** Permanently delete a file (see `API.file.delete()`). */
+export function useServiceFileDelete() {
+  return useLibraryMutation(API.file.delete);
 }
 
 /**
  * Fetch the Markdown notes of a class room.
  */
-export function useServiceFileNotes(classroomCode: string): FileNotesResult {
+export function useServiceFileNotes(classroomCode: string): FileQueryResult<string> {
   const { data, isLoading, error } = useQuery({
     queryKey: [FILE_NOTES_KEY, classroomCode],
     queryFn: () => API.file.notesGet({ classroomCode }),

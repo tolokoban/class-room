@@ -1,6 +1,6 @@
 import React from "react";
 
-export type SectionName = "activities" | "written" | "students" | "files" | "notes";
+export type SectionName = "activities" | "written" | "students" | "notes";
 
 /**
  * Only one section can be expanded at a time. All are collapsed by default.

@@ -1,1 +1,1 @@
-export * from "./ActivityDescription"
+export * from "./ActivityDescription";

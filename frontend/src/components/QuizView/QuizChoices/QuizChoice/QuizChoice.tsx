@@ -16,7 +16,13 @@ export interface QuizChoiceProps {
   onCheck?(this: void): void;
 }
 
-export function QuizChoice({ className, choice, selected = false, onClick, onCheck }: QuizChoiceProps) {
+export function QuizChoice({
+  className,
+  choice,
+  selected = false,
+  onClick,
+  onCheck,
+}: QuizChoiceProps) {
   return (
     <div className={$.join(className, Styles.quizChoice, selected && Styles.selected)}>
       <button type="button" className={Styles.choice} aria-pressed={selected} onClick={onClick}>

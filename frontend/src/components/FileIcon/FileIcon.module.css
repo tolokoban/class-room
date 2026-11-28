@@ -1,0 +1,62 @@
+svg.fileIcon {
+  flex: 0 0 auto;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+
+  --color-file: var(--theme-color-neutral-5);
+
+  &.folder {
+    > path.back {
+      fill: var(--theme-color-folder-dark);
+    }
+
+    > path.front {
+      fill: var(--theme-color-folder);
+    }
+  }
+
+  > path.page {
+    fill: var(--theme-color-neutral-9);
+    stroke: var(--color-file);
+    stroke-width: 1;
+  }
+
+  > path.corner {
+    fill: none;
+    stroke: var(--color-file);
+    stroke-width: 1;
+  }
+
+  > rect.band {
+    fill: var(--color-file);
+  }
+
+  &.pdf {
+    --color-file: var(--theme-color-error);
+  }
+
+  &.image {
+    --color-file: var(--theme-color-secondary-5);
+  }
+
+  &.video,
+  &.audio {
+    --color-file: var(--theme-color-tertiary-5);
+  }
+
+  &.code,
+  &.markdown {
+    --color-file: var(--theme-color-primary-5);
+  }
+
+  &.document,
+  &.spreadsheet,
+  &.presentation {
+    --color-file: var(--theme-color-secondary-3);
+  }
+
+  &.archive {
+    --color-file: var(--theme-color-neutral-3);
+  }
+}

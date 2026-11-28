@@ -1,12 +1,11 @@
-import { DemoContext, field, isInt, isNonEmptyString } from "../../context";
-import { findClassByCode } from "../../lib/activity";
+import { DemoContext, field, isInt } from "../../context";
 import {
   collectFileUploadGarbage,
   FILE_MAX_CHUNK_SIZE,
   FILE_MAX_SIZE,
-  findFile,
-  isFileNameUsed,
-  isReservedFileName,
+  findFolder,
+  findLibraryFile,
+  isLibraryNameUsed,
   sanitizeFileName,
 } from "../../lib/file";
 import { normalizeMime } from "../../lib/written";
@@ -16,58 +15,59 @@ import { normalizeMime } from "../../lib/written";
  * There is no disk space to check in the browser.
  */
 export default async function fileUploadInit(input: unknown, ctx: DemoContext): Promise<unknown> {
-  const classroomCode = field(input, "classroomCode");
+  const folderId = field(input, "folderId");
   const fileId = field(input, "fileId");
   const name = sanitizeFileName(field(input, "name"));
   const size = field(input, "size");
-  // Exactly one of `classroomCode` and `fileId`.
-  if (isNonEmptyString(classroomCode) === isInt(fileId) || name === false || !isInt(size)) {
-    return -50801;
-  }
+  // Exactly one of `folderId` and `fileId`.
+  if (isInt(folderId) === isInt(fileId) || name === false || !isInt(size)) return -50801;
   const mime = normalizeMime(field(input, "mime"));
-  if (isReservedFileName(name)) return -50806;
   if (size < 0 || size > FILE_MAX_SIZE) return -50808;
 
-  const classroom = await resolveClassroom(ctx, classroomCode, fileId, mime);
-  if (classroom < 0) return classroom;
-  if (await isFileNameUsed(ctx, classroom, name, isInt(fileId) ? fileId : null)) return -50805;
+  const targetFolder = await resolveTargetFolder(ctx, folderId, fileId, mime);
+  if (targetFolder < 0) return targetFolder;
+  const replacedId = isInt(fileId) ? fileId : null;
+  if (await isLibraryNameUsed(ctx, ctx.user.id, targetFolder, name, null, replacedId)) {
+    return -50805;
+  }
 
   await collectFileUploadGarbage(ctx);
-  const uploadId = await ctx.db.insert("file_upload", {
-    classroom,
-    file: isInt(fileId) ? fileId : null,
+  const uploadId = await ctx.db.insert("folder_upload", {
+    user: ctx.user.id,
+    folder: replacedId === null ? targetFolder : null,
+    file: replacedId,
     name,
     mime,
     size,
     received: 0,
     time: ctx.now(),
   });
-  await ctx.db.setContent("file_upload", uploadId, new Blob([]));
+  await ctx.db.setContent("folder_upload", uploadId, new Blob([]));
 
   return { uploadId, chunkSize: FILE_MAX_CHUNK_SIZE };
 }
 
 /**
- * @returns The ID of the class room of the upload (the one of the replaced file if
- * `fileId` is an integer), or a negative error code.
+ * Check the target of the upload: the folder of a new file, or the file to replace
+ * (whose mime type cannot change).
+ * @returns The ID of the folder that will hold the file, or a negative error code.
  */
-async function resolveClassroom(
+async function resolveTargetFolder(
   ctx: DemoContext,
-  classroomCode: unknown,
+  folderId: unknown,
   fileId: unknown,
   mime: string,
 ): Promise<number> {
   if (isInt(fileId)) {
-    const file = await findFile(ctx, fileId);
+    const file = await findLibraryFile(ctx, fileId);
     if (file === false) return -50803;
     if (file.user !== ctx.user.id) return -50804;
-    if (isReservedFileName(file.name)) return -50806;
     if (mime !== file.mime) return -50807;
-    return file.classroom;
+    return file.folder;
   }
 
-  const classroom = await findClassByCode(ctx, String(classroomCode));
-  if (classroom === false) return -50802;
-  if (classroom.user !== ctx.user.id) return -50804;
-  return classroom.id;
+  const folder = await findFolder(ctx, Number(folderId));
+  if (folder === false) return -50802;
+  if (folder.user !== ctx.user.id) return -50804;
+  return folder.id;
 }

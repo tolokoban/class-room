@@ -1,14 +1,11 @@
 <?php
 require_once __DIR__ . "/../../../db.php";
 require_once __DIR__ . "/../../../activity.php";
-require_once __DIR__ . "/../../../file.php";
 
 $ROLE = "teacher";
 
 /**
- * Save the Markdown notes of a class room owned by the current user.
- * They are stored as the file `NOTES_FILE_NAME` of this class room,
- * which is created the first time.
+ * Save the Markdown notes of a class room owned by the current user (table `notes`).
  *
  * @param mixed $input
  * ```ts
@@ -23,7 +20,6 @@ $ROLE = "teacher";
  * * -50702: There is no class room with this code.
  * * -50703: You are not the owner of this class room.
  * * -50704: Database error (reported in the logs).
- * * -50705: Unable to store the notes on the server (reported in the logs).
  */
 function entrypoint($input)
 {
@@ -48,37 +44,17 @@ function entrypoint($input)
         return -50703;
     }
 
-    $DB->begin();
     try {
-        $notes = findNotesFile($class["id"]);
-        if ($notes === false) {
-            $DB->query(
-                "INSERT INTO `{$DB->table("files")}` (`classroom`, `name`, `size`, `mime`) VALUES (?, ?, ?, ?)",
-                $class["id"],
-                NOTES_FILE_NAME,
-                strlen($content),
-                NOTES_MIME
-            );
-            $notesId = (int) $DB->lastId();
-        } else {
-            $notesId = $notes["id"];
-            $DB->query(
-                "UPDATE `{$DB->table("files")}` SET `size` = ? WHERE `id` = ?",
-                strlen($content),
-                $notesId
-            );
-        }
+        $DB->query(
+            "INSERT INTO `{$DB->table("notes")}` (`classroom`, `content`) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE `content` = VALUES(`content`)",
+            $class["id"],
+            $content
+        );
     } catch (Exception $exception) {
-        $DB->rollback();
         error_log("[file/notes-set] Database error: " . $exception->getMessage());
         return -50704;
     }
-
-    if (!writeFileContent(getFilePath($notesId, NOTES_FILE_NAME), $content)) {
-        $DB->rollback();
-        return -50705;
-    }
-    $DB->commit();
 
     return 0;
 }

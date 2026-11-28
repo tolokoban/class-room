@@ -1,1 +1,1 @@
-export * from "./QuizChoice"
+export * from "./QuizChoice";

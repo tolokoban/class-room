@@ -86,12 +86,17 @@ export async function detect(ner: TokenClassificationPipeline, text: string): Pr
  * Cut the text between paragraphs, in chunks of at most `MAX_TOKENS` tokens
  * (unless a single paragraph is longer: the model will just ignore its end).
  */
-function splitChunks(ner: TokenClassificationPipeline, text: string): Array<[start: number, end: number]> {
+function splitChunks(
+  ner: TokenClassificationPipeline,
+  text: string,
+): Array<[start: number, end: number]> {
   const cuts = [0];
   const separator = /\n\s*\n/g;
-  for (let match = separator.exec(text); match; match = separator.exec(text)) cuts.push(match.index);
+  for (let match = separator.exec(text); match; match = separator.exec(text))
+    cuts.push(match.index);
   cuts.push(text.length);
-  const countTokens = (start: number, end: number) => ner.tokenizer(text.slice(start, end)).input_ids.size;
+  const countTokens = (start: number, end: number) =>
+    ner.tokenizer(text.slice(start, end)).input_ids.size;
   const chunks: Array<[number, number]> = [];
   let start = 0;
   for (let i = 1; i < cuts.length; i++) {
@@ -120,7 +125,10 @@ async function detectChunk(ner: TokenClassificationPipeline, text: string): Prom
     // Sub-word pieces glued to the previous entity continue it, whatever their label:
     // a word cannot be split in two categories.
     // "I-" continues the previous entity across spaces.
-    if (last && (gap === "" || (last.category === category && prefix === "I" && gap.trim() === ""))) {
+    if (
+      last &&
+      (gap === "" || (last.category === category && prefix === "I" && gap.trim() === ""))
+    ) {
       last.end = end;
     } else {
       entities.push({ start, end, category });
@@ -155,7 +163,8 @@ function expandToWords(text: string, entities: Entity[]): Entity[] {
     while (end < text.length && isWordChar(end)) end++;
     const last: Entity | undefined = result[result.length - 1];
     const glued =
-      last?.category === entity.category && /^([^\s\p{L}\p{N}]{1,2}| )$/u.test(text.slice(last.end, start));
+      last?.category === entity.category &&
+      /^([^\s\p{L}\p{N}]{1,2}| )$/u.test(text.slice(last.end, start));
     if (last && (start < last.end || glued)) {
       last.end = Math.max(last.end, end);
     } else {
@@ -177,7 +186,10 @@ function splitLabel(label: string): [prefix: string, category: string] {
  * Except after a token we could not find: characters missing from the vocabulary
  * (like "`") become "<unk>" and we cannot know their length.
  */
-function tokenOffsets(ner: TokenClassificationPipeline, text: string): Array<[number, number] | null> {
+function tokenOffsets(
+  ner: TokenClassificationPipeline,
+  text: string,
+): Array<[number, number] | null> {
   const { tokenizer } = ner;
   const special = new Set(tokenizer.all_special_ids);
   const ids = Array.from(tokenizer(text).input_ids.data as BigInt64Array, Number);

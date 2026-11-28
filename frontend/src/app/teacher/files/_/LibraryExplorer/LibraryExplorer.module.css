@@ -1,0 +1,23 @@
+section.libraryExplorer {
+  border-radius: 0.25em;
+  overflow: hidden;
+  background: var(--theme-color-primary-3);
+  color: var(--theme-color-on-primary-3);
+
+  > header {
+    padding: 0.125em 0.5em;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+    font-weight: bold;
+  }
+
+  > div {
+    padding: 0.5em;
+  }
+
+  > footer {
+    padding: 0.5em;
+    background: var(--theme-color-primary-2);
+    color: var(--theme-color-on-primary-2);
+  }
+}

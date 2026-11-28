@@ -45,6 +45,7 @@ export const ROUTES: RoutePath[] = [
     "/student/[classroom]/activity/security/personal-data/anonymous",
     "/student/[classroom]/activity/written",
     "/student/[classroom]/activity/written/[written]",
+    "/student/[classroom]/files",
     "/teacher",
     "/teacher/[classroom]",
     "/teacher/[classroom]/activity",
@@ -61,6 +62,7 @@ export const ROUTES: RoutePath[] = [
     "/teacher/[classroom]/written/[written]",
     "/teacher/[classroom]/written/[written]/view",
     "/teacher/[classroom]/written/[written]/view/[upload]",
+    "/teacher/files",
     "/teacher/written",
     "/teacher/written/[written]",
 ]

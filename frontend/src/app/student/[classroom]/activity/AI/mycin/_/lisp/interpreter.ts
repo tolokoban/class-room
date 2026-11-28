@@ -304,8 +304,7 @@ export class Interpreter {
     let index = 0;
     for (const param of params.required) env.define(param, args[index++]);
     for (const param of params.optional) {
-      const value =
-        index < args.length ? args[index++] : primary(await this.eval(param.init, env));
+      const value = index < args.length ? args[index++] : primary(await this.eval(param.init, env));
       env.define(param.name, value);
     }
     const remaining = args.slice(index);
@@ -313,10 +312,13 @@ export class Interpreter {
     if (params.key.length > 0) {
       for (const param of params.key) {
         const position = remaining.findIndex(
-          (item, i) => i % 2 === 0 && item instanceof LispSymbol && item.name === `:${param.name.name}`,
+          (item, i) =>
+            i % 2 === 0 && item instanceof LispSymbol && item.name === `:${param.name.name}`,
         );
         const value =
-          position < 0 ? primary(await this.eval(param.init, env)) : remaining[position + 1] ?? NIL;
+          position < 0
+            ? primary(await this.eval(param.init, env))
+            : (remaining[position + 1] ?? NIL);
         env.define(param.name, value);
       }
     } else if (!params.rest && remaining.length > 0) {
@@ -453,7 +455,7 @@ export class Interpreter {
           values.push(
             position < 0
               ? primary(await this.eval(defaults[index], env))
-              : initArgs[position + 1] ?? NIL,
+              : (initArgs[position + 1] ?? NIL),
           );
         }
         return new LispStruct(type, values);
@@ -577,9 +579,7 @@ export class Interpreter {
     def(QUASIQUOTE.name, async ([template], env) => this.quasiquote(template, env));
     def("PROGN", async (body, env) => this.progn(body, env));
     def("IF", async ([test, then, otherwise], env) =>
-      isTrue(await this.eval(test, env))
-        ? this.eval(then, env)
-        : this.eval(otherwise ?? NIL, env),
+      isTrue(await this.eval(test, env)) ? this.eval(then, env) : this.eval(otherwise ?? NIL, env),
     );
     def("WHEN", async ([test, ...body], env) =>
       isTrue(await this.eval(test, env)) ? this.progn(body, env) : NIL,
@@ -623,7 +623,8 @@ export class Interpreter {
       return NIL;
     });
 
-    const let_ = (sequential: boolean): SpecialForm =>
+    const let_ =
+      (sequential: boolean): SpecialForm =>
       async ([bindings, ...body], env) => {
         const local = new Env(env);
         for (const binding of toArray(bindings)) {
@@ -680,7 +681,8 @@ export class Interpreter {
       await this.setPlace(place, value.cdr, env);
       return value.car;
     });
-    const incf = (sign: number): SpecialForm =>
+    const incf =
+      (sign: number): SpecialForm =>
       async ([place, delta], env) => {
         const current = primary(await this.eval(place, env));
         const step = delta === undefined ? 1 : primary(await this.eval(delta, env));
@@ -704,7 +706,8 @@ export class Interpreter {
       this.macros.set(name, this.makeClosure(name.name, lambdaList, body, env, name));
       return name;
     });
-    const defvar = (overwrite: boolean): SpecialForm =>
+    const defvar =
+      (overwrite: boolean): SpecialForm =>
       async ([name, init], env) => {
         if (!(name instanceof LispSymbol)) throw new LispError("Variable name must be a symbol!");
         if (overwrite || !this.global.find(name)) {

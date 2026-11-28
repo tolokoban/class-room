@@ -93,7 +93,11 @@ export function usePredictor(): PredictorState {
         if (alive) setState({ status: "ready", predict: (sentence) => predict(model, sentence) });
       })
       .catch((error: unknown) => {
-        if (alive) setState({ status: "error", message: error instanceof Error ? error.message : String(error) });
+        if (alive)
+          setState({
+            status: "error",
+            message: error instanceof Error ? error.message : String(error),
+          });
       })
       .finally(() => progressListeners.delete(listener));
     return () => {
@@ -113,7 +117,10 @@ async function predict({ tokenizer, model, words }: Model, sentence: string): Pr
   const maskIndex = ids.indexOf(tokenizer.mask_token_id);
   const { logits } = (await model(inputs)) as { logits: Tensor };
   const vocabSize = logits.dims[2];
-  const row = (logits.data as Float32Array).subarray(maskIndex * vocabSize, (maskIndex + 1) * vocabSize);
+  const row = (logits.data as Float32Array).subarray(
+    maskIndex * vocabSize,
+    (maskIndex + 1) * vocabSize,
+  );
   const candidates: { word: string; logit: number }[] = [];
   row.forEach((logit, id) => {
     const word = words[id];
@@ -131,7 +138,11 @@ async function predict({ tokenizer, model, words }: Model, sentence: string): Pr
  * The ranking of the words never changes, only their probabilities.
  * Returns the `count` most probable words.
  */
-export function applyTemperature({ words, logits }: Candidates, temperature: number, count: number): Prediction[] {
+export function applyTemperature(
+  { words, logits }: Candidates,
+  temperature: number,
+  count: number,
+): Prediction[] {
   const max = logits[0] ?? 0;
   const exps = logits.map((logit) => Math.exp((logit - max) / temperature));
   const sum = exps.reduce((total, value) => total + value, 0);

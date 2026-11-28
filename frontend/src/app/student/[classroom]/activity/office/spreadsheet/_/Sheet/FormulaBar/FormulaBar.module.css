@@ -36,6 +36,12 @@ div.formulaBar {
       color: var(--theme-color-error);
       font-weight: bold;
       pointer-events: none;
+
+      /* Teachers only: click to reveal the formula. */
+      &.revealable {
+        pointer-events: auto;
+        cursor: pointer;
+      }
     }
   }
 

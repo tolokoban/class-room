@@ -12,6 +12,9 @@ CREATE TABLE `classroom_user` (
   `login` VARCHAR(255) NOT NULL,
   -- Hashed with PHP's `password_hash()`.
   `password` VARCHAR(255) NOT NULL,
+  -- Incremented on every change of the file library of this user (folders, files and
+  -- assignments): the pages showing the library poll it (`file/version`) to stay up to date.
+  `files_version` BIGINT NOT NULL DEFAULT 0,
   UNIQUE (`login`)
 );
 
@@ -68,27 +71,59 @@ CREATE TABLE `classroom_room` (
 );
 ALTER TABLE `classroom_room` ADD FOREIGN KEY (`classroom`) REFERENCES `classroom_class` (`id`) ON DELETE CASCADE;
 
--- Files uploaded by the teacher in a class room ("Ressources pédagogiques").
--- The content is stored in `www/files/` (see `backend/www/api/file.php`).
-CREATE TABLE `classroom_files` (
+-- Folders of the file library of a teacher (see `#/teacher/files`).
+-- A folder is visible in the class rooms it is assigned to (table `folder_assignment`),
+-- and so are all its descendants. A private folder, and all its descendants,
+-- are never visible to the students.
+-- The names are unique in a folder: the PHP code checks it for the root folders
+-- (`parent` is NULL, and NULL values are never equal in a UNIQUE constraint).
+CREATE TABLE `classroom_folder` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
-  `classroom` integer NOT NULL,
-  -- Name of the file, with its extension but without any folder.
+  -- Owner (with role "teacher").
+  `user` integer NOT NULL,
+  -- Parent folder, or NULL for a root folder.
+  `parent` integer NULL,
+  `name` VARCHAR(255) NOT NULL,
+  -- 1 if the students must not see this folder (and its descendants).
+  `private` TINYINT NOT NULL DEFAULT 0,
+  UNIQUE (`parent`, `name`)
+);
+ALTER TABLE `classroom_folder` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_folder` ADD FOREIGN KEY (`parent`) REFERENCES `classroom_folder` (`id`) ON DELETE CASCADE;
+
+-- Files of the file library of a teacher. There is no file at the root: each file has a folder.
+-- The content is stored in `www/files/` (see `backend/www/api/file.php`).
+CREATE TABLE `classroom_folder_file` (
+  `id` integer PRIMARY KEY AUTO_INCREMENT,
+  `folder` integer NOT NULL,
+  -- Name of the file, with its extension.
   `name` VARCHAR(255) NOT NULL,
   -- Size of the file in bytes.
-  `size` integer NOT NULL,
+  `size` BIGINT NOT NULL,
   `mime` VARCHAR(255) NOT NULL,
-  -- A file name can only be used once per class room.
-  UNIQUE (`classroom`, `name`)
+  UNIQUE (`folder`, `name`)
 );
-ALTER TABLE `classroom_files` ADD FOREIGN KEY (`classroom`) REFERENCES `classroom_class` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_folder_file` ADD FOREIGN KEY (`folder`) REFERENCES `classroom_folder` (`id`) ON DELETE CASCADE;
 
--- Files of the table `files` being uploaded by chunks:
+-- Class rooms in which a folder (and its descendants) is visible.
+-- Deleting a class room only removes its assignments: the folders are kept.
+CREATE TABLE `classroom_folder_assignment` (
+  `folder` integer NOT NULL,
+  `classroom` integer NOT NULL,
+  PRIMARY KEY (`folder`, `classroom`)
+);
+ALTER TABLE `classroom_folder_assignment` ADD FOREIGN KEY (`folder`) REFERENCES `classroom_folder` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_folder_assignment` ADD FOREIGN KEY (`classroom`) REFERENCES `classroom_class` (`id`) ON DELETE CASCADE;
+
+-- Files of table `folder_file` being uploaded by chunks:
 -- `file/upload-init`, `file/upload-chunk` and `file/upload-complete`.
 -- The content is stored in `www/files/uploads/` (see `backend/www/api/file.php`).
-CREATE TABLE `classroom_file_upload` (
+CREATE TABLE `classroom_folder_upload` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
-  `classroom` integer NOT NULL,
+  -- Owner (with role "teacher").
+  `user` integer NOT NULL,
+  -- Target folder of a new file, or NULL when a file is replaced.
+  `folder` integer NULL,
   -- File to replace, or NULL to add a new file.
   `file` integer NULL,
   -- Name of the file, with its extension but without any folder.
@@ -101,8 +136,16 @@ CREATE TABLE `classroom_file_upload` (
   -- UNIX timestamp of the last change.
   `time` BIGINT NOT NULL
 );
-ALTER TABLE `classroom_file_upload` ADD FOREIGN KEY (`classroom`) REFERENCES `classroom_class` (`id`) ON DELETE CASCADE;
-ALTER TABLE `classroom_file_upload` ADD FOREIGN KEY (`file`) REFERENCES `classroom_files` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_folder_upload` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_folder_upload` ADD FOREIGN KEY (`folder`) REFERENCES `classroom_folder` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_folder_upload` ADD FOREIGN KEY (`file`) REFERENCES `classroom_folder_file` (`id`) ON DELETE CASCADE;
+
+-- Markdown notes of the teacher about a class room (`file/notes-get` and `file/notes-set`).
+CREATE TABLE `classroom_notes` (
+  `classroom` integer PRIMARY KEY,
+  `content` MEDIUMTEXT NOT NULL
+);
+ALTER TABLE `classroom_notes` ADD FOREIGN KEY (`classroom`) REFERENCES `classroom_class` (`id`) ON DELETE CASCADE;
 
 -- The students that have joined a class room. A seat is reserved for a computer
 -- until the teacher frees it (see `room/kick`). The number of seats of a class room

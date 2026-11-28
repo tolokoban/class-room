@@ -7,6 +7,7 @@ import { isDemoUser } from "@/service/demo/user";
 import { isTeacher, State } from "@/state";
 import { ActivateActivity } from "./_/ActivateActivity";
 import { DemoBanner } from "./_/DemoBanner";
+import { FilesButton } from "./_/FilesButton";
 import { LogoutButton } from "./_/LogoutButton";
 import { makeGoto, useRouteParamAsString } from "./routes";
 
@@ -29,6 +30,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {isTeacher(user) && <ActivateActivity />}
         </div>
         {user && <LogoutButton name={isString(user) ? user : user.name} />}
+        <FilesButton />
         <SelectLanguage />
       </header>
       <main>{user === null ? !userPending && <Login /> : children}</main>

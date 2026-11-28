@@ -69,32 +69,24 @@ const IT: typeof FR = {
   all50303: "Non sei il proprietario di questo file.",
   all50304: "Errore del database durante l'eliminazione del file.",
 
-  // file/list
-  all50401: "Dati non validi.",
-  all50402: "Questa classe non esiste.",
-  all50403: "Non sei il proprietario di questa classe.",
-
   // file/notes-get
   all50601: "Dati non validi.",
   all50602: "Questa classe non esiste.",
   all50603: "Non sei il proprietario di questa classe.",
-  all50604: "Il contenuto delle note non è presente sul server.",
 
   // file/notes-set
   all50701: "Dati non validi.",
   all50702: "Questa classe non esiste.",
   all50703: "Non sei il proprietario di questa classe.",
   all50704: "Errore del database durante il salvataggio delle note.",
-  all50705: "Impossibile salvare le note sul server.",
 
   // file/upload-init
   all50801: "Dati non validi.",
-  all50802: "Questa classe non esiste.",
+  all50802: "Questa cartella non esiste.",
   all50803: "Questo file non esiste.",
-  all50804: "Non sei il proprietario di questa classe.",
+  all50804: "Non sei il proprietario di questa cartella.",
   all50805:
-    "Un altro file ha già questo nome in questa classe. Per sostituire un file, usa il suo pulsante di sostituzione.",
-  all50806: "Il nome «notes.md» è riservato alle note della classe.",
+    "Un file o una cartella con questo nome esiste già in questa cartella. Per sostituire un file, usa il pulsante di sostituzione.",
   all50807: "Il nuovo file deve essere dello stesso tipo di quello che sostituisce.",
   all50808: "Il file è troppo grande (al massimo 100 MB).",
   all50809: "Spazio insufficiente sul server, o impossibile salvare il file.",
@@ -110,9 +102,53 @@ const IT: typeof FR = {
   all51001: "Dati non validi.",
   all51002: "Questo invio di file non esiste (o è scaduto).",
   all51003: "Mancano alcune parti del file.",
-  all51004: "Un altro file ha già questo nome in questa classe.",
+  all51004: "Un file o una cartella con questo nome esiste già in questa cartella.",
   all51005: "Impossibile salvare il file sul server.",
   all51006: "Errore del database durante il salvataggio del file.",
+
+  // file/folder-create
+  all51201: "Dati non validi.",
+  all51202: "La cartella superiore non esiste.",
+  all51203: "Non sei il proprietario della cartella superiore.",
+  all51204: "Qui esiste già un file o una cartella con questo nome.",
+  all51205: "Errore del database durante la creazione della cartella.",
+
+  // file/folder-update
+  all51301: "Dati non validi.",
+  all51302: "Questa cartella non esiste.",
+  all51303: "Non sei il proprietario di questa cartella.",
+  all51304: "Qui esiste già un file o una cartella con questo nome.",
+  all51305: "Una cartella non può essere spostata in sé stessa né in una delle sue sottocartelle.",
+  all51306: "Errore del database durante la modifica della cartella.",
+
+  // file/folder-delete
+  all51401: "Dati non validi.",
+  all51402: "Questa cartella non esiste.",
+  all51403: "Non sei il proprietario di questa cartella.",
+  all51404: "Errore del database durante l'eliminazione della cartella.",
+
+  // file/folder-assign
+  all51501: "Dati non validi.",
+  all51502: "Questa cartella o una di queste classi non esiste.",
+  all51503: "Non sei il proprietario di questa cartella o di una di queste classi.",
+  all51504: "Errore del database durante l'assegnazione della cartella.",
+
+  // file/update
+  all51601: "Dati non validi.",
+  all51602: "Questo file o questa cartella non esiste.",
+  all51603: "Non sei il proprietario di questo file o di questa cartella.",
+  all51604: "Qui esiste già un file o una cartella con questo nome.",
+  all51605: "Errore durante la modifica del file.",
+
+  // file/classroom-tree
+  all51701: "Dati non validi.",
+  all51702: "Questa classe non esiste.",
+  all51703: "Non hai accesso ai file di questa classe.",
+
+  // file/version
+  all51801: "Dati non validi.",
+  all51802: "Questa classe non esiste.",
+  all51803: "Non hai accesso a questi file.",
   // room/enter, room/check, room/seats, room/kick, class/update, written/*
   all20301: "Dati non validi.",
   all20302: "Questa classe non esiste.",

@@ -1,0 +1,13 @@
+div.filePreview {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  min-width: 0;
+
+  > p.empty {
+    margin: 2em 0;
+    text-align: center;
+    font-style: italic;
+    opacity: 0.8;
+  }
+}

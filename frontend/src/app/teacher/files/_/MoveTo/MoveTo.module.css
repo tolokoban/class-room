@@ -1,0 +1,14 @@
+div.moveTo {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5em;
+
+  > :first-child {
+    flex: 1 1 12em;
+  }
+}
+
+div.warning {
+  white-space: pre-line;
+}

@@ -1,6 +1,6 @@
 import { DemoContext, field, isInt } from "../../context";
 import { getUploadDownloadName, listUploads, resolveAssignment, Upload } from "../../lib/written";
-import { makeZip, ZipEntry } from "../../lib/zip";
+import { makeZip, ZipEntry } from "@/utils/zip";
 
 /**
  * Translation of `backend/www/api/entrypoint/written/zip/index.php`.

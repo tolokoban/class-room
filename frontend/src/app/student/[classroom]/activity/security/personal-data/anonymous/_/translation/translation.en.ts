@@ -1,13 +1,13 @@
 import FR from "./translation.fr";
 
 const EN: typeof FR = {
-	title: "Document anonymization",
-	anonymize: "Anonymize",
-	placeholder: "Write or paste a Markdown text here…",
-	loading: "Loading the AI model… $1 %",
-	loadingRemaining: "Loading the AI model… $1 % (about $2 left)",
-	error: "Unable to load the model: $1",
-	example: `# Registration form
+  title: "Document anonymization",
+  anonymize: "Anonymize",
+  placeholder: "Write or paste a Markdown text here…",
+  loading: "Loading the AI model… $1 %",
+  loadingRemaining: "Loading the AI model… $1 % (about $2 left)",
+  error: "Unable to load the model: $1",
+  example: `# Registration form
 
 Hello, my name is **John Smith** and I was born on March 14, 2009.
 I live at 12 Baker Street, London NW1 6XE.

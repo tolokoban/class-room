@@ -21,7 +21,7 @@ $ROLE = "teacher";
  * ```
  * @return mixed In case of success: `{ received: number }` (bytes received so far). Otherwise:
  * * -50901: Invalid input.
- * * -50902: There is no upload in progress with this ID in your class rooms.
+ * * -50902: There is no upload in progress with this ID in your library.
  * * -50903: Invalid offset or size of the chunk.
  * * -50904: Unable to store the chunk on the server (reported in the logs).
  */
@@ -68,7 +68,7 @@ function entrypoint($input)
 
     $received = max($upload["received"], $offset + $length);
     $DB->query(
-        "UPDATE `{$DB->table("file_upload")}` SET `received` = ?, `time` = ? WHERE `id` = ?",
+        "UPDATE `{$DB->table("folder_upload")}` SET `received` = ?, `time` = ? WHERE `id` = ?",
         $received,
         time(),
         $uploadId

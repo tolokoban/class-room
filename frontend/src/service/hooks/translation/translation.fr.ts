@@ -67,32 +67,24 @@ const FR = {
   all50303: "Vous n'êtes pas le propriétaire de ce fichier.",
   all50304: "Erreur de base de données lors de la suppression du fichier.",
 
-  // file/list
-  all50401: "Données invalides.",
-  all50402: "Cette classe n'existe pas.",
-  all50403: "Vous n'êtes pas le propriétaire de cette classe.",
-
   // file/notes-get
   all50601: "Données invalides.",
   all50602: "Cette classe n'existe pas.",
   all50603: "Vous n'êtes pas le propriétaire de cette classe.",
-  all50604: "Le contenu des notes est introuvable sur le serveur.",
 
   // file/notes-set
   all50701: "Données invalides.",
   all50702: "Cette classe n'existe pas.",
   all50703: "Vous n'êtes pas le propriétaire de cette classe.",
   all50704: "Erreur de base de données lors de l'enregistrement des notes.",
-  all50705: "Impossible d'enregistrer les notes sur le serveur.",
 
   // file/upload-init
   all50801: "Données invalides.",
-  all50802: "Cette classe n'existe pas.",
+  all50802: "Ce dossier n'existe pas.",
   all50803: "Ce fichier n'existe pas.",
-  all50804: "Vous n'êtes pas le propriétaire de cette classe.",
+  all50804: "Vous n'êtes pas le propriétaire de ce dossier.",
   all50805:
-    "Un autre fichier porte déjà ce nom dans cette classe. Pour remplacer un fichier, utilisez le bouton de remplacement.",
-  all50806: "Le nom « notes.md » est réservé aux notes de la classe.",
+    "Un fichier ou un dossier porte déjà ce nom dans ce dossier. Pour remplacer un fichier, utilisez le bouton de remplacement.",
   all50807: "Le nouveau fichier doit être du même type que celui qu'il remplace.",
   all50808: "Le fichier est trop volumineux (100 Mo au maximum).",
   all50809: "Pas assez de place sur le serveur, ou impossible d'y enregistrer le fichier.",
@@ -108,9 +100,53 @@ const FR = {
   all51001: "Données invalides.",
   all51002: "Cet envoi de fichier n'existe pas (ou a expiré).",
   all51003: "Des morceaux du fichier sont manquants.",
-  all51004: "Un autre fichier porte déjà ce nom dans cette classe.",
+  all51004: "Un fichier ou un dossier porte déjà ce nom dans ce dossier.",
   all51005: "Impossible d'enregistrer le fichier sur le serveur.",
   all51006: "Erreur de base de données lors de l'enregistrement du fichier.",
+
+  // file/folder-create
+  all51201: "Données invalides.",
+  all51202: "Le dossier parent n'existe pas.",
+  all51203: "Vous n'êtes pas le propriétaire du dossier parent.",
+  all51204: "Un fichier ou un dossier porte déjà ce nom à cet endroit.",
+  all51205: "Erreur de base de données lors de la création du dossier.",
+
+  // file/folder-update
+  all51301: "Données invalides.",
+  all51302: "Ce dossier n'existe pas.",
+  all51303: "Vous n'êtes pas le propriétaire de ce dossier.",
+  all51304: "Un fichier ou un dossier porte déjà ce nom à cet endroit.",
+  all51305: "Un dossier ne peut pas être déplacé dans lui-même ni dans l'un de ses sous-dossiers.",
+  all51306: "Erreur de base de données lors de la modification du dossier.",
+
+  // file/folder-delete
+  all51401: "Données invalides.",
+  all51402: "Ce dossier n'existe pas.",
+  all51403: "Vous n'êtes pas le propriétaire de ce dossier.",
+  all51404: "Erreur de base de données lors de la suppression du dossier.",
+
+  // file/folder-assign
+  all51501: "Données invalides.",
+  all51502: "Ce dossier ou l'une de ces classes n'existe pas.",
+  all51503: "Vous n'êtes pas le propriétaire de ce dossier ou de l'une de ces classes.",
+  all51504: "Erreur de base de données lors de l'affectation du dossier.",
+
+  // file/update
+  all51601: "Données invalides.",
+  all51602: "Ce fichier ou ce dossier n'existe pas.",
+  all51603: "Vous n'êtes pas le propriétaire de ce fichier ou de ce dossier.",
+  all51604: "Un fichier ou un dossier porte déjà ce nom à cet endroit.",
+  all51605: "Erreur lors de la modification du fichier.",
+
+  // file/classroom-tree
+  all51701: "Données invalides.",
+  all51702: "Cette classe n'existe pas.",
+  all51703: "Vous n'avez pas accès aux fichiers de cette classe.",
+
+  // file/version
+  all51801: "Données invalides.",
+  all51802: "Cette classe n'existe pas.",
+  all51803: "Vous n'avez pas accès à ces fichiers.",
   // room/enter, room/check, room/seats, room/kick, class/update, written/*
   all20301: "Données invalides.",
   all20302: "Cette classe n'existe pas.",

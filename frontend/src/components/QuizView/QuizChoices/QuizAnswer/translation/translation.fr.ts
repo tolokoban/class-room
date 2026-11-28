@@ -1,5 +1,5 @@
 const FR = {
-	back: "Retour",
+  back: "Retour",
 } satisfies Record<string, string>;
 
 export default FR;

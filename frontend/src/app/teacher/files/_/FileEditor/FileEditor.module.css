@@ -1,0 +1,31 @@
+section.fileEditor {
+  border-radius: 0.25em;
+  overflow: hidden;
+  background: var(--theme-color-primary-3);
+  color: var(--theme-color-on-primary-3);
+
+  > header {
+    padding: 0.5em;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    padding: 0.5em;
+  }
+
+  > footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    padding: 0.5em;
+    background: var(--theme-color-primary-2);
+    color: var(--theme-color-on-primary-2);
+  }
+}

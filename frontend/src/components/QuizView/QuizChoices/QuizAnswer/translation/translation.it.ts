@@ -1,7 +1,7 @@
-import FR from "./translation.fr"
+import FR from "./translation.fr";
 
 const IT: typeof FR = {
-    back: "Indietro",
-}
+  back: "Indietro",
+};
 
-export default IT
+export default IT;

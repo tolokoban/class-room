@@ -10,6 +10,9 @@ import { useTranslation } from "./translation";
 
 const POLLING_INTERVAL = 4000;
 
+/** In this page, the student is only sent to the activity if the teacher changes it. */
+const FILES_PATH_SUFFIX = "/files";
+
 export function useActivityWatcher(classroom: string) {
   const tr = useTranslation();
   const user = State.user.useValue();
@@ -19,6 +22,8 @@ export function useActivityWatcher(classroom: string) {
   // The interval callback must always see the current page.
   const currentPath = React.useRef(context?.path);
   currentPath.current = context?.path;
+  // Last activity seen, to know if the teacher has changed it.
+  const lastCode = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (!isStudent || !classroom) return;
 
@@ -32,7 +37,11 @@ export function useActivityWatcher(classroom: string) {
       }
 
       const code = await API.activity.current({ classroomCode: classroom });
+      const changed = lastCode.current !== null && lastCode.current !== (code ?? "");
+      lastCode.current = code ?? "";
       if (!code) return;
+      // The student reads the files of the class room: do not interrupt them for the same activity.
+      if (currentPath.current?.endsWith(FILES_PATH_SUFFIX) && !changed) return;
 
       const path = getStudentActivityPath(classroom, code);
       if (!path || currentPath.current === path) return;

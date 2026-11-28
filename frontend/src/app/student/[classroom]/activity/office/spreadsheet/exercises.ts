@@ -191,7 +191,7 @@ export const EXERCISES: Record<string, Exercise> = {
   },
   ex4pjw0y7r: {
     title: {
-      fr: "Somme de plages disjointes",
+      fr: "Somme de plages disjointes (A et C)",
       en: "",
       de: "",
       it: "",

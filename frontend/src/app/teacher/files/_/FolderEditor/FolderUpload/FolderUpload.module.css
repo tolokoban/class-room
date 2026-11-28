@@ -1,0 +1,10 @@
+div.folderUpload {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5em;
+
+  > :last-child {
+    align-self: flex-start;
+  }
+}

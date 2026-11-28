@@ -1,30 +1,30 @@
 .classList {
-    background: var(--theme-color-primary-3);
-    color: var(--theme-color-on-primary-3);
-    padding: .5em;
-    max-height: 50vh;
-    overflow: auto;
+  background: var(--theme-color-primary-3);
+  color: var(--theme-color-on-primary-3);
+  padding: 0.5em;
+  max-height: 50vh;
+  overflow: auto;
 
-    >ul {
-        margin: 0;
-        padding-left: 1.5em;
+  > ul {
+    margin: 0;
+    padding-left: 1.5em;
 
-        >li {
-            display: flex;
-            flex-wrap: nowrap;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1em;
+    > li {
+      display: flex;
+      flex-wrap: nowrap;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1em;
 
-            >a,
-            >a:visited {
-                color: var(--theme-color-secondary-5);
-            }
-        }
+      > a,
+      > a:visited {
+        color: var(--theme-color-secondary-5);
+      }
     }
+  }
 
-    >.error {
-        color: var(--theme-color-error);
-    }
+  > .error {
+    color: var(--theme-color-error);
+  }
 }

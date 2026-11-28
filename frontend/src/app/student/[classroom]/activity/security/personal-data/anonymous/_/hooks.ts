@@ -10,7 +10,11 @@ export type DetectorState =
   | { status: "ready"; detect: (text: string) => Promise<Entity[]> };
 
 export function useDetector(): DetectorState {
-  const [state, setState] = React.useState<DetectorState>({ status: "loading", progress: 0, remaining: null });
+  const [state, setState] = React.useState<DetectorState>({
+    status: "loading",
+    progress: 0,
+    remaining: null,
+  });
   React.useEffect(() => {
     let alive = true;
     const removeListener = addProgressListener((progress, remaining) => {
@@ -21,7 +25,11 @@ export function useDetector(): DetectorState {
         if (alive) setState({ status: "ready", detect: (text) => detect(ner, text) });
       })
       .catch((error: unknown) => {
-        if (alive) setState({ status: "error", message: error instanceof Error ? error.message : String(error) });
+        if (alive)
+          setState({
+            status: "error",
+            message: error instanceof Error ? error.message : String(error),
+          });
       })
       .finally(removeListener);
     return () => {

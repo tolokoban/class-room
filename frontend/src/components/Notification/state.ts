@@ -1,7 +1,7 @@
-import AtomicState from "@tolokoban/react-state"
+import AtomicState from "@tolokoban/react-state";
 
-import { Notification } from "./types"
+import { Notification } from "./types";
 
 export const State = {
-    notifications: new AtomicState<Notification[]>([])
-}
+  notifications: new AtomicState<Notification[]>([]),
+};

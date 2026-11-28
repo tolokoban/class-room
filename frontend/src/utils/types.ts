@@ -9,7 +9,8 @@ export function isReactNode(value: unknown): value is React.ReactNode {
   if (value === null || value === undefined) return true;
 
   const type = typeof value;
-  if (type === "string" || type === "number" || type === "boolean" || type === "bigint") return true;
+  if (type === "string" || type === "number" || type === "boolean" || type === "bigint")
+    return true;
   if (type !== "object") return false;
 
   if (React.isValidElement(value)) return true;
