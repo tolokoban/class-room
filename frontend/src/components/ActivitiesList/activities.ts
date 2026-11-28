@@ -7,7 +7,7 @@ type Activity = [name: string, children?: Activity[]];
 export const ACTIVITIES: Activity[] = [
   ["AI", [["bilan-1"], ["chess"], ["CRAFT"], ["eliza"], ["GPS"], ["le-chat-mange-la"], ["mycin"], ["neural-network"], ["perceptron"], ["RAG", [["embedding"], ["embedding2"]]], ["types-ia-generatives"], ["usage"]]],
   ["office", [["file-explorer"], ["markdown"], ["selection"], ["spreadsheet"]]],
-  ["security", [["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]]]],
+  ["security", [["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
 ];
 
 export const INFOS: Record<
@@ -87,4 +87,7 @@ export const INFOS: Record<
     title: "Anonymisation de documents",
   },
   "security/personal-data/RGPD": {},
+  "security/wheel-lock": {
+    title: "Coffre fort à cadran rotatif",
+  },
 };
