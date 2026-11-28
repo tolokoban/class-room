@@ -18,9 +18,9 @@ export function makeRandomWheels(): PainterWheelOptions[] {
   const greenBack = randomPin();
   const blueFront = randomPin(greenBack);
   return [
-    { color: "#d04040", position: [0, 0, +3], pin: { back: redBack } },
+    { color: "#d04040", position: [0, 0, +4], pin: { back: redBack } },
     { color: "#40b050", position: [0, 0, 0], pin: { front: greenFront, back: greenBack } },
-    { color: "#88ccff", position: [0, 0, -3], pin: { front: blueFront } },
+    { color: "#88ccff", position: [0, 0, -4], pin: { front: blueFront } },
   ];
 }
 

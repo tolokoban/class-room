@@ -15,13 +15,18 @@ import {
 } from "@tolokoban/tgd";
 
 import { loadWheelLockGlb, SKYBOX_SIZE, SKYBOX_URLS } from "./PainterWheel/assets";
+import {
+  computeFreeSteps,
+  computeProgress,
+  type MechanismWheel,
+  mod,
+  SECTORS_PER_TURN,
+} from "./mechanism";
 import { PainterWheel, type PainterWheelOptions } from "./PainterWheel";
 
 const TURN_DURATION = 3;
 /** Size of the space to show around the wheels (their radius is about 4.8). */
 const SPACE_SIZE = 12;
-/** Number of sectors of 30 degrees in a full turn of a wheel. */
-const SECTORS_PER_TURN = 12;
 /** Angle of a sector, in radians. */
 const SECTOR_ANGLE = (2 * Math.PI) / SECTORS_PER_TURN;
 
@@ -40,12 +45,15 @@ export class WheelLockScene {
   private shading: TgdFilterDeferredShading | null = null;
   /** Empty until the GLB file is loaded. Same order as the options given to the constructor. */
   wheels: PainterWheel[] = [];
+  /** Integer rotation (from 0 to 11 sectors) and pins of each wheel, same order as `wheels`. */
+  private readonly mechanism: MechanismWheel[];
   private deleted = false;
 
   constructor(
     canvas: HTMLCanvasElement,
     private readonly wheelsOptions: PainterWheelOptions[],
   ) {
+    this.mechanism = wheelsOptions.map(({ pin }) => ({ sector: 0, pin }));
     const camera = new TgdCameraPerspective({ near: 0.1, far: 100, transfo: { distance: 30 } });
     camera.fitSpaceAtTarget(SPACE_SIZE, SPACE_SIZE);
     const context = new TgdContext(canvas, { camera });
@@ -79,31 +87,43 @@ export class WheelLockScene {
   }
 
   /**
-   * Animate the rotation of the red (front) wheel. A full turn lasts 1 second.
+   * Animate the rotation of the red (front) wheel.
+   * When the back pin of a wheel touches the front pin of the next one, it pushes it:
+   * the red wheel can push the green one, which can push the blue one.
    * @param sectors Number of sectors of 30 degrees to rotate. Can be negative.
    * @param onEnd Called once the animation is over. Called immediately if the GLB file
-   * is not loaded yet (the wheel does not exist) or if `sectors` is 0.
+   * is not loaded yet (the wheels do not exist) or if `sectors` is 0.
    * Never called if the scene is deleted during the animation.
+   * @param turnDuration Duration of a full turn of the red wheel, in seconds.
    */
-  rotateRedWheel(sectors: number, onEnd: () => void) {
-    const [red] = this.wheels;
-    if (!red || sectors === 0 || this.deleted) {
+  rotateRedWheel(sectors: number, onEnd: () => void, turnDuration = TURN_DURATION) {
+    const { wheels, mechanism } = this;
+    if (wheels.length === 0 || sectors === 0 || this.deleted) {
       onEnd();
       return;
     }
 
-    const from = red.angle;
-    const delta = sectors * SECTOR_ANGLE;
+    const direction = sectors > 0 ? 1 : -1;
+    const steps = Math.abs(sectors);
+    const freeSteps = computeFreeSteps(mechanism, direction);
+    const from = mechanism.map(({ sector }) => sector);
+    const update = (progress: number[]) => {
+      wheels.forEach((wheel, index) => {
+        wheel.angle = (from[index] + direction * progress[index]) * SECTOR_ANGLE;
+      });
+    };
     this.context.animSchedule({
       name: "rotateRedWheel",
-      duration: (TURN_DURATION * Math.abs(sectors)) / SECTORS_PER_TURN,
+      duration: (turnDuration * steps) / SECTORS_PER_TURN,
       easingFunction: tgdEasingFunctionLinear, // tgdEasingFunctionInOutSine,
-      action: (alpha) => {
-        red.angle = from + alpha * delta;
-      },
+      action: (alpha) => update(computeProgress(alpha * steps, freeSteps)),
       onEnd: () => {
-        // Avoid rounding errors accumulating over many rotations.
-        red.angle = from + delta;
+        // Integer sectors: no rounding errors accumulating over many rotations.
+        const progress = computeProgress(steps, freeSteps);
+        mechanism.forEach((wheel, index) => {
+          wheel.sector = mod(from[index] + direction * progress[index], SECTORS_PER_TURN);
+          wheels[index].angle = wheel.sector * SECTOR_ANGLE;
+        });
         this.context.paint();
         onEnd();
       },

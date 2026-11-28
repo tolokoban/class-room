@@ -26,9 +26,9 @@ export function useWheelLockScene() {
       if (refScene.current === scene) refScene.current = null;
     };
   }, [wheels]);
-  const rotate = React.useCallback((sectors: number, onEnd: () => void) => {
+  const rotate = React.useCallback((sectors: number, onEnd: () => void, turnDuration = 3) => {
     const scene = refScene.current;
-    if (scene) scene.rotateRedWheel(sectors, onEnd);
+    if (scene) scene.rotateRedWheel(sectors, onEnd, turnDuration);
     else onEnd();
   }, []);
   return { refCanvas, rotate };

@@ -22,7 +22,7 @@ const PIN_STEP = 30;
  * The pin mesh is on the front face (Z from 0.5 to 1.5):
  * this translation along Z moves it on the back face.
  */
-const BACK_PIN_OFFSET_Z = -2;
+const BACK_PIN_OFFSET_Z = -3;
 
 export interface PainterWheelOptions {
   /** CSS color of the wheel and its pins. */
