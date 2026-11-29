@@ -1,3 +1,5 @@
+import { ViewButton } from "@tolokoban/ui";
+
 import { useTranslation } from "./_/translation";
 import { WheelLockView } from "./_/WheelLockView";
 
@@ -8,7 +10,16 @@ export default function Page() {
   return (
     <div className={Styles.page}>
       <header>
-        <h1>{tr.title}</h1>
+        <h1>
+          <div>{tr.title}</div>
+          <ViewButton
+            onClick={() => {
+              window.location.reload();
+            }}
+          >
+            {tr.reset}
+          </ViewButton>
+        </h1>
       </header>
       <WheelLockView className={Styles.view} />
     </div>

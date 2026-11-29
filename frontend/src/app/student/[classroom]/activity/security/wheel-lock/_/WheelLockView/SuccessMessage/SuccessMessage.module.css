@@ -1,0 +1,26 @@
+div.successMessage {
+  position: absolute;
+  bottom: 1em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2em);
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  background: var(--theme-color-primary-5);
+  color: var(--theme-color-on-primary-5);
+  font-size: 0.825em;
+  font-weight: bold;
+  text-align: center;
+  animation: slideFromBottom 0.5s ease-out both;
+}
+
+/* From below the bottom edge of the parent (which hides its overflow) to its final position. */
+@keyframes slideFromBottom {
+  from {
+    transform: translate(-50%, calc(100% + 1em));
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
+}

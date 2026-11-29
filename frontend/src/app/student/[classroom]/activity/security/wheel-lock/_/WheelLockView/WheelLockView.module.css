@@ -1,33 +1,33 @@
 div.wheelLockView {
-  position: relative;
-  min-height: 0;
-  border-radius: 0.25em;
-  overflow: hidden;
-  background: radial-gradient(var(--theme-color-neutral-4), var(--theme-color-neutral-1));
+    position: relative;
+    min-height: 0;
+    border-radius: 0.25em;
+    overflow: hidden;
+    background: radial-gradient(var(--theme-color-neutral-4), var(--theme-color-neutral-1));
 
-  > canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-  }
+    >canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+    }
 
-  > div.left,
-  > div.right {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: 1em;
-  }
+    >div.left,
+    >div.right {
+        position: absolute;
+        top: 50%;
+        transform: scale(.9);
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+    }
 
-  > div.left {
-    left: 1em;
-  }
+    >div.left {
+        left: 1em;
+    }
 
-  > div.right {
-    right: 1em;
-  }
+    >div.right {
+        right: 1em;
+    }
 }

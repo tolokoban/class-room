@@ -19,7 +19,7 @@ const METALLIC_ROUGHNESS = "rgb(255, 77, 0)";
 /** Angle between two consecutive positions of a pin, in degrees. */
 const PIN_STEP = 30;
 /**
- * The pin mesh is on the front face (Z from 0.5 to 1.5):
+ * The pin mesh is on the front face (Z axis):
  * this translation along Z moves it on the back face.
  */
 const BACK_PIN_OFFSET_Z = -3;
