@@ -1,8 +1,8 @@
 import { Theme } from "@tolokoban/ui";
 
-import type { LetterCount } from "../../cipher";
-import { useTranslation } from "../../translation";
-import type { GuessesState } from "../types";
+import type { LetterCount } from "../../../cipher";
+import { useTranslation } from "../../../translation";
+import type { GuessesState } from "../../types";
 
 import Styles from "./FrequencyList.module.css";
 
@@ -10,15 +10,17 @@ const $ = Theme.classNames;
 
 export interface FrequencyListProps {
   className?: string;
-  /** Most frequent letter first. */
+  /** Letters or pairs of letters, the most frequent first. */
   frequencies: LetterCount[];
   state: GuessesState;
-  onSelect(letter: string): void;
+  /** Called when a line is clicked. Omit it to make the lines not clickable. */
+  onSelect?(letter: string): void;
 }
 
 /**
- * One line per letter of the encoded text: the letter, a bar proportional to its
- * number of occurrences, and this number.
+ * One line per letter (or pair of letters) of the encoded text: the letters, a bar proportional
+ * to its number of occurrences, and this number.
+ * A line is highlighted when it contains the selected letter.
  */
 export function FrequencyList({ className, frequencies, state, onSelect }: FrequencyListProps) {
   const tr = useTranslation();
@@ -28,9 +30,10 @@ export function FrequencyList({ className, frequencies, state, onSelect }: Frequ
       {frequencies.map(({ letter, count }) => (
         <div
           key={letter}
-          data-selected={letter === state.selected}
+          data-selected={state.selected !== null && letter.includes(state.selected)}
+          data-clickable={Boolean(onSelect)}
           title={tr.occurrences$(`${count}`)}
-          onClick={() => onSelect(letter)}
+          onClick={() => onSelect?.(letter)}
         >
           <b>{letter}</b>
           <div>

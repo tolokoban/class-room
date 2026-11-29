@@ -35,16 +35,10 @@ div.substitutionTable {
       outline: 2px solid var(--theme-color-secondary-5);
     }
 
-    &[data-status="correct"] {
-      background: var(--theme-color-primary-7);
-      color: var(--theme-color-on-primary-7);
-    }
-
-    &[data-status="wrong"],
-    &[data-status="conflict"] {
-      background: color-mix(in srgb, var(--theme-color-error) 25%, var(--theme-color-neutral-9));
-      color: var(--theme-color-on-neutral-9);
-      border-color: var(--theme-color-error);
+    /* The same plain letter is typed in several inputs. */
+    &[data-duplicate="true"] {
+      background: var(--theme-color-error);
+      color: var(--theme-color-on-error);
     }
   }
 }

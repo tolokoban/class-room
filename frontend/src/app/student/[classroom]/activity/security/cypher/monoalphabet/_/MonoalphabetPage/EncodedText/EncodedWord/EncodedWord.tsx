@@ -1,6 +1,6 @@
 import { Theme } from "@tolokoban/ui";
 
-import { getGuessStatus, isLetter } from "../../../cipher";
+import { isLetter } from "../../../cipher";
 import type { GuessesState } from "../../types";
 
 import Styles from "./EncodedWord.module.css";
@@ -15,10 +15,11 @@ export interface EncodedWordProps {
 
 /**
  * A word of the encoded text (never split across two lines).
- * Each character is a cell: the encoded character on top, the guess of the student below.
+ * Each encoded letter is replaced by the plain letter guessed by the student, if any.
+ * Beware: the cells keep the *encoded* letter in `data-letter`, used to select it on click.
  */
 export function EncodedWord({ className, word, state }: EncodedWordProps) {
-  const { guesses, conflicts, decrypt, selected } = state;
+  const { guesses, selected } = state;
   return (
     <span className={$.join(className, Styles.encodedWord)}>
       {word.split("").map((char, index) =>
@@ -26,17 +27,13 @@ export function EncodedWord({ className, word, state }: EncodedWordProps) {
           <span
             key={index}
             data-letter={char}
-            data-status={getGuessStatus(char, guesses, conflicts, decrypt)}
+            data-guessed={Boolean(guesses[char])}
             data-selected={char === selected}
           >
-            <span>{char}</span>
-            <span>{guesses[char] || " "}</span>
+            {guesses[char] || char}
           </span>
         ) : (
-          <span key={index}>
-            <span>{char}</span>
-            <span>{" "}</span>
-          </span>
+          <span key={index}>{char}</span>
         ),
       )}
     </span>

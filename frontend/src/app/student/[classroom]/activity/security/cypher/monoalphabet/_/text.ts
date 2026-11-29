@@ -5,15 +5,6 @@
  *
  * It is the subject of the exercise, not a message of the UI: it is not translated.
  */
-export const TEXT = `— Eh bien ! monsieur le procureur du roi, dit Villefort, vous le voyez, les lettres de l'île d'Elbe sont sérieuses, et votre zèle nous a rendus un grand service en nous révélant ce que nous ignorions encore.
-— C'est donc vrai ? demanda Noirtier avec une voix sourde qui fit tressaillir le jeune magistrat.
-— Quoi ?
-— Que l'usurpateur a quitté l'île d'Elbe et qu'il marche sur la France ?
-— Oui, monsieur, répondit Villefort, il a débarqué au golfe Juan avec un millier d'hommes.
-— Et personne ne s'en doutait à Paris ?
-— Personne, du moins parmi les amis du roi. Mais vous, monsieur, vous paraissez bien calme devant un événement qui menace de bouleverser tout l'État.
-— C'est que je n'ai pas été pris au dépourvu, dit le vieillard en relevant la tête avec une fierté sombre. Ce débarquement, je l'attendais, je l'avais préparé.
-— Vous ! s'écria Villefort en reculant d'un pas. Vous étiez dans le complot ?
-— J'en étais l'âme. Les lettres que vous venez de saisir ne sont qu'une faible partie de la correspondance qui circule depuis des mois entre l'île d'Elbe et nos amis.
-— Malheureux ! murmurait Villefort, si l'on découvrait que le père de celui qui doit épouser mademoiselle de Saint-Méran conspire contre les Bourbons, ma carrière est brisée, mon mariage est rompu, mon avenir est perdu !
-— Votre avenir est peut-être entre mes mains bien plus que dans celles du roi, répliqua Noirtier. L'Empereur avance vite, et ses partisans sont déjà prêts à se soulever.`;
+export const TEXT = `Mon cher ami,
+
+Voilà six mois que j'étudie les habitudes de cette maison avec la patience méthodique d'un horloger, et l'heure d'agir est enfin venue. Chaque matin, à huit heures précises, le concierge ouvre la lourde porte cochère pour laisser passer la voiture du boulanger, tandis que les domestiques descendent à l'office prendre leur premier repas. Pendant ces douze minutes exactement, le vestibule reste sans surveillance et l'escalier de service demeure libre jusqu'au troisième étage. Je me suis procuré l'empreinte de la serrure extérieure en me faisant passer pour un ouvrier venu réparer les conduites de gaz au mois de novembre, puis j'ai fabriqué une double clé en acier trempé capable d'actionner le pêne dormant sans produire le moindre cliquetis métallique. Mon plan repose sur une précision absolue : je pénétrerai dans l'appartement par l'office à huit heures deux, je neutraliserai la sonnette d'alarme reliée à la loge en sectionnant le fil de cuivre dissimulé derrière la plinthe en chêne, puis je m'attaquerai au coffre-fort encastré dans le cabinet de travail. Le mécanisme à combinaison résiste aux outils ordinaires, mais j'ai découvert que la paroi latérale, plus mince de trois millimètres, cédera sous la pression d'un chalumeau oxhydrique portatif. Ton rôle sera décisif à l'extérieur : tu attendras dans la voiture à l'angle de la rue avec le moteur tournant, tu retiendras l'attention du concierge si un incident survient sur le palier, et tu prendras en charge la sacoche de cuir noir contenant les titres au porteur et les écrins dès que j'aurai refermé la porte à double tour et redescendu calmement l'escalier principal parmi les fournisseurs.`;

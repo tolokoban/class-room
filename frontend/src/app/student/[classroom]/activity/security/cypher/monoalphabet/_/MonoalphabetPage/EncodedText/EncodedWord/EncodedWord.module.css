@@ -3,34 +3,25 @@ span.encodedWord {
   white-space: nowrap;
 
   > span {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
+    display: inline-block;
     width: 1.2ch;
-    line-height: 1.2;
-
-    > span:last-child {
-      font-weight: bold;
-      color: var(--theme-color-primary-3);
-    }
+    text-align: center;
+    line-height: 1.4;
+    border-radius: 0.125em;
 
     &[data-letter] {
       cursor: pointer;
     }
 
-    &[data-status="correct"] > span:last-child {
-      color: var(--theme-color-primary-5);
-    }
-
-    &[data-status="wrong"] > span:last-child,
-    &[data-status="conflict"] > span:last-child {
-      color: var(--theme-color-error);
+    /* A decoded letter: blue on orange, in place of the encoded one. */
+    &[data-guessed="true"] {
+      font-weight: bold;
+      background: var(--theme-color-secondary-7);
+      color: var(--theme-color-primary-3);
     }
 
     &[data-selected="true"] {
-      border-radius: 0.125em;
-      background: var(--theme-color-secondary-7);
-      color: var(--theme-color-on-secondary-7);
+      outline: 2px solid var(--theme-color-primary-5);
     }
   }
 }

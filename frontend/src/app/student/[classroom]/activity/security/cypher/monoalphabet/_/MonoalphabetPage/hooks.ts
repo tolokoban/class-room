@@ -2,8 +2,8 @@ import React from "react";
 
 import {
   countLetters,
+  countPairs,
   encode,
-  findConflicts,
   type Guesses,
   isSolved,
   makeDecryptionTable,
@@ -11,27 +11,29 @@ import {
   normalizeText,
 } from "../cipher";
 import { TEXT } from "../text";
-import type { GuessesState, MonoalphabetMode } from "./types";
+import type { GuessesState } from "./types";
 
 /**
  * State of the activity: a random key (new at each mount and each reset),
- * the encoded text, its letter frequencies and the guesses of the student.
+ * the encoded text, its frequencies of letters, of pairs of letters and of double letters, and the guesses of the student.
  * Beware: `ref` must be attached to the root element, it is used to focus the input
  * of the selected letter.
  */
-export function useMonoalphabet(mode: MonoalphabetMode) {
+export function useMonoalphabet() {
   const ref = React.useRef<HTMLDivElement | null>(null);
   const [key, setKey] = React.useState(() => makeRandomKey());
   const [guesses, setGuesses] = React.useState<Guesses>({});
   const [selected, setSelected] = React.useState<string | null>(null);
   const encoded = React.useMemo(() => encode(normalizeText(TEXT), key), [key]);
   const frequencies = React.useMemo(() => countLetters(encoded), [encoded]);
+  const pairs = React.useMemo(() => countPairs(encoded), [encoded]);
+  const doubles = React.useMemo(
+    () => pairs.filter(({ letter }) => letter[0] === letter[1]),
+    [pairs],
+  );
   const decrypt = React.useMemo(() => makeDecryptionTable(key), [key]);
-  const conflicts = React.useMemo(() => findConflicts(guesses), [guesses]);
   const state: GuessesState = {
     guesses,
-    conflicts,
-    decrypt: mode === "discover" ? decrypt : undefined,
     selected,
   };
   return {
@@ -39,6 +41,8 @@ export function useMonoalphabet(mode: MonoalphabetMode) {
     state,
     encoded,
     frequencies,
+    pairs,
+    doubles,
     solved: isSolved(frequencies, guesses, decrypt),
     /** Starts over with a new key and an empty table. */
     reset: () => {

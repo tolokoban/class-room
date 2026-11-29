@@ -1,8 +1,9 @@
 import { Theme } from "@tolokoban/ui";
 
-import { ALPHABET, getGuessStatus } from "../../cipher";
+import { ALPHABET } from "../../cipher";
 import { useTranslation } from "../../translation";
 import type { GuessesState } from "../types";
+import { useDuplicates } from "./hooks";
 
 import Styles from "./SubstitutionTable.module.css";
 
@@ -21,10 +22,12 @@ export interface SubstitutionTableProps {
 /**
  * Four rows of 13 columns: the encoded letters A to M, an input for each of them,
  * then the encoded letters N to Z and their inputs.
+ * Inputs holding the same plain letter get a red background.
  */
 export function SubstitutionTable({ className, state, onGuess, onSelect }: SubstitutionTableProps) {
   const tr = useTranslation();
-  const { guesses, conflicts, decrypt, selected } = state;
+  const { guesses, selected } = state;
+  const duplicates = useDuplicates(guesses);
   return (
     <div className={$.join(className, Styles.substitutionTable)}>
       {HALVES.map((letters) => [
@@ -37,9 +40,8 @@ export function SubstitutionTable({ className, state, onGuess, onSelect }: Subst
           <input
             key={`input-${letter}`}
             data-letter={letter}
-            data-status={getGuessStatus(letter, guesses, conflicts, decrypt)}
+            data-duplicate={duplicates.has(guesses[letter])}
             aria-label={tr.guessFor$(letter)}
-            title={conflicts.has(guesses[letter]) ? tr.conflict$(guesses[letter]) : undefined}
             value={guesses[letter] ?? ""}
             maxLength={2}
             spellCheck={false}

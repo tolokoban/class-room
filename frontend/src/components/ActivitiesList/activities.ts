@@ -7,7 +7,7 @@ type Activity = [name: string, children?: Activity[]];
 export const ACTIVITIES: Activity[] = [
   ["AI", [["bilan-1"], ["chess"], ["CRAFT"], ["eliza"], ["GPS"], ["le-chat-mange-la"], ["mycin"], ["neural-network"], ["perceptron"], ["RAG", [["embedding"], ["embedding2"]]], ["types-ia-generatives"], ["usage"]]],
   ["office", [["file-explorer"], ["markdown"], ["selection"], ["spreadsheet"]]],
-  ["security", [["cypher", [["monoalphabet", [["discover"], ["frequencies"]]]]], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
+  ["security", [["cypher", [["monoalphabet", [["frequencies"]]]]], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
 ];
 
 export const INFOS: Record<
@@ -81,9 +81,6 @@ export const INFOS: Record<
   "office/spreadsheet": {
     title: "Formules de tableur",
     description: "Reproduire une feuille de calcul en utilisant des formules, des références relatives et absolues, et la poignée de recopie.",
-  },
-  "security/cypher/monoalphabet/discover": {
-    title: "Chiffrement par substitution monoalphabétique (exploration)",
   },
   "security/cypher/monoalphabet/frequencies": {
     title: "Chiffrement par substitution monoalphabétique",

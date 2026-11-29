@@ -2,10 +2,9 @@ import { Theme, ViewButton } from "@tolokoban/ui";
 
 import { useTranslation } from "../translation";
 import { EncodedText } from "./EncodedText";
-import { FrequencyList } from "./FrequencyList";
+import { FrequencyTabs } from "./FrequencyTabs";
 import { useMonoalphabet } from "./hooks";
 import { SubstitutionTable } from "./SubstitutionTable";
-import type { MonoalphabetMode } from "./types";
 
 import Styles from "./MonoalphabetPage.module.css";
 
@@ -13,22 +12,31 @@ const $ = Theme.classNames;
 
 export interface MonoalphabetPageProps {
   className?: string;
-  mode: MonoalphabetMode;
 }
 
 /**
  * Whole page of the activity: the encoded text on the left,
- * the substitution table and the frequencies of the letters on the right.
+ * the substitution table and the frequencies (letters, pairs, doubles, help) on the right.
  */
-export function MonoalphabetPage({ className, mode }: MonoalphabetPageProps) {
+export function MonoalphabetPage({ className }: MonoalphabetPageProps) {
   const tr = useTranslation();
-  const { ref, state, encoded, frequencies, solved, reset, handleGuess, handleSelect } =
-    useMonoalphabet(mode);
+  const {
+    ref,
+    state,
+    encoded,
+    frequencies,
+    pairs,
+    doubles,
+    solved,
+    reset,
+    handleGuess,
+    handleSelect,
+  } = useMonoalphabet();
   return (
     <div ref={ref} className={$.join(className, Styles.monoalphabetPage)}>
       <header>
         <h1>
-          <div>{mode === "discover" ? tr.titleDiscover : tr.titleFrequencies}</div>
+          <div>{tr.title}</div>
           <ViewButton onClick={reset}>{tr.reset}</ViewButton>
         </h1>
       </header>
@@ -39,10 +47,13 @@ export function MonoalphabetPage({ className, mode }: MonoalphabetPageProps) {
             <h2>{tr.substitutions}</h2>
             <SubstitutionTable state={state} onGuess={handleGuess} onSelect={handleSelect} />
           </section>
-          <section>
-            <h2>{tr.frequencies}</h2>
-            <FrequencyList frequencies={frequencies} state={state} onSelect={handleSelect} />
-          </section>
+          <FrequencyTabs
+            frequencies={frequencies}
+            pairs={pairs}
+            doubles={doubles}
+            state={state}
+            onSelect={handleSelect}
+          />
         </aside>
       </main>
       {solved && <div className={Styles.success}>{tr.success}</div>}

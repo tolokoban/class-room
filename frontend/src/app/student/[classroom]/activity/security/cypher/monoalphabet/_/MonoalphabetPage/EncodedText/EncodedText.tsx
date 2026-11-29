@@ -15,7 +15,7 @@ export interface EncodedTextProps {
 }
 
 /**
- * The encoded text, in monospace. Under each encoded letter, the plain letter guessed by the student.
+ * The encoded text, in monospace. Each encoded letter is replaced by the plain letter guessed by the student.
  * Clicking a letter selects it.
  */
 export function EncodedText({ className, text, state, onSelect }: EncodedTextProps) {

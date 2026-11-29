@@ -1,0 +1,17 @@
+div.helpPanel {
+  > p {
+    margin: 0.5em 0 0.25em 0;
+  }
+
+  > code {
+    display: block;
+    padding: 0.125em 0.5em;
+    border-radius: 0.25em;
+    background: var(--theme-color-neutral-8);
+    color: var(--theme-color-on-neutral-8);
+    font-family: monospace;
+    font-size: 1.2em;
+    font-weight: bold;
+    word-spacing: 0.5em;
+  }
+}

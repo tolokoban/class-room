@@ -6,13 +6,13 @@ div.encodedText {
   background: var(--theme-color-neutral-9);
   color: var(--theme-color-on-neutral-9);
   font-family: monospace;
-  font-size: 1.1em;
+  font-size: 1em;
 
   > p {
     display: flex;
     flex-wrap: wrap;
     column-gap: 1ch;
-    row-gap: 0.25em;
-    margin: 0 0 0.75em 0;
+    row-gap: 0.125em;
+    margin: 0 0 0.375em 0;
   }
 }

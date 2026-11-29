@@ -25,8 +25,8 @@ div.monoalphabetPage {
   > main {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: 1em;
-    padding: 1em;
+    gap: 0.2em;
+    padding: 0.2em;
     min-height: 0;
     background: var(--theme-color-primary-3);
     color: var(--theme-color-on-primary-3);
@@ -40,7 +40,7 @@ div.monoalphabetPage {
     > aside {
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
-      gap: 1em;
+      gap: 0.2em;
       min-height: 0;
 
       > section {

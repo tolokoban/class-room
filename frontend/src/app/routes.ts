@@ -41,7 +41,6 @@ export const ROUTES: RoutePath[] = [
     "/student/[classroom]/activity/security",
     "/student/[classroom]/activity/security/cypher",
     "/student/[classroom]/activity/security/cypher/monoalphabet",
-    "/student/[classroom]/activity/security/cypher/monoalphabet/discover",
     "/student/[classroom]/activity/security/cypher/monoalphabet/frequencies",
     "/student/[classroom]/activity/security/personal-data",
     "/student/[classroom]/activity/security/personal-data/AI-Act",

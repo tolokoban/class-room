@@ -14,6 +14,7 @@ export type Key = string;
 export type Guesses = Record<string, string>;
 
 export interface LetterCount {
+  /** A single letter, or a pair of letters for `countPairs()`. */
   letter: string;
   count: number;
 }
@@ -25,7 +26,6 @@ export interface LetterCount {
  */
 export function normalizeText(text: string): string {
   return text
-    .replace(/['’‘ʼ]/g, " ")
     .replace(/[œŒ]/g, "OE")
     .replace(/[æÆ]/g, "AE")
     .normalize("NFD")
@@ -90,17 +90,35 @@ export function countLetters(text: string): LetterCount[] {
 }
 
 /**
- * @returns The plain letters that the student gave to more than one encoded letter.
+ * Counts the pairs of consecutive letters of `text` (inside a word: "LE MOT" gives LE, MO, OT).
+ * @returns Only the pairs that occur, the most frequent first
+ * (alphabetical order for equal counts).
  */
-export function findConflicts(guesses: Guesses): Set<string> {
+export function countPairs(text: string): LetterCount[] {
+  const counts = new Map<string, number>();
+  for (let i = 1; i < text.length; i++) {
+    if (!isLetter(text[i - 1]) || !isLetter(text[i])) continue;
+    const pair = text[i - 1] + text[i];
+    counts.set(pair, (counts.get(pair) ?? 0) + 1);
+  }
+  return Array.from(counts, ([letter, count]) => ({ letter, count })).sort(
+    (a, b) => b.count - a.count || a.letter.localeCompare(b.letter),
+  );
+}
+
+/**
+ * @returns The plain letters that the student typed for more than one encoded letter
+ * (empty guesses are ignored).
+ */
+export function findDuplicates(guesses: Guesses): Set<string> {
   const seen = new Set<string>();
-  const conflicts = new Set<string>();
+  const duplicates = new Set<string>();
   for (const plain of Object.values(guesses)) {
     if (!plain) continue;
-    if (seen.has(plain)) conflicts.add(plain);
+    if (seen.has(plain)) duplicates.add(plain);
     seen.add(plain);
   }
-  return conflicts;
+  return duplicates;
 }
 
 /**
@@ -113,28 +131,4 @@ export function isSolved(
   decrypt: Record<string, string>,
 ): boolean {
   return frequencies.every(({ letter }) => guesses[letter] === decrypt[letter]);
-}
-
-/**
- * - `empty`: nothing typed for this encoded letter yet.
- * - `correct` / `wrong`: only when the correction is shown (`decrypt` given).
- * - `conflict`: the same plain letter was given to several encoded letters.
- * - `guessed`: something was typed, and we don't tell if it is right.
- */
-export type GuessStatus = "empty" | "correct" | "wrong" | "conflict" | "guessed";
-
-/**
- * Status of the guess of the student for the encoded letter `letter`.
- * @param decrypt Decryption table, only given when the correction must be shown.
- */
-export function getGuessStatus(
-  letter: string,
-  guesses: Guesses,
-  conflicts: Set<string>,
-  decrypt?: Record<string, string>,
-): GuessStatus {
-  const plain = guesses[letter];
-  if (!plain) return "empty";
-  if (decrypt) return plain === decrypt[letter] ? "correct" : "wrong";
-  return conflicts.has(plain) ? "conflict" : "guessed";
 }

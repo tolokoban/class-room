@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   ALPHABET,
   countLetters,
+  countPairs,
   encode,
-  findConflicts,
+  findDuplicates,
   isSolved,
   makeDecryptionTable,
   makeRandomKey,
@@ -49,8 +50,15 @@ describe("cipher.ts", () => {
     ]);
   });
 
-  it("should find conflicts", () => {
-    expect(findConflicts({ A: "E", B: "E", C: "S", D: "" })).toEqual(new Set(["E"]));
+  it("should count pairs of letters inside words, most frequent first", () => {
+    expect(countPairs("ABAB, AB-C D")).toEqual([
+      { letter: "AB", count: 3 },
+      { letter: "BA", count: 1 },
+    ]);
+  });
+
+  it("should find the plain letters typed twice, ignoring empty guesses", () => {
+    expect(findDuplicates({ A: "E", B: "E", C: "S", D: "", F: "" })).toEqual(new Set(["E"]));
   });
 
   it("should only check the letters of the text to be solved", () => {
