@@ -1,0 +1,88 @@
+div.monoalphabetPage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background: var(--theme-color-neutral-1);
+  color: var(--theme-color-on-neutral-1);
+
+  > header {
+    padding: 0 1em;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+
+    > h1 {
+      margin: 0;
+      font-size: 1.25em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5em;
+    }
+  }
+
+  > main {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1em;
+    padding: 1em;
+    min-height: 0;
+    background: var(--theme-color-primary-3);
+    color: var(--theme-color-on-primary-3);
+
+    /* Portrait screens: the text above the tables. */
+    @media (orientation: portrait) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    > aside {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 1em;
+      min-height: 0;
+
+      > section {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0.5em;
+        border-radius: 0.25em;
+        background: var(--theme-color-neutral-9);
+        color: var(--theme-color-on-neutral-9);
+
+        > h2 {
+          margin: 0 0 0.5em 0;
+          font-size: 0.9em;
+        }
+      }
+    }
+  }
+
+  > .success {
+    position: absolute;
+    bottom: 1em;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 2em);
+    padding: 0.5em 1em;
+    border-radius: 0.25em;
+    background: var(--theme-color-secondary-5);
+    color: var(--theme-color-on-secondary-5);
+    font-weight: bold;
+    text-align: center;
+    animation: slideFromBottom 0.5s ease-out both;
+  }
+}
+
+/* From below the bottom edge of the page (which hides its overflow) to its final position. */
+@keyframes slideFromBottom {
+  from {
+    transform: translate(-50%, calc(100% + 1em));
+  }
+  to {
+    transform: translate(-50%, 0);
+  }
+}

@@ -1,0 +1,18 @@
+div.encodedText {
+  min-height: 0;
+  overflow: auto;
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  background: var(--theme-color-neutral-9);
+  color: var(--theme-color-on-neutral-9);
+  font-family: monospace;
+  font-size: 1.1em;
+
+  > p {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1ch;
+    row-gap: 0.25em;
+    margin: 0 0 0.75em 0;
+  }
+}

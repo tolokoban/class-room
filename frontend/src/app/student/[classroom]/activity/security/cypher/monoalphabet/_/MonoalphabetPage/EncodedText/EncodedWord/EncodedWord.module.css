@@ -1,0 +1,36 @@
+span.encodedWord {
+  display: inline-flex;
+  white-space: nowrap;
+
+  > span {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    width: 1.2ch;
+    line-height: 1.2;
+
+    > span:last-child {
+      font-weight: bold;
+      color: var(--theme-color-primary-3);
+    }
+
+    &[data-letter] {
+      cursor: pointer;
+    }
+
+    &[data-status="correct"] > span:last-child {
+      color: var(--theme-color-primary-5);
+    }
+
+    &[data-status="wrong"] > span:last-child,
+    &[data-status="conflict"] > span:last-child {
+      color: var(--theme-color-error);
+    }
+
+    &[data-selected="true"] {
+      border-radius: 0.125em;
+      background: var(--theme-color-secondary-7);
+      color: var(--theme-color-on-secondary-7);
+    }
+  }
+}

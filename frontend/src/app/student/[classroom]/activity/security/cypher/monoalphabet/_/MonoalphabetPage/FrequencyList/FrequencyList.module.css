@@ -1,0 +1,38 @@
+div.frequencyList {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: monospace;
+
+  > div {
+    display: grid;
+    grid-template-columns: 2ch 1fr 4ch;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.125em 0.5em;
+    border-radius: 0.25em;
+    cursor: pointer;
+
+    &[data-selected="true"] {
+      background: var(--theme-color-secondary-7);
+      color: var(--theme-color-on-secondary-7);
+    }
+
+    /* The bar and its track. */
+    > div {
+      height: 0.8em;
+      border-radius: 0.25em;
+      background: var(--theme-color-neutral-8);
+
+      > div {
+        height: 100%;
+        border-radius: 0.25em;
+        background: var(--theme-color-primary-5);
+      }
+    }
+
+    > span {
+      text-align: right;
+    }
+  }
+}
