@@ -1,0 +1,10 @@
+.emailChoice {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 1em;
+
+  > .icon {
+    font-size: 1.2em;
+  }
+}

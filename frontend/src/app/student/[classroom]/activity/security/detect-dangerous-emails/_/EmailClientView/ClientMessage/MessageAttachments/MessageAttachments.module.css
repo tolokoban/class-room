@@ -1,0 +1,52 @@
+.messageAttachments {
+  max-height: 10em;
+  overflow: auto;
+  background: var(--theme-color-neutral-8);
+  color: var(--theme-color-on-neutral-8);
+  border-top: 1px solid var(--theme-color-neutral-6);
+
+  > .summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3em 0.8em;
+    font-weight: bold;
+
+    > .save {
+      font-weight: normal;
+      padding: 0.1em 0.6em;
+      border-radius: 0.25em;
+      border: 1px solid var(--theme-color-neutral-6);
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-on-neutral-9);
+    }
+  }
+
+  > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin: 0;
+    padding: 0 0.8em 0.5em;
+    list-style: none;
+
+    > li {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.2em 0.6em;
+      border-radius: 0.25em;
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-on-neutral-9);
+      border: 1px solid var(--theme-color-neutral-6);
+
+      > .icon {
+        font-size: 1.4em;
+      }
+
+      > .size {
+        opacity: 0.7;
+      }
+    }
+  }
+}

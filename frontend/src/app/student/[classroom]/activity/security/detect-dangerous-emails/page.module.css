@@ -1,0 +1,27 @@
+/*
+ * The class is doubled to win over the styles of QuizView,
+ * whatever the loading order of the CSS files.
+ * Rows: header, question (context + email client, takes all the remaining height),
+ * choices (only the height they need, instead of "1fr" by default).
+ */
+.page.page {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+
+  /* The header (title, counter, buttons): small vertical padding. */
+  > :first-child {
+    padding-top: 0.125em;
+    padding-bottom: 0.125em;
+  }
+
+  /* The question: its content is stretched instead of centered. */
+  > :nth-child(2) {
+    padding: 0;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: stretch;
+  }
+
+  /* The choices. */
+  > :last-child {
+    padding: 0.5em 1em;
+  }
+}

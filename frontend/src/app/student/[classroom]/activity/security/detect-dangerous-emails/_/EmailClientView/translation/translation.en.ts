@@ -1,0 +1,37 @@
+import FR from "./translation.fr";
+
+const EN: typeof FR = {
+  context: "Context:",
+  folders: "Folders",
+  inbox: "Inbox",
+  drafts: "Drafts",
+  sent: "Sent",
+  archives: "Archives",
+  junk: "Junk",
+  trash: "Trash",
+  quickFilter: "Quick Filter",
+  filterPlaceholder: "Filter these messages <Ctrl+Shift+K>",
+  colSubject: "Subject",
+  colCorrespondent: "Correspondent",
+  colDate: "Date",
+  from: "From",
+  to: "To",
+  cc: "Cc",
+  bcc: "Bcc",
+  replyTo: "Reply-To",
+  subject: "Subject",
+  reply: "Reply",
+  forward: "Forward",
+  archive: "Archive",
+  markJunk: "Junk",
+  delete: "Delete",
+  more: "More",
+  attachment: "1 attachment",
+  attachments: "$1 attachments",
+  saveAll: "Save All",
+  kiloBytes: "KB",
+  megaBytes: "MB",
+  hint: "Hover a link (or tap it) to see its real target at the bottom of the window.",
+};
+
+export default EN;

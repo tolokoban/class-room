@@ -1,0 +1,37 @@
+import FR from "./translation.fr";
+
+const DE: typeof FR = {
+  context: "Kontext:",
+  folders: "Ordner",
+  inbox: "Posteingang",
+  drafts: "Entwürfe",
+  sent: "Gesendet",
+  archives: "Archiv",
+  junk: "Junk",
+  trash: "Papierkorb",
+  quickFilter: "Schnellfilter",
+  filterPlaceholder: "Diese Nachrichten filtern <Strg+Umschalt+K>",
+  colSubject: "Betreff",
+  colCorrespondent: "Kontakt",
+  colDate: "Datum",
+  from: "Von",
+  to: "An",
+  cc: "Kopie (CC)",
+  bcc: "Blindkopie (BCC)",
+  replyTo: "Antwort an",
+  subject: "Betreff",
+  reply: "Antworten",
+  forward: "Weiterleiten",
+  archive: "Archivieren",
+  markJunk: "Junk",
+  delete: "Löschen",
+  more: "Mehr",
+  attachment: "1 Anhang",
+  attachments: "$1 Anhänge",
+  saveAll: "Alle speichern",
+  kiloBytes: "KB",
+  megaBytes: "MB",
+  hint: "Fahren Sie mit der Maus über einen Link (oder tippen Sie darauf), um unten im Fenster sein wirkliches Ziel zu sehen.",
+};
+
+export default DE;

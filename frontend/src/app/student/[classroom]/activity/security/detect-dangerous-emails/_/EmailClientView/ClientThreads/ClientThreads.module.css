@@ -1,0 +1,50 @@
+.clientThreads {
+  min-width: 0;
+  user-select: none;
+  border-bottom: 1px solid var(--theme-color-neutral-6);
+
+  > .filter {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.3em 0.6em;
+    background: var(--theme-color-neutral-8);
+    color: var(--theme-color-on-neutral-8);
+
+    > .input {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      padding: 0.15em 0.6em;
+      border-radius: 0.25em;
+      border: 1px solid var(--theme-color-neutral-6);
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-neutral-5);
+    }
+  }
+
+  > .table > div {
+    display: grid;
+    grid-template-columns: 2em 3fr 2fr 9em;
+    gap: 0.5em;
+    padding: 0.3em 0.6em;
+
+    > span {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+
+  > .table > .head {
+    border-bottom: 1px solid var(--theme-color-neutral-7);
+    opacity: 0.8;
+  }
+
+  > .table > .row {
+    font-weight: bold;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+  }
+}
