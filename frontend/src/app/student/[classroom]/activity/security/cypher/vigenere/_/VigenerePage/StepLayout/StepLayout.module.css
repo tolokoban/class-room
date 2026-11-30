@@ -1,0 +1,41 @@
+section.stepLayout {
+  flex: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border-radius: 0.25em;
+  overflow: hidden;
+
+  /* The title on the left, the previous/next floating buttons on the right. */
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.25em 0.5em;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+    font-weight: bold;
+
+    > div:first-child {
+      flex: 1;
+    }
+  }
+
+  > div {
+    overflow-y: auto;
+    padding: 0.5em;
+    background: var(--theme-color-neutral-9);
+    color: var(--theme-color-on-neutral-9);
+
+    > p:first-child {
+      margin-top: 0;
+    }
+
+    /* "Étape suivante", at the end of the content, aligned right like the arrows. */
+    > div.next {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 1em;
+    }
+  }
+}

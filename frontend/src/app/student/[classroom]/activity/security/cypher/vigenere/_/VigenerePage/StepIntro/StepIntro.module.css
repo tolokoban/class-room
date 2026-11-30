@@ -1,0 +1,6 @@
+/* The parts of the introduction (`IntroKey`, `IntroStream`, `IntroDone`) have their own styles. */
+section.stepIntro {
+  > div > p:first-child {
+    margin-top: 0;
+  }
+}

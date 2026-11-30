@@ -1,0 +1,16 @@
+div.groupRow {
+  display: grid;
+  grid-template-columns: minmax(6em, auto) 1fr auto;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0.25em 0;
+  padding: 0.125em 0.5em;
+  border: 2px solid transparent;
+  border-radius: 0.25em;
+  cursor: pointer;
+
+  &[data-active="true"] {
+    border-color: var(--theme-color-primary-5);
+    background: var(--theme-color-neutral-8);
+  }
+}

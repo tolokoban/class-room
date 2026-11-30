@@ -1,0 +1,46 @@
+div.divisorsBox {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  background: var(--theme-color-primary-8);
+  color: var(--theme-color-on-primary-8);
+  box-shadow: 0 0.25em 0.5em color-mix(in srgb, var(--theme-color-neutral-1) 40%, transparent);
+  animation: appear 0.2s ease-out both;
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  > table {
+    margin: 0.5em 0 0 0;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.125em 0.5em;
+      border: 1px solid currentColor;
+    }
+
+    /* The distances, aligned on the right like numbers. */
+    td:first-child {
+      text-align: right;
+      font-family: monospace;
+    }
+  }
+
+  > p {
+    margin: 0.5em 0 0 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

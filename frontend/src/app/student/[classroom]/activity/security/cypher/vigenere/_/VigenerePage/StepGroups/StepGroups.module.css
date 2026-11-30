@@ -1,0 +1,24 @@
+section.stepGroups {
+  p.message {
+    padding: 0.5em;
+    border-radius: 0.25em;
+
+    &[data-type="info"] {
+      background: var(--theme-color-neutral-7);
+      color: var(--theme-color-on-neutral-7);
+    }
+
+    &[data-type="success"] {
+      background: var(--theme-color-secondary-5);
+      color: var(--theme-color-on-secondary-5);
+      font-weight: bold;
+    }
+  }
+}
+
+/* The "Donnez-moi un indice" button, at the end of the step. */
+section.stepGroups div.hint {
+  display: flex;
+  justify-content: center;
+  margin: 1em 0 0 0;
+}

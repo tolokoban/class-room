@@ -1,0 +1,29 @@
+section.stepDistances {
+  h3 {
+    margin: 1em 0 0.5em 0;
+    font-size: 1em;
+  }
+
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+    font-weight: bold;
+
+    > input {
+      width: 4em;
+      padding: 0.125em 0.5em;
+      border: 1px solid var(--theme-color-neutral-5);
+      border-radius: 0.25em;
+      background: var(--theme-color-neutral-8);
+      color: var(--theme-color-on-neutral-8);
+      font: inherit;
+      text-align: center;
+
+      &:focus {
+        outline: 2px solid var(--theme-color-secondary-5);
+      }
+    }
+  }
+}

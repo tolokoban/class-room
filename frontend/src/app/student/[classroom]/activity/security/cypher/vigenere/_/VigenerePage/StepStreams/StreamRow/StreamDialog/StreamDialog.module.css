@@ -1,0 +1,12 @@
+.streamDialog {
+  width: min(32em, 90vw);
+
+  > p {
+    margin: 0 0 1em 0;
+  }
+
+  /* The list scrolls, not the whole dialog. */
+  > div {
+    max-height: 50vh;
+  }
+}

@@ -1,0 +1,89 @@
+div.cipherText {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  background: var(--theme-color-neutral-9);
+  color: var(--theme-color-on-neutral-9);
+  font-family: monospace;
+  font-size: 1.1em;
+  /* Dragging over the letters must not select the text of the page. */
+  user-select: none;
+
+  &[data-selectable="true"] > span {
+    cursor: pointer;
+  }
+
+  > span {
+    display: inline-block;
+    width: 1.4ch;
+    line-height: 1.5;
+    text-align: center;
+    border-radius: 0.125em;
+
+    /* Colors of the groups (step 1). */
+    &[data-color="0"] {
+      background: var(--theme-color-primary-7);
+      color: var(--theme-color-on-primary-7);
+    }
+    &[data-color="1"] {
+      background: var(--theme-color-secondary-6);
+      color: var(--theme-color-on-secondary-6);
+    }
+    &[data-color="2"] {
+      background: var(--theme-color-tertiary-7);
+      color: var(--theme-color-on-tertiary-7);
+    }
+    &[data-color="3"] {
+      background: var(--theme-color-primary-4);
+      color: var(--theme-color-on-primary-4);
+    }
+    &[data-color="4"] {
+      background: var(--theme-color-secondary-4);
+      color: var(--theme-color-on-secondary-4);
+    }
+    &[data-color="5"] {
+      background: var(--theme-color-tertiary-4);
+      color: var(--theme-color-on-tertiary-4);
+    }
+
+    /* Letters matching the search (step 1). */
+    &[data-match="true"] {
+      text-decoration: underline;
+      text-decoration-thickness: 0.15em;
+      text-underline-offset: 0.15em;
+    }
+
+    /* Letters being selected. */
+    &[data-selecting="true"] {
+      outline: 2px solid var(--theme-color-primary-5);
+    }
+
+    /* A decoded letter: blue on orange, in place of the encoded one (as in the monoalphabet activity). */
+    &[data-decoded="true"] {
+      font-weight: bold;
+      background: var(--theme-color-secondary-7);
+      color: var(--theme-color-primary-3);
+    }
+
+    /* Letters of the stream whose key letter has the focus (step 3). */
+    &[data-stream="true"] {
+      background: var(--theme-color-primary-7);
+      color: var(--theme-color-on-primary-7);
+
+      &[data-decoded="true"] {
+        color: var(--theme-color-primary-3);
+      }
+    }
+
+    /* The most frequent letter of this stream. */
+    &[data-frequent="true"] {
+      font-weight: bold;
+      outline: 2px solid var(--theme-color-primary-3);
+      outline-offset: -1px;
+    }
+  }
+}

@@ -1,0 +1,40 @@
+section.stepStreams {
+  div.success {
+    margin: 1em 0 0 0;
+    padding: 0.5em 1em;
+    border-radius: 0.25em;
+    background: var(--theme-color-secondary-5);
+    color: var(--theme-color-on-secondary-5);
+    animation: appear 0.5s ease-out both;
+
+    > p {
+      margin: 0.5em 0;
+
+      &:first-child {
+        font-weight: bold;
+      }
+    }
+
+    /* The deciphered text, as written: line breaks are kept. */
+    > blockquote {
+      margin: 0.5em 0;
+      padding: 0.5em 1em;
+      border-radius: 0.25em;
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-on-neutral-9);
+      white-space: pre-wrap;
+      font-style: italic;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(1em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

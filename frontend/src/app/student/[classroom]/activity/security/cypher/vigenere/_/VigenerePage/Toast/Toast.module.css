@@ -1,0 +1,38 @@
+/* Positioned by its parent (the bottom left corner of `VigenerePage`). */
+div.toast {
+  padding: 0.5em 1em;
+  border-radius: 0.25em;
+  box-shadow: 0 0.25em 0.5em color-mix(in srgb, var(--theme-color-neutral-1) 40%, transparent);
+  cursor: pointer;
+  animation: slideFromLeft 0.3s ease-out both;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 0.5em;
+
+  &[data-type="error"] {
+    background: var(--theme-color-error);
+    color: var(--theme-color-on-error);
+  }
+
+  &[data-type="info"] {
+    background: var(--theme-color-primary-7);
+    color: var(--theme-color-on-primary-7);
+  }
+
+  /* The cross, in the top right corner. */
+  > svg {
+    margin-right: -0.5em;
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-1em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

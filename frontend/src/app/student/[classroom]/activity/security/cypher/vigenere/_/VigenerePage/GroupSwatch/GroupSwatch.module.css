@@ -1,0 +1,33 @@
+/* Same colors as `[data-color]` in `CipherText.module.css`. */
+div.groupSwatch {
+  padding: 0.125em 0.5em;
+  border-radius: 0.25em;
+  font-family: monospace;
+  font-weight: bold;
+  text-align: center;
+
+  &[data-color="0"] {
+    background: var(--theme-color-primary-7);
+    color: var(--theme-color-on-primary-7);
+  }
+  &[data-color="1"] {
+    background: var(--theme-color-secondary-6);
+    color: var(--theme-color-on-secondary-6);
+  }
+  &[data-color="2"] {
+    background: var(--theme-color-tertiary-7);
+    color: var(--theme-color-on-tertiary-7);
+  }
+  &[data-color="3"] {
+    background: var(--theme-color-primary-4);
+    color: var(--theme-color-on-primary-4);
+  }
+  &[data-color="4"] {
+    background: var(--theme-color-secondary-4);
+    color: var(--theme-color-on-secondary-4);
+  }
+  &[data-color="5"] {
+    background: var(--theme-color-tertiary-4);
+    color: var(--theme-color-on-tertiary-4);
+  }
+}

@@ -1,0 +1,14 @@
+div.introStream {
+  > p.progress {
+    text-align: center;
+    font-family: monospace;
+    font-size: 1.2em;
+    font-weight: bold;
+  }
+
+  > div.actions {
+    display: flex;
+    justify-content: center;
+    margin: 1em 0;
+  }
+}

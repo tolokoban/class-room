@@ -1,0 +1,14 @@
+div.introDone {
+  > h3 {
+    margin: 1em 0 0.5em 0;
+    font-size: 1.2em;
+    text-align: center;
+  }
+
+  /* The "Commencer" button. */
+  > div:last-child {
+    display: flex;
+    justify-content: center;
+    margin: 1em 0;
+  }
+}
