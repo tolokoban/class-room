@@ -7,7 +7,7 @@ type Activity = [name: string, children?: Activity[]];
 export const ACTIVITIES: Activity[] = [
   ["AI", [["bilan-1"], ["chess"], ["CRAFT"], ["eliza"], ["GPS"], ["le-chat-mange-la"], ["mycin"], ["neural-network"], ["perceptron"], ["RAG", [["embedding"], ["embedding2"]]], ["types-ia-generatives"], ["usage"]]],
   ["office", [["file-explorer"], ["markdown"], ["selection"], ["spreadsheet"]]],
-  ["security", [["cypher", [["monoalphabet", [["frequencies"]]]]], ["detect-dangerous-emails"], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
+  ["security", [["cypher", [["monoalphabet", [["frequencies"]]], ["pigpen"]]], ["detect-dangerous-emails"], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
 ];
 
 export const INFOS: Record<
@@ -84,6 +84,9 @@ export const INFOS: Record<
   },
   "security/cypher/monoalphabet/frequencies": {
     title: "Chiffrement par substitution monoalphabétique",
+  },
+  "security/cypher/pigpen": {
+    title: "Le chiffre « pigpen » des francs-maçons",
   },
   "security/detect-dangerous-emails": {
     title: "Détecter les e-mails dangereux",

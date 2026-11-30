@@ -6,8 +6,8 @@ import { EMAIL_FRIEND_VIDEO } from "./friend-video";
 import { EMAIL_GOOGLE_ALERT } from "./google-alert";
 import { EMAIL_GROUP_PROJECT } from "./group-project";
 import { EMAIL_HOMEWORK } from "./homework";
+import { EMAIL_INHERITANCE_419 } from "./inheritance-419";
 import { EMAIL_INVOICE_EXE } from "./invoice-exe";
-import { EMAIL_LOTTERY } from "./lottery";
 import { EMAIL_NEWSLETTER_FNAC } from "./newsletter-fnac";
 import { EMAIL_NORTON_SUPPORT } from "./norton-support";
 import { EMAIL_OFFICE365_PASSWORD } from "./office365-password";
@@ -31,7 +31,7 @@ export const EMAILS: FakeEmail[] = [
   EMAIL_OFFICE365_PASSWORD,
   EMAIL_INVOICE_EXE,
   EMAIL_ORDER_DIGITEC,
-  EMAIL_LOTTERY,
+  EMAIL_INHERITANCE_419,
   EMAIL_CLUB_TYPOS,
   EMAIL_GOOGLE_ALERT,
   EMAIL_CEO_GIFT_CARDS,

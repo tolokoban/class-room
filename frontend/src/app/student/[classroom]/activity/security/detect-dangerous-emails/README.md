@@ -52,7 +52,7 @@ detect-dangerous-emails/
 | 3   | `office365-password` | dangerous                          | spear-phishing                               |
 | 4   | `invoice-exe`        | dangerous                          | trojan (`.pdf.exe`)                          |
 | 5   | `order-digitec`      | harmless                           |                                              |
-| 6   | `lottery`            | dangerous                          | advance-fee-scam                             |
+| 6   | `inheritance-419`    | dangerous                          | advance-fee-scam (419 scam)                  |
 | 7   | `club-typos`         | harmless (trap: spelling mistakes) |                                              |
 | 8   | `google-alert`       | harmless (trap: security alert)    |                                              |
 | 9   | `ceo-gift-cards`     | dangerous                          | ceo-fraud                                    |
