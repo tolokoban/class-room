@@ -5,7 +5,7 @@ import { Segment, useExpert } from "./_/hooks";
 import Styles from "./page.module.css";
 
 export default function Page() {
-  const [kind, setKind] = React.useState<"mycin" | "coffee">("mycin");
+  const [kind, setKind] = React.useState<"mycin" | "coffee">("coffee");
   const expert = useExpert(kind);
   const [input, setInput] = React.useState("");
   const refMain = React.useRef<HTMLElement | null>(null);
