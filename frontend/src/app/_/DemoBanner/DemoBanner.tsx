@@ -1,6 +1,7 @@
 import { IconMail, Theme, ViewButton } from "@tolokoban/ui";
 
 import { contactAdmin } from "./contact";
+import { useCopyrightReminder } from "./CopyrightReminder";
 import { useTranslation } from "./translation";
 
 import Styles from "./DemoBanner.module.css";
@@ -13,9 +14,11 @@ export interface DemoBannerProps {
 
 /**
  * Shown above everything else in demo mode.
+ * Also opens a copyright reminder modal every 3 minutes.
  */
 export function DemoBanner({ className }: DemoBannerProps) {
   const tr = useTranslation();
+  useCopyrightReminder();
 
   return (
     <div className={$.join(className, Styles.demoBanner)}>

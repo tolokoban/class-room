@@ -260,3 +260,23 @@ CREATE TABLE `classroom_written_upload` (
   INDEX (`assignment`, `computer`, `slot`)
 );
 ALTER TABLE `classroom_written_upload` ADD FOREIGN KEY (`assignment`) REFERENCES `classroom_written_assignment` (`id`) ON DELETE CASCADE;
+
+-- Temporary accesses to an activity, created by a teacher (see `#/teacher/access`).
+-- Whoever opens `#/access/{id}` before the expiration, and types the password, sees the activity
+-- as the fake student "Stagiaire" of the fake class room "Atelier": in this "temporary-access mode",
+-- everything is stored in the browser (IndexedDB), nothing is sent to this backend.
+CREATE TABLE `classroom_access` (
+  -- Random token of 32 hexadecimal chars: it must not be guessable.
+  `id` VARCHAR(32) PRIMARY KEY,
+  -- Author (with role "teacher").
+  `user` integer NOT NULL,
+  -- Short title, for the teacher to remember why they have created this access.
+  `title` VARCHAR(255) NOT NULL,
+  -- Code of the activity: the path after `#/student/{classroom}/activity/`, e.g. `security/cypher/vigenere`.
+  `activity` VARCHAR(255) NOT NULL,
+  -- Hashed with PHP's `password_hash()`.
+  `password` VARCHAR(255) NOT NULL,
+  -- UNIX timestamp (seconds) after which the access is refused.
+  `expiration` BIGINT NOT NULL
+);
+ALTER TABLE `classroom_access` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;

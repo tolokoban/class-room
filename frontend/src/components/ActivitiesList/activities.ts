@@ -7,7 +7,7 @@ type Activity = [name: string, children?: Activity[]];
 export const ACTIVITIES: Activity[] = [
   ["AI", [["bilan-1"], ["chess"], ["CRAFT"], ["eliza"], ["GPS"], ["le-chat-mange-la"], ["mycin"], ["neural-network"], ["perceptron"], ["RAG", [["embedding"], ["embedding2"]]], ["types-ia-generatives"], ["usage"]]],
   ["office", [["file-explorer"], ["markdown"], ["selection"], ["spreadsheet"]]],
-  ["security", [["cypher", [["monoalphabet", [["frequencies"]]], ["pigpen"], ["vigenere"]]], ["detect-dangerous-emails"], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
+  ["security", [["cypher", [["monoalphabet", [["frequencies"]]], ["pigpen"], ["vigenere"]]], ["detect-dangerous-emails"], ["network", [["quiz"]]], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
 ];
 
 export const INFOS: Record<
@@ -95,6 +95,10 @@ export const INFOS: Record<
   "security/detect-dangerous-emails": {
     title: "Détecter les e-mails dangereux",
     description: "Vingt e-mails affichés dans une messagerie semblable à Thunderbird : pour chacun, le participant ou la participante décide s'il est inoffensif ou dangereux (hameçonnage, virus, rançongiciel, logiciel espion, arnaques…).",
+  },
+  "security/network/quiz": {
+    title: "Quiz : les réseaux",
+    description: "Vingt questions à choix multiples (au moins une bonne réponse) qui reprennent, dans l'ordre du cours, la partie « Réseaux » : paquets, adresses IP, filaire, WiFi, Bluetooth, box, 5G, DNS, HTTPS, qui voit quoi, pare-feu, VPN et Tor.",
   },
   "security/personal-data/AI-Act": {},
   "security/personal-data/anonymous": {

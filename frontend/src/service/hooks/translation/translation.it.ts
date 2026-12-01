@@ -271,6 +271,39 @@ const IT: typeof FR = {
   all62202: "Questo file allegato non esiste.",
   all62203: "Non sei il proprietario di questo file allegato.",
   all62204: "Errore del database.",
+
+  // access/add
+  all70101: "Dati non validi.",
+  all70102: "Errore del database durante la creazione dell'accesso temporaneo.",
+
+  // access/delete
+  all70301: "Dati non validi.",
+  all70302: "Questo accesso temporaneo non esiste.",
+  all70303: "Non sei il proprietario di questo accesso temporaneo.",
+  all70304: "Errore del database durante l'eliminazione dell'accesso temporaneo.",
+
+  // access/extend
+  all70401: "Dati non validi.",
+  all70402: "Questo accesso temporaneo non esiste.",
+  all70403: "Non sei il proprietario di questo accesso temporaneo.",
+  all70404: "Errore del database durante il prolungamento dell'accesso temporaneo.",
+
+  // access/password
+  all70701: "Dati non validi.",
+  all70702: "Questo accesso temporaneo non esiste.",
+  all70703: "Non sei il proprietario di questo accesso temporaneo.",
+  all70704: "Errore del database durante la modifica della password dell'accesso temporaneo.",
+
+  // access/check
+  all70501: "Dati non validi.",
+  all70502: "Questo accesso temporaneo non esiste.",
+  all70503: "Questo accesso temporaneo è scaduto.",
+
+  // access/open
+  all70601: "Dati non validi.",
+  all70602: "Questo accesso temporaneo non esiste.",
+  all70603: "Questo accesso temporaneo è scaduto.",
+  all70604: "Password errata.",
 };
 
 export default IT;

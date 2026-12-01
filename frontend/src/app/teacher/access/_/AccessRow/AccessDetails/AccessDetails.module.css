@@ -1,0 +1,20 @@
+div.accessDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+
+  > header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1em;
+  }
+
+  > footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1em;
+  }
+}

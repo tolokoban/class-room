@@ -2,6 +2,7 @@ import {
   IconAdd,
   IconBook,
   IconEdit,
+  IconShare,
   Theme,
   ViewButton,
   ViewFloatingButton,
@@ -70,6 +71,11 @@ export function TeacherHome({ className }: TeacherHomeProps) {
       <ViewButton variant="text" icon={IconBook} onClick="#/teacher/files">
         {tr.files}
       </ViewButton>
+      {home.canShare && (
+        <ViewButton variant="text" icon={IconShare} onClick="#/teacher/access">
+          {tr.accesses}
+        </ViewButton>
+      )}
     </div>
   );
 }

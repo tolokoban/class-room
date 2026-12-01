@@ -2,7 +2,8 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto 3fr 1fr;
+  /* Header, question (all the remaining height), choices (only the height they need). */
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .quizView > header {
@@ -37,6 +38,8 @@
 
 .choices {
   overflow: auto;
+  /* Many long choices must not squeeze the question to nothing: they scroll instead. */
+  max-height: 60vh;
   background: var(--theme-color-neutral-4);
   color: var(--theme-color-on-neutral-4);
 }

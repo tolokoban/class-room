@@ -15,6 +15,8 @@ import { RoutePath, RouteMatch } from "./types"
 
 export const ROUTES: RoutePath[] = [
     "/",
+    "/access",
+    "/access/[access]",
     "/student",
     "/student/[classroom]",
     "/student/[classroom]/activity",
@@ -45,6 +47,8 @@ export const ROUTES: RoutePath[] = [
     "/student/[classroom]/activity/security/cypher/pigpen",
     "/student/[classroom]/activity/security/cypher/vigenere",
     "/student/[classroom]/activity/security/detect-dangerous-emails",
+    "/student/[classroom]/activity/security/network",
+    "/student/[classroom]/activity/security/network/quiz",
     "/student/[classroom]/activity/security/personal-data",
     "/student/[classroom]/activity/security/personal-data/AI-Act",
     "/student/[classroom]/activity/security/personal-data/RGPD",
@@ -69,6 +73,7 @@ export const ROUTES: RoutePath[] = [
     "/teacher/[classroom]/written/[written]",
     "/teacher/[classroom]/written/[written]/view",
     "/teacher/[classroom]/written/[written]/view/[upload]",
+    "/teacher/access",
     "/teacher/files",
     "/teacher/written",
     "/teacher/written/[written]",

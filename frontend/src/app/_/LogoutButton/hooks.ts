@@ -4,6 +4,7 @@ import { goto } from "@/app/routes";
 import { Notif } from "@/components/Notification";
 import { API } from "@/service/calls";
 import { useApiErrorTranslator } from "@/service/hooks/apiError";
+import { endTemporaryAccess, isTemporaryAccessMode } from "@/service/temporary-access";
 import { State } from "@/state";
 
 /** Channel used to ask the other tabs to logout too. */
@@ -16,11 +17,21 @@ export function useLogoutButton() {
     if (typeof BroadcastChannel === "undefined") return;
 
     const channel = new BroadcastChannel(LOGOUT_CHANNEL);
-    channel.addEventListener("message", disconnect);
+    // The fake student of the temporary-access mode is not concerned
+    // by the logout of a user in another tab.
+    channel.addEventListener("message", () => {
+      if (!isTemporaryAccessMode()) disconnect();
+    });
     return () => channel.close();
   }, []);
   const submit = async () => {
     if (isPending) return;
+
+    // Nothing to tell the backend, nor the other tabs, about the fake student.
+    if (isTemporaryAccessMode()) {
+      endTemporaryAccess();
+      return;
+    }
 
     setPending(true);
     try {

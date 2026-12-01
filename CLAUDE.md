@@ -16,6 +16,8 @@ defined here: `backend/Dockerfile`.
 
 The structure of the database is described here: `backend/database/sql/structure.sql`.
 And it's initially filled with this file: `backend/database/sql/data.sql`.
+Whenever a table is created or changed in `structure.sql`, regenerate the diagram
+(`structure.dot`, `structure.svg` and `structure.jpg`) with `node scripts/db-graph.mjs`.
 
 ### Entrypoints
 
@@ -25,7 +27,7 @@ The first think en entrypoint function must do is check the validity of the `$in
 Errors are returned in the form of a negative number that should be unique among all entrypoints.
 The error code is build with this formula : `- 10000*{group} + 100*{action} + {error}`.
 For instance, with `backend/www/api/entrypoint/class/delete/index.php`, the `group` is "class" (2)
-and the `action` is "delete" (4). Groups: user = 1, class = 2, activity = 3, room = 4, file = 5, written = 6.
+and the `action` is "delete" (4). Groups: user = 1, class = 2, activity = 3, room = 4, file = 5, written = 6, access = 7.
 
 ### Demo mode
 
@@ -59,3 +61,11 @@ Create omponents based on the template in `/Users/tolokoban/Code/class-room/@tem
 
 The body of a component must be small. If it is too long, try to split it in meaningful sub-compoments.
 The hooks should go in a file called `hooks.ts` in the same folder as the component that uses them.
+
+### Temporary-access mode
+
+A teacher can share one activity with a link `#/access/{id}` (table `access`), protected by a password
+and an expiration. The visitor sees the activity as the fake student "Stagiaire" of the fake class room
+"Atelier", with everything stored in IndexedDB (like the demo mode, see `frontend/src/service/temporary-access/`).
+Leaving the page of the activity, or the expiration, disconnects them.
+The teacher manages their accesses in `#/teacher/access` (copy the link, extend, change the password, delete).

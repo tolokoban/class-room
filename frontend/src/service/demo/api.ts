@@ -11,7 +11,11 @@ const HTTP_NOT_FOUND = 404;
 
 let context: DemoContext | null = null;
 
-function getContext(): DemoContext {
+/**
+ * @returns The context of the demo handlers, on the IndexedDB database
+ * (shared by the demo mode and the temporary-access mode).
+ */
+export function getDemoContext(): DemoContext {
   if (!context) {
     context = {
       db: new DemoDatabase(new IndexedDbBackend()),
@@ -35,7 +39,7 @@ export async function demoApi(entrypoint: string, input: unknown): Promise<unkno
 
   // Like `json_decode(json_encode($input))` in the backend.
   const data: unknown = input === undefined ? null : JSON.parse(JSON.stringify(input));
-  const output = await handler(data, getContext());
+  const output = await handler(data, getDemoContext());
   // Like `echo json_encode($output)`.
   return output === undefined ? null : JSON.parse(JSON.stringify(output));
 }

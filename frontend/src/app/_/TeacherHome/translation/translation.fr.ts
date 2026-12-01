@@ -9,6 +9,7 @@ const FR = {
   deleted: "La classe « $1 » a été supprimée.",
   written: "Mes productions écrites",
   files: "Ma bibliothèque de fichiers",
+  accesses: "Gérer mes accès temporaires",
 } satisfies Record<string, string>;
 
 export default FR;

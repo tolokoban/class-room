@@ -1,4 +1,4 @@
-import { PRIMARY_KEYS, TABLE_NAMES, TableName } from "./tables";
+import { PRIMARY_KEYS, TABLE_NAMES, TableName, TABLES_WITH_TEXT_ID } from "./tables";
 
 export type Row = Record<string, unknown>;
 export type Key = number | string | Array<number | string>;
@@ -32,7 +32,7 @@ const DB_NAME = "class-room-demo";
  * Increase it whenever a table is added or removed: `upgradeneeded` creates the missing
  * stores and deletes the obsolete ones (see `OBSOLETE_TABLES`).
  */
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const CONTENTS = "contents";
 /**
  * Stores of the previous versions that do not exist anymore. Their rows and contents
@@ -57,7 +57,7 @@ export class IndexedDbBackend implements DemoBackend {
           const columns = PRIMARY_KEYS[table] as string[];
           db.createObjectStore(
             table,
-            columns.length === 1 && columns[0] === "id"
+            columns.length === 1 && columns[0] === "id" && !TABLES_WITH_TEXT_ID.includes(table)
               ? { keyPath: "id", autoIncrement: true }
               : { keyPath: columns.length === 1 ? columns[0] : columns },
           );

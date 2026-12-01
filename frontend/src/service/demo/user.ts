@@ -19,5 +19,14 @@ export function startDemo() {
   State.user.value = DEMO_TEACHER;
 }
 
-setLinksDemoMode(isDemoMode());
-State.user.addListener((user) => setLinksDemoMode(isDemoUser(user)));
+/**
+ * The links of the entrypoints are served from IndexedDB in demo mode,
+ * and in temporary-access mode (see `@/service/temporary-access`).
+ */
+function updateLinksDemoMode() {
+  setLinksDemoMode(isDemoMode() || State.temporaryAccess.value !== null);
+}
+
+updateLinksDemoMode();
+State.user.addListener(updateLinksDemoMode);
+State.temporaryAccess.addListener(updateLinksDemoMode);

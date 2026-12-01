@@ -1,0 +1,17 @@
+div.accessLink {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5em;
+
+  > code {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    background: var(--theme-color-neutral-9);
+    color: var(--theme-color-on-neutral-9);
+    padding: 0.125em 0.5em;
+    border-radius: 0.25em;
+    user-select: all;
+  }
+}

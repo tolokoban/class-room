@@ -1,4 +1,13 @@
 import {
+  accessAdd,
+  accessCheck,
+  accessDelete,
+  accessExtend,
+  accessList,
+  accessOpen,
+  accessPassword,
+} from "./access";
+import {
   activityClear,
   activityCurrent,
   activityCurrentSet,
@@ -44,6 +53,15 @@ import {
 } from "./written";
 
 export const API = {
+  access: {
+    add: accessAdd,
+    check: accessCheck,
+    delete: accessDelete,
+    extend: accessExtend,
+    list: accessList,
+    open: accessOpen,
+    password: accessPassword,
+  },
   activity: {
     clear: activityClear,
     current: activityCurrent,

@@ -1,0 +1,9 @@
+div.accessExtend {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5em;
+
+  > *:first-child {
+    width: 10em;
+  }
+}

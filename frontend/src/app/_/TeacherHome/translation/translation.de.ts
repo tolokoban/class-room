@@ -11,6 +11,7 @@ const DE: typeof FR = {
   deleted: "Die Klasse „$1“ wurde gelöscht.",
   written: "Meine schriftlichen Arbeiten",
   files: "Meine Dateibibliothek",
+  accesses: "Meine temporären Zugänge verwalten",
 };
 
 export default DE;

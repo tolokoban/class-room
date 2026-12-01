@@ -271,6 +271,39 @@ const EN: typeof FR = {
   all62202: "This attached file does not exist.",
   all62203: "You are not the owner of this attached file.",
   all62204: "Database error.",
+
+  // access/add
+  all70101: "Invalid data.",
+  all70102: "Database error while creating the temporary access.",
+
+  // access/delete
+  all70301: "Invalid data.",
+  all70302: "This temporary access does not exist.",
+  all70303: "You are not the owner of this temporary access.",
+  all70304: "Database error while deleting the temporary access.",
+
+  // access/extend
+  all70401: "Invalid data.",
+  all70402: "This temporary access does not exist.",
+  all70403: "You are not the owner of this temporary access.",
+  all70404: "Database error while extending the temporary access.",
+
+  // access/password
+  all70701: "Invalid data.",
+  all70702: "This temporary access does not exist.",
+  all70703: "You are not the owner of this temporary access.",
+  all70704: "Database error while changing the password of the temporary access.",
+
+  // access/check
+  all70501: "Invalid data.",
+  all70502: "This temporary access does not exist.",
+  all70503: "This temporary access has expired.",
+
+  // access/open
+  all70601: "Invalid data.",
+  all70602: "This temporary access does not exist.",
+  all70603: "This temporary access has expired.",
+  all70604: "Wrong password.",
 };
 
 export default EN;

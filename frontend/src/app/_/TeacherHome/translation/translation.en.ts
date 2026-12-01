@@ -11,6 +11,7 @@ const EN: typeof FR = {
   deleted: 'The class "$1" has been deleted.',
   written: "My written productions",
   files: "My file library",
+  accesses: "Manage my temporary accesses",
 };
 
 export default EN;

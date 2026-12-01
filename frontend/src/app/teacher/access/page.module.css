@@ -1,0 +1,42 @@
+div.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2em 1em;
+  overflow: auto;
+
+  > section {
+    width: min(48em, 100%);
+    border-radius: 0.25em;
+    overflow: hidden;
+
+    > header {
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+      padding: 0.5em;
+      font-weight: bold;
+    }
+
+    > div {
+      background: var(--theme-color-primary-3);
+      color: var(--theme-color-on-primary-3);
+      padding: 0.5em;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5em;
+    }
+
+    > footer {
+      background: var(--theme-color-primary-2);
+      color: var(--theme-color-on-primary-2);
+      padding: 0.5em;
+      font-size: 0.9em;
+    }
+  }
+
+  .error {
+    color: var(--theme-color-error);
+  }
+}

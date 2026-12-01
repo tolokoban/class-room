@@ -276,6 +276,39 @@ const DE: typeof FR = {
   all62202: "Diese angehängte Datei existiert nicht.",
   all62203: "Sie sind nicht der Besitzer dieser angehängten Datei.",
   all62204: "Datenbankfehler.",
+
+  // access/add
+  all70101: "Ungültige Daten.",
+  all70102: "Datenbankfehler beim Erstellen des temporären Zugangs.",
+
+  // access/delete
+  all70301: "Ungültige Daten.",
+  all70302: "Dieser temporäre Zugang existiert nicht.",
+  all70303: "Sie sind nicht der Eigentümer dieses temporären Zugangs.",
+  all70304: "Datenbankfehler beim Löschen des temporären Zugangs.",
+
+  // access/extend
+  all70401: "Ungültige Daten.",
+  all70402: "Dieser temporäre Zugang existiert nicht.",
+  all70403: "Sie sind nicht der Eigentümer dieses temporären Zugangs.",
+  all70404: "Datenbankfehler beim Verlängern des temporären Zugangs.",
+
+  // access/password
+  all70701: "Ungültige Daten.",
+  all70702: "Dieser temporäre Zugang existiert nicht.",
+  all70703: "Sie sind nicht der Eigentümer dieses temporären Zugangs.",
+  all70704: "Datenbankfehler beim Ändern des Passworts des temporären Zugangs.",
+
+  // access/check
+  all70501: "Ungültige Daten.",
+  all70502: "Dieser temporäre Zugang existiert nicht.",
+  all70503: "Dieser temporäre Zugang ist abgelaufen.",
+
+  // access/open
+  all70601: "Ungültige Daten.",
+  all70602: "Dieser temporäre Zugang existiert nicht.",
+  all70603: "Dieser temporäre Zugang ist abgelaufen.",
+  all70604: "Falsches Passwort.",
 };
 
 export default DE;

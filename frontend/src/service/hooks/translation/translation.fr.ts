@@ -269,6 +269,39 @@ const FR = {
   all62202: "Ce fichier joint n'existe pas.",
   all62203: "Vous n'êtes pas le propriétaire de ce fichier joint.",
   all62204: "Erreur de base de données.",
+
+  // access/add
+  all70101: "Données invalides.",
+  all70102: "Erreur de base de données lors de la création de l'accès temporaire.",
+
+  // access/delete
+  all70301: "Données invalides.",
+  all70302: "Cet accès temporaire n'existe pas.",
+  all70303: "Vous n'êtes pas le propriétaire de cet accès temporaire.",
+  all70304: "Erreur de base de données lors de la suppression de l'accès temporaire.",
+
+  // access/extend
+  all70401: "Données invalides.",
+  all70402: "Cet accès temporaire n'existe pas.",
+  all70403: "Vous n'êtes pas le propriétaire de cet accès temporaire.",
+  all70404: "Erreur de base de données lors de la prolongation de l'accès temporaire.",
+
+  // access/password
+  all70701: "Données invalides.",
+  all70702: "Cet accès temporaire n'existe pas.",
+  all70703: "Vous n'êtes pas le propriétaire de cet accès temporaire.",
+  all70704: "Erreur de base de données lors du changement de mot de passe de l'accès temporaire.",
+
+  // access/check
+  all70501: "Données invalides.",
+  all70502: "Cet accès temporaire n'existe pas.",
+  all70503: "Cet accès temporaire a expiré.",
+
+  // access/open
+  all70601: "Données invalides.",
+  all70602: "Cet accès temporaire n'existe pas.",
+  all70603: "Cet accès temporaire a expiré.",
+  all70604: "Mot de passe erroné.",
 } satisfies Record<string, string>;
 
 export default FR;

@@ -30,6 +30,11 @@ export const State = {
   computer: new AtomicState(getComputerId()),
   /** A `Teacher`, the pseudo of a student, or `null` if nobody is connected. */
   user: new AtomicState<null | string | Teacher>(null),
+  /**
+   * Not `null` in temporary-access mode: a visitor has opened the link `#/access/{id}`
+   * of a teacher, and sees one activity as a fake student (see `@/service/temporary-access`).
+   */
+  temporaryAccess: new AtomicState<TemporaryAccess | null>(null),
   /** `true` while we are asking the other tabs who is connected. */
   userPending: new AtomicState(false),
   /**
@@ -54,6 +59,20 @@ export function isTeacher(data: unknown): data is Teacher {
   });
 }
 
+/** A temporary access opened by the visitor (see `State.temporaryAccess`). */
+export interface TemporaryAccess {
+  /** Field `id` of table `access`. */
+  id: string;
+  /** Code of the activity, e.g. `security/cypher/vigenere`. */
+  activity: string;
+  /** UNIX timestamp in seconds. */
+  expiration: number;
+}
+
+export function isTemporaryAccess(data: unknown): data is TemporaryAccess {
+  return isType(data, { id: "string", activity: "string", expiration: "number" });
+}
+
 function isConnectedUser(data: unknown): data is string | Teacher {
   return (isString(data) && data.trim() !== "") || isTeacher(data);
 }
@@ -62,5 +81,14 @@ function isConnectedUser(data: unknown): data is string | Teacher {
  * Remember who is connected for the duration of the browser session,
  * so that a page refresh or a new tab does not ask for the login again.
  */
+persistInSessionStorage(State.temporaryAccess, "temporary-access", isTemporaryAccess);
 persistInSessionStorage(State.user, "user", isConnectedUser);
-shareWithOtherTabs(State.user, State.userPending, "user", isConnectedUser);
+// The fake student of the temporary-access mode must stay in its tab,
+// and must not be replaced by the user of another tab.
+shareWithOtherTabs(
+  State.user,
+  State.userPending,
+  "user",
+  isConnectedUser,
+  () => State.temporaryAccess.value === null,
+);

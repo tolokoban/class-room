@@ -1,0 +1,36 @@
+article.accessRow {
+  background: var(--theme-color-neutral-7);
+  color: var(--theme-color-on-neutral-7);
+  padding: 0.25em 0.5em;
+  border-radius: 0.25em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+
+  > button {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+
+    > div {
+      flex: 1 1 auto;
+
+      > span {
+        font-weight: normal;
+        opacity: 0.8;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--theme-color-primary-5);
+      border-radius: 0.25em;
+    }
+  }
+
+  &.expired {
+    background: color-mix(in srgb, var(--theme-color-error) 25%, var(--theme-color-neutral-9));
+    color: var(--theme-color-on-neutral-9);
+  }
+}

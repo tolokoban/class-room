@@ -9,7 +9,9 @@ import { ActivateActivity } from "./_/ActivateActivity";
 import { DemoBanner } from "./_/DemoBanner";
 import { FilesButton } from "./_/FilesButton";
 import { LogoutButton } from "./_/LogoutButton";
-import { makeGoto, useRouteParamAsString } from "./routes";
+import { TemporaryAccessButton } from "./_/TemporaryAccessButton";
+import { TemporaryAccessGuard } from "./_/TemporaryAccessGuard";
+import { makeGoto, useRouteContext, useRouteParamAsString } from "./routes";
 
 import Styles from "./layout.module.css";
 
@@ -17,15 +19,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const user = State.user.useValue();
   const userPending = State.userPending.useValue();
   const classroom = useRouteParamAsString("classroom");
+  // The page of a temporary access is displayed even if nobody is connected.
+  const isPublicPage = useRouteContext()?.route === "/access/[access]";
 
   return (
     <div className={Styles.layout}>
       {isDemoUser(user) && <DemoBanner />}
+      <TemporaryAccessGuard />
       <header>
         <div>
           {isTeacher(user) && (
             <ViewFloatingButton size="S" icon={IconHome} onClick={makeGoto("/")} />
           )}
+          <TemporaryAccessButton />
           <div className={Styles.light}>Class Room{classroom && ` (${classroom})`}</div>
           {isTeacher(user) && <ActivateActivity />}
         </div>
@@ -33,7 +39,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <FilesButton />
         <SelectLanguage />
       </header>
-      <main>{user === null ? !userPending && <Login /> : children}</main>
+      <main>{user === null && !isPublicPage ? !userPending && <Login /> : children}</main>
     </div>
   );
 }

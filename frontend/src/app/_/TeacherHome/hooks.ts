@@ -2,13 +2,16 @@ import React from "react";
 
 import { goto } from "@/app/routes";
 import { Notif } from "@/components/Notification";
+import { isDemoUser } from "@/service/demo/user";
 import { useApiErrorTranslator } from "@/service/hooks/apiError";
 import { useServiceClassAdd } from "@/service/hooks/class";
+import { State } from "@/state";
 
 import { useTranslation } from "./translation";
 
 export function useTeacherHome() {
   const tr = useTranslation();
+  const user = State.user.useValue();
   const service = useServiceClassAdd();
   const translateError = useApiErrorTranslator();
   const [name, setName] = React.useState("");
@@ -42,5 +45,7 @@ export function useTeacherHome() {
     refName,
     isPending: service.isPending,
     add,
+    /** The temporary accesses of the "Demo Teacher" would only work in their browser. */
+    canShare: !isDemoUser(user),
   };
 }

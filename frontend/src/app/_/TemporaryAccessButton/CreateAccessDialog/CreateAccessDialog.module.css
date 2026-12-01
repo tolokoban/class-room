@@ -1,0 +1,17 @@
+.createAccessDialog {
+  width: min(32em, 90vw);
+
+  & p {
+    margin: 0 0 1em;
+  }
+
+  & .form {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+
+    > p {
+      margin: 0;
+    }
+  }
+}

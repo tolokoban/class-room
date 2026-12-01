@@ -153,7 +153,25 @@ export interface WrittenUploadRow {
   time: number;
 }
 
+/**
+ * A temporary access to an activity (see `@/service/temporary-access`).
+ * The `id` is a random token: it is the only table whose `id` is not auto-incremented
+ * (see `TABLES_WITH_TEXT_ID`).
+ */
+export interface AccessRow {
+  id: string;
+  user: number;
+  title: string;
+  /** Code of the activity, e.g. `security/cypher/vigenere`. */
+  activity: string;
+  /** SHA-256 of the password, in hexadecimal (see `lib/access.ts`). */
+  password: string;
+  /** UNIX timestamp in seconds. */
+  expiration: number;
+}
+
 export interface Tables {
+  access: AccessRow;
   class: ClassRow;
   activity: ActivityRow;
   room: RoomRow;
@@ -174,6 +192,7 @@ export type TableName = keyof Tables;
 
 /** Primary key of each table. Tables with `id` are auto-incremented. */
 export const PRIMARY_KEYS: { [T in TableName]: Array<keyof Tables[T]> } = {
+  access: ["id"],
   class: ["id"],
   activity: ["id"],
   room: ["computer"],
@@ -191,6 +210,9 @@ export const PRIMARY_KEYS: { [T in TableName]: Array<keyof Tables[T]> } = {
 };
 
 export const TABLE_NAMES = Object.keys(PRIMARY_KEYS) as TableName[];
+
+/** Tables whose primary key is `id`, but not auto-incremented: the rows are added with `put()`. */
+export const TABLES_WITH_TEXT_ID: TableName[] = ["access"];
 
 export interface ForeignKey {
   table: TableName;

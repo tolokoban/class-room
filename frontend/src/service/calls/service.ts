@@ -1,6 +1,7 @@
 import { assertType, isNumber, isType, TypeDef } from "@tolokoban/type-guards";
 
 import { isDemoMode } from "@/service/demo/user";
+import { isTemporaryAccessMode } from "@/service/temporary-access/mode";
 import { isTeacher, State } from "@/state";
 
 /**
@@ -10,12 +11,21 @@ import { isTeacher, State } from "@/state";
 const HTTP_FORBIDDEN = 403;
 
 export async function api(entrypoint: string, input: unknown = null): Promise<unknown> {
-  // In demo mode, nothing is sent to the backend.
-  if (isDemoMode()) {
+  // In demo mode and in temporary-access mode, nothing is sent to the backend.
+  if (isDemoMode() || isTemporaryAccessMode()) {
     const { demoApi } = await import("@/service/demo/api");
     return demoApi(entrypoint, input);
   }
 
+  return backendApi(entrypoint, input);
+}
+
+/**
+ * Same as `api()`, but always sent to the backend, even in demo mode
+ * or in temporary-access mode. Only use it for the entrypoints that must reach
+ * the real database in these modes (`access/check` and `access/open`).
+ */
+export async function backendApi(entrypoint: string, input: unknown = null): Promise<unknown> {
   const resp = await post(entrypoint, input);
   if (resp.ok) return await resp.json();
 
@@ -56,7 +66,8 @@ async function post(entrypoint: string, input: unknown): Promise<Response> {
 /**
  * Every entrypoint-specific error code is a negative number computed as
  * `-(10000 * group + 100 * action + error)`, where:
- * - `group` is the entrypoint group (1 = user, 2 = class, 3 = activity, 4 = room, 5 = file, 6 = written)
+ * - `group` is the entrypoint group (1 = user, 2 = class, 3 = activity, 4 = room, 5 = file, 6 = written,
+ *   7 = access)
  * - `action` is the action within that group
  * - `error` is the specific error within that action
  *
@@ -374,6 +385,41 @@ export class ApiError extends Error {
   static WRITTEN_ATTACHMENT_DELETE_NOT_FOUND = -62202;
   static WRITTEN_ATTACHMENT_DELETE_FORBIDDEN = -62203;
   static WRITTEN_ATTACHMENT_DELETE_DATABASE_ERROR = -62204;
+
+  // access/add (07-01)
+  static ACCESS_ADD_INVALID_INPUT = -70101;
+  static ACCESS_ADD_DATABASE_ERROR = -70102;
+
+  // access/list (07-02): no error code.
+
+  // access/delete (07-03)
+  static ACCESS_DELETE_INVALID_INPUT = -70301;
+  static ACCESS_DELETE_NOT_FOUND = -70302;
+  static ACCESS_DELETE_FORBIDDEN = -70303;
+  static ACCESS_DELETE_DATABASE_ERROR = -70304;
+
+  // access/extend (07-04)
+  static ACCESS_EXTEND_INVALID_INPUT = -70401;
+  static ACCESS_EXTEND_NOT_FOUND = -70402;
+  static ACCESS_EXTEND_FORBIDDEN = -70403;
+  static ACCESS_EXTEND_DATABASE_ERROR = -70404;
+
+  // access/password (07-07)
+  static ACCESS_PASSWORD_INVALID_INPUT = -70701;
+  static ACCESS_PASSWORD_NOT_FOUND = -70702;
+  static ACCESS_PASSWORD_FORBIDDEN = -70703;
+  static ACCESS_PASSWORD_DATABASE_ERROR = -70704;
+
+  // access/check (07-05)
+  static ACCESS_CHECK_INVALID_INPUT = -70501;
+  static ACCESS_CHECK_NOT_FOUND = -70502;
+  static ACCESS_CHECK_EXPIRED = -70503;
+
+  // access/open (07-06)
+  static ACCESS_OPEN_INVALID_INPUT = -70601;
+  static ACCESS_OPEN_NOT_FOUND = -70602;
+  static ACCESS_OPEN_EXPIRED = -70603;
+  static ACCESS_OPEN_WRONG_PASSWORD = -70604;
 
   // written/list (06-01): no error code.
   // written/download (06-11), written/zip (06-12) and written/attachment-get (06-23): only used as links.

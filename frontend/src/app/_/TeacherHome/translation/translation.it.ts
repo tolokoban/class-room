@@ -11,6 +11,7 @@ const IT: typeof FR = {
   deleted: "La classe «$1» è stata eliminata.",
   written: "Le mie produzioni scritte",
   files: "La mia biblioteca di file",
+  accesses: "Gestisci i miei accessi temporanei",
 };
 
 export default IT;

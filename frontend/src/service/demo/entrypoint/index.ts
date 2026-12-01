@@ -1,4 +1,5 @@
 import { DemoHandler } from "../context";
+import { ACCESS } from "./access";
 import { ACTIVITY } from "./activity";
 import { CLASS } from "./class";
 import { FILE } from "./file";
@@ -11,6 +12,7 @@ import { WRITTEN } from "./written";
  * It must always be kept in sync with the backend: see `sync.test.ts`.
  */
 export const DEMO_ENTRYPOINTS: Record<string, Record<string, DemoHandler>> = {
+  access: ACCESS,
   activity: ACTIVITY,
   class: CLASS,
   file: FILE,
