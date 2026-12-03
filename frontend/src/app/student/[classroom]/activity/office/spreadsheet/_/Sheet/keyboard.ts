@@ -1,5 +1,6 @@
 import type React from "react";
 
+import { type Rect } from "./engine/address";
 import { type SheetController } from "./hooks";
 
 const ARROWS: Record<string, [dRow: number, dCol: number]> = {
@@ -48,7 +49,11 @@ function gridAction(
     case "Delete":
       return () => sheet.clearSelection();
     case "Backspace":
-      return () => sheet.editActive("", true);
+      // On several cells, Backspace clears them all (like Delete). On a single
+      // cell, it clears it and starts editing it (like Excel and LibreOffice Calc).
+      return isSingleCell(sheet.rect)
+        ? () => sheet.editActive("", true)
+        : () => sheet.clearSelection();
   }
   if (ctrl && key.toLowerCase() === "a") return () => sheet.selectAll();
   // Ctrl+V is handled by the "paste" event (see `Grid/hooks.ts`).
@@ -57,6 +62,11 @@ function gridAction(
   if (!ctrl && key.length === 1 && !sheet.readOnly) return () => sheet.editActive(key, true);
 
   return undefined;
+}
+
+/** Is the selection made of only one cell? */
+function isSingleCell(rect: Rect): boolean {
+  return rect.top === rect.bottom && rect.left === rect.right;
 }
 
 /** Keys pressed in the in-cell editor or in the formula bar. */
