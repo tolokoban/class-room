@@ -1,0 +1,61 @@
+div.systemBar {
+  position: relative;
+  z-index: 50000;
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  height: 3em;
+  padding: 0 0.5em;
+  background: var(--os-bar);
+  color: var(--os-on-bar);
+  backdrop-filter: blur(1em);
+
+  > span.space {
+    flex: 1;
+  }
+
+  /* Only the buttons of the bar: not the ones of the start menu, which is inside it. */
+  > button,
+  > div > button {
+    display: grid;
+    place-items: center;
+    min-width: 2.5em;
+    height: 2.5em;
+    border: none;
+    border-radius: 0.25em;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: default;
+
+    &:hover {
+      background: var(--os-hover);
+    }
+  }
+}
+
+div.macos {
+  height: 1.8em;
+  font-size: 0.9em;
+
+  > button,
+  > div > button {
+    height: 1.6em;
+  }
+}
+
+div.windows {
+  justify-content: center;
+}
+
+div.logo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.12em;
+  width: 1.3em;
+  height: 1.3em;
+
+  > span {
+    background: var(--os-accent);
+  }
+}

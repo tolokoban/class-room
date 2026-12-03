@@ -1,0 +1,54 @@
+form.composer {
+  /* The whole composer scrolls when the message is long (the text area grows with its text). */
+  overflow: auto;
+
+  > label {
+    display: grid;
+    grid-template-columns: 7em 1fr;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.25em 0.5em;
+    border-bottom: 1px solid var(--os-border);
+
+    > span {
+      color: var(--os-muted);
+    }
+  }
+
+  > textarea {
+    flex: 0 0 auto;
+    min-height: 8em;
+    margin: 0.5em;
+    font-size: 1em;
+    line-height: 1.4;
+    resize: none;
+    overflow: hidden;
+  }
+}
+
+div.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+  padding: 0.25em 0.5em;
+
+  > button {
+    padding: 0.1em 0.5em;
+    border: 1px solid var(--os-border);
+    border-radius: 1em;
+    background: var(--os-panel);
+    cursor: pointer;
+  }
+}
+
+pre.quote {
+  max-height: 30%;
+  overflow: auto;
+  margin: 0 0.5em 0.5em;
+  padding: 0.5em;
+  border-left: 0.2em solid var(--os-border);
+  color: var(--os-muted);
+  font: inherit;
+  font-size: 0.85em;
+  white-space: pre-wrap;
+}

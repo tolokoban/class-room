@@ -1,0 +1,60 @@
+div.stepDialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 1em;
+  width: min(40em, 90vw);
+  max-height: 85vh;
+  overflow: auto;
+
+  > small {
+    color: var(--theme-color-neutral-3);
+  }
+
+  > h1 {
+    margin: 0;
+    font-size: 1.4em;
+  }
+
+  > h2 {
+    margin: 0.75em 0 0;
+    padding-bottom: 0.125em;
+    font-size: 1.1em;
+    border-bottom: 1px solid var(--theme-color-neutral-7);
+  }
+
+  > ul,
+  > p {
+    margin: 0;
+  }
+
+  /* The details of the result, indented under it. */
+  > ul {
+    padding-left: 2em;
+  }
+
+  > footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5em;
+  }
+}
+
+p.outcome {
+  align-self: flex-start;
+  padding: 0.125em 0.5em;
+  border-radius: 0.25em;
+  font-weight: bold;
+  background: var(--theme-color-tertiary-5);
+  color: var(--theme-color-on-tertiary-5);
+}
+
+p.good {
+  background: var(--theme-color-secondary-5);
+  color: var(--theme-color-on-secondary-5);
+}
+
+p.bad {
+  background: var(--theme-color-error);
+  color: var(--theme-color-on-error);
+}

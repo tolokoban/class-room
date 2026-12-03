@@ -1,0 +1,38 @@
+div.mailList {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--os-border);
+
+  li > button {
+    gap: 0.1em;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5em;
+
+      > span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      > small {
+        color: var(--os-muted);
+      }
+    }
+
+    > span {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 0.9em;
+    }
+  }
+}
+
+button.unread {
+  font-weight: bold;
+  border-left: 0.25em solid var(--os-accent) !important;
+}

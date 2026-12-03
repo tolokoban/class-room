@@ -1,0 +1,91 @@
+/* Shared look of the websites of the fake browser. */
+div.site {
+  min-height: 100%;
+  background: var(--os-window);
+  color: var(--os-text);
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.5em 1em;
+    background: var(--site-color, var(--site-lemanis));
+    color: var(--site-on-color, var(--site-on-lemanis));
+
+    > strong {
+      font-size: 1.3em;
+    }
+
+    > nav {
+      display: flex;
+      gap: 0.5em;
+
+      > button {
+        padding: 0.2em 0.6em;
+        border: none;
+        border-radius: 0.25em;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover,
+        &.active {
+          background: var(--os-desktop-hover);
+        }
+      }
+    }
+  }
+
+  > main {
+    padding: 1em;
+    max-width: 55em;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+
+    th,
+    td {
+      padding: 0.3em 0.5em;
+      border-bottom: 1px solid var(--os-border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--os-panel);
+    }
+
+    tr.clickable {
+      cursor: pointer;
+
+      &:hover {
+        background: var(--os-hover);
+      }
+    }
+  }
+
+  button.action {
+    padding: 0.4em 1em;
+    border: none;
+    border-radius: 0.25em;
+    background: var(--site-color, var(--site-lemanis));
+    color: var(--site-on-color, var(--site-on-lemanis));
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+}
+
+div.vesa {
+  --site-color: var(--site-vesa);
+  --site-on-color: var(--site-on-vesa);
+}
+
+div.external {
+  --site-color: var(--site-external);
+  --site-on-color: var(--site-on-external);
+}

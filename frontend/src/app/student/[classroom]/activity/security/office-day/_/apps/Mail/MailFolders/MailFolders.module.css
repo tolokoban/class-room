@@ -1,0 +1,50 @@
+nav.mailFolders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.5em 0.25em;
+  background: var(--os-panel);
+  border-right: 1px solid var(--os-border);
+  overflow: auto;
+
+  > button {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.3em 0.5em;
+    border: none;
+    border-radius: 0.25em;
+    background: none;
+    text-align: left;
+    cursor: default;
+
+    &:hover {
+      background: var(--os-hover);
+    }
+  }
+
+  > button.selected {
+    background: var(--os-selected);
+    color: var(--os-on-selected);
+  }
+
+  > button.indent {
+    padding-left: 1.5em;
+  }
+
+  > button.compose {
+    justify-content: center;
+    gap: 0.25em;
+    margin-bottom: 0.5em;
+    background: var(--os-accent);
+    color: var(--os-on-accent);
+
+    > svg {
+      width: 1em;
+    }
+
+    &:hover {
+      background: var(--os-accent);
+      filter: brightness(1.1);
+    }
+  }
+}

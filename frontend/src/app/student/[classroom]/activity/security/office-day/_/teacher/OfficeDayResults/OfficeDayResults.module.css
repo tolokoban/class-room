@@ -1,0 +1,22 @@
+div.officeDayResults {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1em;
+  min-height: 0;
+
+  > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+
+    > h1 {
+      margin: 0;
+    }
+  }
+}
+
+div.tabs {
+  min-height: 0;
+}

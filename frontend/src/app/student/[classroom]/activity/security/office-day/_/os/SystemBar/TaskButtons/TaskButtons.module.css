@@ -1,0 +1,20 @@
+div.taskButtons {
+  display: flex;
+  gap: 0.25em;
+
+  > button {
+    position: relative;
+    font-size: 0.8em;
+
+    &.open::after {
+      content: "";
+      position: absolute;
+      bottom: 0.1em;
+      left: 40%;
+      right: 40%;
+      height: 0.2em;
+      border-radius: 0.1em;
+      background: var(--os-accent);
+    }
+  }
+}

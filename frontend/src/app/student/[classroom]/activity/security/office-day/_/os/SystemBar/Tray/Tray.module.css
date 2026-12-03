@@ -1,0 +1,27 @@
+div.tray {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+
+  > button {
+    position: relative;
+  }
+}
+
+span.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.2em;
+  padding: 0 0.2em;
+  border-radius: 0.6em;
+  background: var(--os-danger);
+  color: var(--os-on-danger);
+  font-size: 0.7em;
+  line-height: 1.2em;
+}
+
+span.clock {
+  padding: 0 0.5em;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,37 @@
+div.supplierSite {
+  position: relative;
+}
+
+div.popup {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--os-overlay);
+
+  > section {
+    position: relative;
+    width: min(26em, 90%);
+    padding: 1.5em;
+    border-radius: 0.5em;
+    background: var(--os-window);
+    box-shadow: var(--os-shadow);
+    text-align: center;
+
+    > h2 {
+      color: var(--os-danger);
+      margin-top: 0;
+    }
+  }
+}
+
+button.close {
+  position: absolute;
+  top: 0.25em;
+  right: 0.25em;
+  border: none;
+  background: none;
+  font-size: 0.8em;
+  color: var(--os-muted);
+  cursor: pointer;
+}

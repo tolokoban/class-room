@@ -45,6 +45,7 @@ const Page32 = React.lazy(() => import("./student/[classroom]/activity/security/
 const Page33 = React.lazy(() => import("./student/[classroom]/activity/security/cypher/vigenere/page"))
 const Page34 = React.lazy(() => import("./student/[classroom]/activity/security/detect-dangerous-emails/page"))
 const Page36 = React.lazy(() => import("./student/[classroom]/activity/security/network/quiz/page"))
+const Page38 = React.lazy(() => import("./student/[classroom]/activity/security/office-day/day-1/page"))
 const Page40 = React.lazy(() => import("./student/[classroom]/activity/security/personal-data/AI-Act/page"))
 const Page41 = React.lazy(() => import("./student/[classroom]/activity/security/personal-data/RGPD/page"))
 const Page42 = React.lazy(() => import("./student/[classroom]/activity/security/personal-data/anonymous/page"))
@@ -54,16 +55,17 @@ const Page47 = React.lazy(() => import("./student/[classroom]/files/page"))
 const Page53 = React.lazy(() => import("./teacher/[classroom]/activity/office/file-explorer/page"))
 const Page54 = React.lazy(() => import("./teacher/[classroom]/activity/office/markdown/page"))
 const Page55 = React.lazy(() => import("./teacher/[classroom]/activity/office/selection/page"))
-const Page56 = React.lazy(() => import("./teacher/[classroom]/home/page"))
-const Page58 = React.lazy(() => import("./teacher/[classroom]/results/page"))
-const Page61 = React.lazy(() => import("./teacher/[classroom]/student/[student]/page"))
-const Page63 = React.lazy(() => import("./teacher/[classroom]/students/page"))
-const Page66 = React.lazy(() => import("./teacher/[classroom]/written/[written]/page"))
-const Page69 = React.lazy(() => import("./teacher/[classroom]/written/[written]/view/[upload]/page"))
-const Page71 = React.lazy(() => import("./teacher/access/page"))
-const Page73 = React.lazy(() => import("./teacher/files/page"))
-const Page75 = React.lazy(() => import("./teacher/written/page"))
-const Page76 = React.lazy(() => import("./teacher/written/[written]/page"))
+const Page58 = React.lazy(() => import("./teacher/[classroom]/activity/security/office-day/day-1/page"))
+const Page59 = React.lazy(() => import("./teacher/[classroom]/home/page"))
+const Page61 = React.lazy(() => import("./teacher/[classroom]/results/page"))
+const Page64 = React.lazy(() => import("./teacher/[classroom]/student/[student]/page"))
+const Page66 = React.lazy(() => import("./teacher/[classroom]/students/page"))
+const Page69 = React.lazy(() => import("./teacher/[classroom]/written/[written]/page"))
+const Page72 = React.lazy(() => import("./teacher/[classroom]/written/[written]/view/[upload]/page"))
+const Page74 = React.lazy(() => import("./teacher/access/page"))
+const Page76 = React.lazy(() => import("./teacher/files/page"))
+const Page78 = React.lazy(() => import("./teacher/written/page"))
+const Page79 = React.lazy(() => import("./teacher/written/[written]/page"))
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function App({ lang }: { lang?: string }) {
@@ -95,6 +97,7 @@ export default function App({ lang }: { lang?: string }) {
     const pg33 = Page33
     const pg34 = Page34
     const pg36 = Page36
+    const pg38 = Page38
     const pg40 = Page40
     const pg41 = Page41
     const pg42 = Page42
@@ -104,16 +107,17 @@ export default function App({ lang }: { lang?: string }) {
     const pg53 = Page53
     const pg54 = Page54
     const pg55 = Page55
-    const pg56 = Page56
     const pg58 = Page58
+    const pg59 = Page59
     const pg61 = Page61
-    const pg63 = Page63
+    const pg64 = Page64
     const pg66 = Page66
     const pg69 = Page69
-    const pg71 = Page71
-    const pg73 = Page73
-    const pg75 = Page75
+    const pg72 = Page72
+    const pg74 = Page74
     const pg76 = Page76
+    const pg78 = Page78
+    const pg79 = Page79
     return (
         <Route path="/" def={[pg0, ly0, fb0, , NotFound0]} context={context}>
             <Route path="/access" def={[, , fb0, , NotFound0]} context={context}>
@@ -162,7 +166,7 @@ export default function App({ lang }: { lang?: string }) {
                                 <Route path="/student/[classroom]/activity/security/network/quiz" def={[pg36, , fb0, , NotFound0]} context={context}/>
                             </Route>
                             <Route path="/student/[classroom]/activity/security/office-day" def={[, , fb0, , NotFound0]} context={context}>
-                                <Route path="/student/[classroom]/activity/security/office-day/day-1" def={[, , fb0, , NotFound0]} context={context}/>
+                                <Route path="/student/[classroom]/activity/security/office-day/day-1" def={[pg38, , fb0, , NotFound0]} context={context}/>
                             </Route>
                             <Route path="/student/[classroom]/activity/security/personal-data" def={[, , fb0, , NotFound0]} context={context}>
                                 <Route path="/student/[classroom]/activity/security/personal-data/AI-Act" def={[pg40, , fb0, , NotFound0]} context={context}/>
@@ -190,40 +194,45 @@ export default function App({ lang }: { lang?: string }) {
                             <Route path="/teacher/[classroom]/activity/office/markdown" def={[pg54, , fb0, , NotFound0]} context={context}/>
                             <Route path="/teacher/[classroom]/activity/office/selection" def={[pg55, , fb0, , NotFound0]} context={context}/>
                         </Route>
+                        <Route path="/teacher/[classroom]/activity/security" def={[, , fb0, , NotFound0]} context={context}>
+                            <Route path="/teacher/[classroom]/activity/security/office-day" def={[, , fb0, , NotFound0]} context={context}>
+                                <Route path="/teacher/[classroom]/activity/security/office-day/day-1" def={[pg58, , fb0, , NotFound0]} context={context}/>
+                            </Route>
+                        </Route>
                     </Route>
-                    <Route path="/teacher/[classroom]/home" def={[pg56, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/[classroom]/home" def={[pg59, , fb0, , NotFound0]} context={context}>
                         <Route path="/teacher/[classroom]/home/translation" def={[, , fb0, , NotFound0]} context={context}/>
                     </Route>
-                    <Route path="/teacher/[classroom]/results" def={[pg58, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/[classroom]/results" def={[pg61, , fb0, , NotFound0]} context={context}>
                         <Route path="/teacher/[classroom]/results/translation" def={[, , fb0, , NotFound0]} context={context}/>
                     </Route>
                     <Route path="/teacher/[classroom]/student" def={[, , fb0, , NotFound0]} context={context}>
-                        <Route path="/teacher/[classroom]/student/[student]" def={[pg61, , fb0, , NotFound0]} context={context}>
+                        <Route path="/teacher/[classroom]/student/[student]" def={[pg64, , fb0, , NotFound0]} context={context}>
                             <Route path="/teacher/[classroom]/student/[student]/translation" def={[, , fb0, , NotFound0]} context={context}/>
                         </Route>
                     </Route>
-                    <Route path="/teacher/[classroom]/students" def={[pg63, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/[classroom]/students" def={[pg66, , fb0, , NotFound0]} context={context}>
                         <Route path="/teacher/[classroom]/students/translation" def={[, , fb0, , NotFound0]} context={context}/>
                     </Route>
                     <Route path="/teacher/[classroom]/written" def={[, , fb0, , NotFound0]} context={context}>
-                        <Route path="/teacher/[classroom]/written/[written]" def={[pg66, , fb0, , NotFound0]} context={context}>
+                        <Route path="/teacher/[classroom]/written/[written]" def={[pg69, , fb0, , NotFound0]} context={context}>
                             <Route path="/teacher/[classroom]/written/[written]/translation" def={[, , fb0, , NotFound0]} context={context}/>
                             <Route path="/teacher/[classroom]/written/[written]/view" def={[, , fb0, , NotFound0]} context={context}>
-                                <Route path="/teacher/[classroom]/written/[written]/view/[upload]" def={[pg69, , fb0, , NotFound0]} context={context}>
+                                <Route path="/teacher/[classroom]/written/[written]/view/[upload]" def={[pg72, , fb0, , NotFound0]} context={context}>
                                     <Route path="/teacher/[classroom]/written/[written]/view/[upload]/translation" def={[, , fb0, , NotFound0]} context={context}/>
                                 </Route>
                             </Route>
                         </Route>
                     </Route>
                 </Route>
-                <Route path="/teacher/access" def={[pg71, , fb0, , NotFound0]} context={context}>
+                <Route path="/teacher/access" def={[pg74, , fb0, , NotFound0]} context={context}>
                     <Route path="/teacher/access/translation" def={[, , fb0, , NotFound0]} context={context}/>
                 </Route>
-                <Route path="/teacher/files" def={[pg73, , fb0, , NotFound0]} context={context}>
+                <Route path="/teacher/files" def={[pg76, , fb0, , NotFound0]} context={context}>
                     <Route path="/teacher/files/translation" def={[, , fb0, , NotFound0]} context={context}/>
                 </Route>
-                <Route path="/teacher/written" def={[pg75, , fb0, , NotFound0]} context={context}>
-                    <Route path="/teacher/written/[written]" def={[pg76, , fb0, , NotFound0]} context={context}/>
+                <Route path="/teacher/written" def={[pg78, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/written/[written]" def={[pg79, , fb0, , NotFound0]} context={context}/>
                 </Route>
             </Route>
         </Route>

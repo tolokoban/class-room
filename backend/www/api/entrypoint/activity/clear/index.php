@@ -8,12 +8,15 @@ $ROLE = "teacher";
  * Delete the results of an activity of a class room owned by the current user.
  * If `activityCode` is missing, the results of ALL the activities of this
  * class room are deleted.
+ * If `nickname` is given, only the result of this student is deleted
+ * (it requires `activityCode`).
  *
  * @param mixed $input
  * ```ts
  * {
  *   classroomCode: string // Field `code` of table `class`.
  *   activityCode?: string
+ *   nickname?: string // Only delete the result of this student.
  * }
  * ```
  * @return int
@@ -29,10 +32,12 @@ function entrypoint($input)
 
     $classroomCode = $input["classroomCode"] ?? null;
     $activityCode = $input["activityCode"] ?? null;
+    $nickname = $input["nickname"] ?? null;
 
     if (
         !isNonEmptyString($classroomCode)
         || ($activityCode !== null && !isNonEmptyString($activityCode))
+        || ($nickname !== null && (!isNonEmptyString($nickname) || $activityCode === null))
     ) {
         error_log("[activity/clear] Invalid input.");
         return -30301;
@@ -56,11 +61,18 @@ function entrypoint($input)
                 "DELETE FROM `{$DB->table("activity")}` WHERE `classroom` = ?",
                 $class["id"]
             );
-        } else {
+        } elseif ($nickname === null) {
             $stmt = $DB->query(
                 "DELETE FROM `{$DB->table("activity")}` WHERE `classroom` = ? AND `code` = ?",
                 $class["id"],
                 $activityCode
+            );
+        } else {
+            $stmt = $DB->query(
+                "DELETE FROM `{$DB->table("activity")}` WHERE `classroom` = ? AND `code` = ? AND `nickname` = ?",
+                $class["id"],
+                $activityCode,
+                trim($nickname)
             );
         }
     } catch (Exception $exception) {

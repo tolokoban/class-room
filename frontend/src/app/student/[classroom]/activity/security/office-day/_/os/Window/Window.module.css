@@ -1,0 +1,59 @@
+section.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: min(75%, 60em);
+  height: 80%;
+  min-width: 20em;
+  border-radius: var(--os-radius);
+  overflow: hidden;
+  background: var(--os-window);
+  color: var(--os-text);
+  box-shadow: var(--os-shadow);
+  border: 1px solid var(--os-border);
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    height: 2.2em;
+    padding: 0 0.25em 0 0.5em;
+    background: var(--os-title);
+    color: var(--os-on-title);
+    touch-action: none;
+
+    > span {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 0.9em;
+    }
+  }
+
+  > div.content {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    user-select: text;
+  }
+}
+
+/* Apps that only need a small window (the calculator). */
+section.small {
+  width: 17em;
+  height: 26em;
+  min-width: 0;
+}
+
+section.maximized {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
+div.icon {
+  font-size: 0.55em;
+  box-shadow: none;
+}

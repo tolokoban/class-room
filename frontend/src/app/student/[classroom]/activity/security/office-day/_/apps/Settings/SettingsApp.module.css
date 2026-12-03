@@ -1,0 +1,37 @@
+div.settingsApp {
+  overflow: auto;
+
+  > form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+    max-width: 24em;
+    padding: 1.5em;
+
+    > h2 {
+      margin: 0;
+    }
+
+    > label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25em;
+    }
+
+    > button {
+      align-self: flex-start;
+      padding: 0.4em 1em;
+      border: none;
+      border-radius: 0.25em;
+      cursor: pointer;
+    }
+  }
+}
+
+p.success {
+  color: var(--os-success);
+}
+
+p.error {
+  color: var(--os-danger);
+}

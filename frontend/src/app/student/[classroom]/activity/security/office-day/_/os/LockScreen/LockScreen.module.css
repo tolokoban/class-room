@@ -1,0 +1,33 @@
+div.lockScreen {
+  z-index: 70000;
+  background: var(--os-wallpaper);
+  grid-template-rows: 1fr 2fr;
+
+  > form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75em;
+    align-self: start;
+    text-shadow: 0 1px 3px var(--os-desktop-label-shadow);
+  }
+}
+
+div.clock {
+  align-self: end;
+  font-size: 4em;
+  font-weight: 300;
+  text-shadow: 0 2px 6px var(--os-desktop-label-shadow);
+}
+
+div.avatar {
+  display: grid;
+  place-items: center;
+  width: 5em;
+  height: 5em;
+  border-radius: 50%;
+  background: var(--os-accent);
+  color: var(--os-on-accent);
+  font-size: 1.5em;
+  text-shadow: none;
+}

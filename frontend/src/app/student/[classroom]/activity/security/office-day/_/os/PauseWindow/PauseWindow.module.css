@@ -1,0 +1,67 @@
+/*
+ * A window of the fake OS (same look as `Window`), always in front of the other windows
+ * (their z-index is small), but behind the bar (50000), the notifications and the lock screen.
+ */
+section.pauseWindow {
+  position: absolute;
+  z-index: 40000;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  width: min(24em, 90%);
+  border-radius: var(--os-radius);
+  overflow: hidden;
+  background: var(--os-window);
+  color: var(--os-text);
+  box-shadow: var(--os-shadow);
+  border: 2px solid var(--os-accent);
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    height: 2.2em;
+    padding: 0 0.5em;
+    background: var(--os-title);
+    color: var(--os-on-title);
+    font-weight: bold;
+    touch-action: none;
+    cursor: move;
+
+    > svg {
+      width: 1.2em;
+      height: 1.2em;
+    }
+  }
+
+  > div {
+    padding: 1em;
+    text-align: center;
+    user-select: text;
+  }
+
+  input {
+    padding: 0.5em;
+    border: 1px solid var(--os-border);
+    border-radius: var(--os-radius);
+    background: var(--os-window);
+    color: var(--os-text);
+    font: inherit;
+    text-align: center;
+  }
+
+  button {
+    padding: 0.5em 1em;
+    border: none;
+    border-radius: var(--os-radius);
+    background: var(--os-accent);
+    color: var(--os-on-accent);
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}

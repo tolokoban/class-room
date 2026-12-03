@@ -1,0 +1,17 @@
+/*
+ * Fills the <main> of the application (like the other activities), so that its only child
+ * (introduction or report) gets a fixed height and scrolls with its own `overflow: auto`.
+ */
+div.officeDay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--theme-color-neutral-1);
+  color: var(--theme-color-on-neutral-1);
+
+  > :global(.view-spinner) {
+    margin: 2em auto;
+  }
+}

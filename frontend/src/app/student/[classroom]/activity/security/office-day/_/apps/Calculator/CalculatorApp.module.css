@@ -1,0 +1,76 @@
+div.calculatorApp {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.5em;
+  padding: 0.5em;
+  background: var(--os-panel);
+  outline: none;
+
+  > output {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 0;
+    padding: 0.25em 0.5em;
+    border-radius: 0.25em;
+    background: var(--os-window);
+    border: 1px solid var(--os-border);
+
+    > small {
+      min-height: 1.2em;
+      color: var(--os-muted);
+    }
+
+    > strong {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 2em;
+      font-weight: normal;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+div.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 0.3em;
+
+  > button {
+    border: 1px solid var(--os-border);
+    border-radius: 0.25em;
+    background: var(--os-window);
+    font-size: 1.2em;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--os-hover);
+    }
+
+    &:active {
+      background: var(--os-selected);
+    }
+  }
+}
+
+button.function,
+button.operator {
+  background: var(--os-hover) !important;
+}
+
+button.operator {
+  font-weight: bold;
+}
+
+/* "=" takes two rows, "0" two columns. */
+button.equals {
+  grid-row: span 2;
+  background: var(--os-accent) !important;
+  color: var(--os-on-accent) !important;
+}
+
+button.zero {
+  grid-column: span 2;
+}

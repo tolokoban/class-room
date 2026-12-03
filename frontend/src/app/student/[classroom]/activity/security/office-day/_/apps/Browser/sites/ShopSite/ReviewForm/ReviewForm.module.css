@@ -1,0 +1,17 @@
+section.reviewForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5em;
+  max-width: 30em;
+
+  > textarea {
+    width: 100%;
+    min-height: 6em;
+  }
+}
+
+div.stars {
+  font-size: 1.5em;
+  color: var(--os-mac-minimize);
+}

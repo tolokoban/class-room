@@ -1,0 +1,84 @@
+div.startMenu {
+  position: absolute;
+  /* Just above the start button, at the left of the bar. */
+  bottom: 3.2em;
+  left: 0.5em;
+  display: flex;
+  flex-direction: column;
+  width: min(22em, 95vw);
+  max-height: calc(100vh - 4em);
+  border-radius: var(--os-radius);
+  background: var(--os-notification);
+  color: var(--os-text);
+  box-shadow: var(--os-shadow);
+  overflow: hidden;
+
+  button {
+    border: none;
+    border-radius: 0.25em;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: default;
+
+    &:hover {
+      background: var(--os-hover);
+    }
+  }
+
+  > header {
+    padding: 0.75em 1em 0.25em;
+    font-weight: bold;
+  }
+
+  > footer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25em;
+    padding: 0.5em;
+    background: var(--os-panel);
+    border-top: 1px solid var(--os-border);
+
+    > button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25em;
+      padding: 0.5em 0.25em;
+      text-align: center;
+
+      > svg {
+        width: 1.4em;
+        height: 1.4em;
+      }
+    }
+  }
+}
+
+div.macos {
+  top: 1.9em;
+  bottom: auto;
+}
+
+/* One app per line: its icon, then its name. */
+div.apps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.25em 0.5em 0.5em;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.3em 0.5em;
+    text-align: left;
+
+    > div {
+      flex: 0 0 auto;
+      font-size: 0.75em;
+    }
+  }
+}

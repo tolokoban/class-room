@@ -1,0 +1,22 @@
+div.desktop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--os-wallpaper);
+  font-size: max(12px, 2vmin);
+  user-select: none;
+
+  > div.area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+/* The menu bar of macOS is at the top, the other bars at the bottom. */
+div.macos {
+  flex-direction: column-reverse;
+}

@@ -1,0 +1,53 @@
+/* Shared look of the screens that cover the whole fake OS. */
+div.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--os-overlay);
+  color: var(--os-on-overlay);
+  backdrop-filter: blur(0.5em);
+
+  input {
+    padding: 0.5em;
+    border: 1px solid var(--os-border);
+    border-radius: var(--os-radius);
+    background: var(--os-window);
+    color: var(--os-text);
+    font: inherit;
+    text-align: center;
+  }
+
+  button {
+    padding: 0.5em 1em;
+    border: none;
+    border-radius: var(--os-radius);
+    background: var(--os-accent);
+    color: var(--os-on-accent);
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}
+
+section.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: min(26em, 92vw);
+  padding: 1em;
+  border-radius: var(--os-radius);
+  background: var(--os-window);
+  color: var(--os-text);
+  box-shadow: var(--os-shadow);
+  text-align: center;
+
+  > header {
+    font-weight: bold;
+    font-size: 1.2em;
+  }
+}

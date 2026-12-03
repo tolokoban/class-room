@@ -8,9 +8,11 @@ import { sameText } from "../../lib/class";
 export default async function activityClear(input: unknown, ctx: DemoContext): Promise<unknown> {
   const classroomCode = field(input, "classroomCode");
   const activityCode = field(input, "activityCode");
+  const nickname = field(input, "nickname");
   if (
     !isNonEmptyString(classroomCode) ||
-    (activityCode !== null && !isNonEmptyString(activityCode))
+    (activityCode !== null && !isNonEmptyString(activityCode)) ||
+    (nickname !== null && (!isNonEmptyString(nickname) || activityCode === null))
   ) {
     return -30301;
   }
@@ -22,7 +24,9 @@ export default async function activityClear(input: unknown, ctx: DemoContext): P
   await ctx.db.deleteWhere(
     "activity",
     (row) =>
-      row.classroom === found.id && (activityCode === null || sameText(row.code, activityCode)),
+      row.classroom === found.id &&
+      (activityCode === null || sameText(row.code, activityCode)) &&
+      (nickname === null || sameText(row.nickname, nickname.trim())),
   );
   return 0;
 }

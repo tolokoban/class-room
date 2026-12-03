@@ -1,0 +1,22 @@
+div.writerApp {
+  > div.desk {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    padding: 1em;
+    background: var(--os-panel);
+  }
+}
+
+textarea.page {
+  width: min(42em, 100%);
+  min-height: 100%;
+  padding: 2em !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0.1em 0.5em var(--os-hover);
+  resize: none;
+  line-height: 1.5;
+}

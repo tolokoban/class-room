@@ -1,0 +1,41 @@
+div.mailMessage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  > header {
+    padding: 0.5em 1em;
+    border-bottom: 1px solid var(--os-border);
+    font-size: 0.9em;
+
+    > h2 {
+      margin: 0 0 0.25em;
+      font-size: 1.3em;
+    }
+
+    b {
+      color: var(--os-muted);
+      font-weight: normal;
+    }
+  }
+}
+
+div.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1em;
+}
+
+footer.status {
+  min-height: 1.4em;
+  padding: 0.1em 0.5em;
+  background: var(--os-panel);
+  border-top: 1px solid var(--os-border);
+  color: var(--os-muted);
+  font-size: 0.85em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

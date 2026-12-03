@@ -1,0 +1,21 @@
+tr.urgent {
+  background: color-mix(in srgb, var(--theme-color-error) 25%, var(--theme-color-neutral-9));
+  color: var(--theme-color-on-neutral-9);
+}
+
+td.password {
+  font-family: monospace;
+  user-select: all;
+}
+
+td.alerts {
+  text-align: left !important;
+  font-size: 0.9em;
+}
+
+td.actions {
+  > * {
+    display: inline-flex;
+    margin: 0 0.25em;
+  }
+}

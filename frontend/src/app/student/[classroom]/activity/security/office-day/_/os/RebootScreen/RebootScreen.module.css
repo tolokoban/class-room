@@ -1,0 +1,5 @@
+div.rebootScreen {
+  z-index: 75000;
+  background: var(--os-reboot);
+  text-align: center;
+}

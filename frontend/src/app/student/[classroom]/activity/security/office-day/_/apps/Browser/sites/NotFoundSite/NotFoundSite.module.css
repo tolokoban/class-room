@@ -1,0 +1,8 @@
+div.notFoundSite {
+  padding: 3em 2em;
+  color: var(--os-muted);
+
+  > h2 {
+    color: var(--os-text);
+  }
+}

@@ -1,0 +1,65 @@
+button.osCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.5em;
+  border: none;
+  border-radius: 0.25em;
+  background: var(--theme-color-primary-3);
+  color: var(--theme-color-on-primary-3);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.05);
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+  }
+}
+
+div.preview {
+  position: relative;
+  width: 12em;
+  height: 7.5em;
+  overflow: hidden;
+  border-radius: 0.25em;
+  background: var(--os-wallpaper);
+}
+
+div.menuBar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 0.6em;
+  background: var(--os-bar);
+}
+
+div.taskbar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1em;
+  background: var(--os-bar);
+}
+
+div.dock {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 0.3em;
+  height: 1em;
+  border-radius: 0.3em;
+  background: var(--os-bar);
+}
+
+div.window {
+  position: absolute;
+  left: 18%;
+  top: 18%;
+  width: 60%;
+  height: 50%;
+  border-radius: var(--os-radius);
+  background: var(--os-window);
+  border-top: 0.6em solid var(--os-title);
+}

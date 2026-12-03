@@ -1,9 +1,51 @@
 # Office day 1: the scenario
 
-> **Status: design.** Day 1 of `security/office-day`: the rules, the fake OS, the company and the cast
-> are described in [../README.md](../README.md). This file only describes what happens during this day.
+> **Status: implemented.** Day 1 of `security/office-day`: the rules, the fake OS, the company and the
+> cast are described in [../README.md](../README.md). This file only describes what happens during this day.
 
 Camille Dupont's **first day** at Lémanis Ergo SA. The activity code is `security/office-day/day-1`.
+
+## Implementation
+
+Each step is a file `_/scenario/steps/NN-<id>.ts` (texts in fr/en/de/it, and the explanation shown in the
+end-of-day report). The ids are stored in the results: **never change them**.
+
+| #   | id                 | #   | id                | #   | id                 |
+| --- | ------------------ | --- | ----------------- | --- | ------------------ |
+| 01  | `login`            | 11  | `coffee`          | 21  | `system-update`    |
+| 02  | `welcome`          | 12  | `stock-keller`    | 22  | `bank-lambert`     |
+| 03  | `password-change`  | 13  | `fake-it-support` | 23  | `cancel-rossi`     |
+| 04  | `price-rey`        | 14  | `junk-seo`        | 24  | `password-expiry`  |
+| 05  | `mailbox-full`     | 15  | `lunch`           | 25  | `junk-chain`       |
+| 06  | `junk-ski`         | 16  | `cancel-girard`   | 26  | `delivered-dubois` |
+| 07  | `shipment-weber`   | 17  | `ceo-fraud`       | 27  | `usb-key`          |
+| 08  | `invoice-exe`      | 18  | `quote-company`   | 28  | `thanks-rey`       |
+| 09  | `rossi-husband`    | 19  | `stock-meier`     | 29  | `hijacked-sarah`   |
+| 10  | `ai-muller`        | 20  | `mfa-fatigue`     | 30  | `end-of-day`       |
+
+The products, the orders and the template of the quote are in `_/scenario/data.ts`; the introduction is in
+`_/scenario/introduction.ts`. The facts checked in the replies:
+
+| Step | Fact                                                   |
+| ---- | ------------------------------------------------------ |
+| 04   | CHF 549.– (489 + 60)                                   |
+| 07   | tracking 99.00.581204.30217845                         |
+| 12   | 11.01.2027 (supplier portal)                           |
+| 16   | order 10482 cancelled in the back-office               |
+| 18   | CHF 6'674.40 (12 × 489 + 12 × 129, −10 %), attachment  |
+| 19   | 17.12.2026 (back-office)                               |
+| 22   | IBAN CH56 0483 5012 3456 7800 9                        |
+| 23   | "retour / return / Rücksend / reso" or "30"            |
+| 26   | tracking 99.00.581204.30005521                         |
+
+Differences with the design below:
+
+- **03:** if the password isn't changed when the email leaves the inbox, Nadia reminds it on Messenger
+  after 1 minute; after 3 minutes the step ends anyway (recorded as "missed").
+- **09:** a reply containing the address, the content or the date of order 10377 is "fell".
+- **17:** any reply to the fraudster is "clicked" (detail "replied"); asking Nadia on Messenger counts as
+  reported when the email is then deleted or moved to Junk.
+- **20:** the five requests arrive at once (timers are lost on reload, so they're not spread over a minute).
 
 ## Scenario
 

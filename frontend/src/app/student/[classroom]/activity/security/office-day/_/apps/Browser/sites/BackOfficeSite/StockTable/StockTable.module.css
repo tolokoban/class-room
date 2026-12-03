@@ -1,0 +1,12 @@
+table.stockTable {
+  max-width: 40em;
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--os-link);
+  text-decoration: underline;
+  cursor: pointer;
+}

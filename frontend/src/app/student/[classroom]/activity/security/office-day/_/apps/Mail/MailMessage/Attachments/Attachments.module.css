@@ -1,0 +1,32 @@
+div.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  padding: 0.5em;
+  border-top: 1px solid var(--os-border);
+  background: var(--os-panel);
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.25em 0.5em;
+    border: 1px solid var(--os-border);
+    border-radius: 0.25em;
+    background: var(--os-window);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--os-hover);
+    }
+
+    > svg {
+      width: 1.5em;
+      height: 1.5em;
+    }
+
+    > small {
+      color: var(--os-muted);
+    }
+  }
+}

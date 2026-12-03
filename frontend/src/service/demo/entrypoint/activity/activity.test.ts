@@ -62,6 +62,9 @@ describe("demo/activity", () => {
     expect(await call("activity/result-all", { ...base, classroomCode: "X" })).toBe(-30202);
     expect(await call("activity/clear", { classroomCode: "C1", activityCode: "other" })).toBe(0);
     expect(await call("activity/result-all", base)).toEqual({ Al: "2", Bob: "3" });
+    expect(await call("activity/clear", { ...base, nickname: "Al" })).toBe(0);
+    expect(await call("activity/result-all", base)).toEqual({ Bob: "3" });
+    expect(await call("activity/clear", { classroomCode: "C1", nickname: "Bob" })).toBe(-30301);
     expect(await call("activity/clear", { classroomCode: "C1" })).toBe(0);
     expect(await call("activity/result-all", base)).toEqual({});
     expect(await call("activity/clear", { classroomCode: "C1", activityCode: " " })).toBe(-30301);

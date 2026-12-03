@@ -1,0 +1,32 @@
+div.fakeLoginSite {
+  display: grid;
+  place-items: center;
+  background: var(--site-lemanis-light);
+
+  > form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+    width: min(22em, 90%);
+    margin: 2em 0;
+    padding: 2em;
+    border-radius: 0.5em;
+    background: var(--os-window);
+    box-shadow: var(--os-shadow);
+
+    > h2 {
+      margin: 0;
+      font-size: 1.2em;
+    }
+  }
+}
+
+strong.brand {
+  color: var(--site-lemanis);
+  font-size: 1.4em;
+}
+
+p.error {
+  margin: 0;
+  color: var(--os-danger);
+}

@@ -82,6 +82,8 @@ export interface ActivityClearInput {
   classroomCode: string;
   /** If missing, the results of ALL the activities of the class room are deleted. */
   activityCode?: string;
+  /** If set, only the result of this student is deleted (requires `activityCode`). */
+  nickname?: string;
 }
 
 export async function activityClear(input: ActivityClearInput): Promise<void> {

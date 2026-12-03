@@ -1,0 +1,46 @@
+div.appIcon {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 22%;
+  background: var(--app-color, var(--os-accent));
+  color: var(--os-on-accent);
+  box-shadow: 0 0.1em 0.3em rgba(0, 0, 0, 0.3);
+
+  > svg {
+    width: 65%;
+    height: 65%;
+  }
+}
+
+div.mail {
+  --app-color: var(--app-mail);
+}
+div.messenger {
+  --app-color: var(--app-messenger);
+}
+div.browser {
+  --app-color: var(--app-browser);
+}
+div.writer {
+  --app-color: var(--app-writer);
+}
+div.assistant {
+  --app-color: var(--app-assistant);
+}
+div.files {
+  --app-color: var(--app-files);
+}
+div.calculator {
+  --app-color: var(--app-calculator);
+}
+div.settings {
+  --app-color: var(--app-settings);
+}
+div.guide {
+  --app-color: var(--app-guide);
+}
+div.usb {
+  --app-color: var(--app-usb);
+}

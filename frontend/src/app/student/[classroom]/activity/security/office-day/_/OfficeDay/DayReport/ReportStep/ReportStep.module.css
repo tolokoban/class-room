@@ -1,0 +1,29 @@
+section.reportStep {
+  border-radius: 0.25em;
+  overflow: hidden;
+  background: var(--theme-color-primary-3);
+  color: var(--theme-color-on-primary-3);
+
+  > header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.125em 0.5em;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+  }
+
+  > div {
+    padding: 0.5em;
+  }
+
+  &.good > header {
+    background: var(--theme-color-secondary-5);
+    color: var(--theme-color-on-secondary-5);
+  }
+
+  &.bad > header {
+    background: var(--theme-color-error);
+    color: var(--theme-color-on-error);
+  }
+}

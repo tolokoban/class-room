@@ -1,0 +1,108 @@
+/*
+ * Shared look of the apps of the fake OS (only the variables of os/skins.module.css).
+ * No element in the selector: an app can be a <div> or a <form> (the composer).
+ */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--os-window);
+  color: var(--os-text);
+  font-size: 0.95em;
+
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: var(--os-text);
+    background: var(--os-window);
+    border: 1px solid var(--os-border);
+    border-radius: 0.25em;
+    padding: 0.25em 0.5em;
+  }
+}
+
+div.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.25em 0.5em;
+  background: var(--os-panel);
+  border-bottom: 1px solid var(--os-border);
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0.25em 0.5em;
+    border: none;
+    border-radius: 0.25em;
+    background: none;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--os-hover);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    > svg {
+      width: 1.1em;
+      height: 1.1em;
+    }
+  }
+}
+
+button.primary {
+  background: var(--os-accent) !important;
+  color: var(--os-on-accent) !important;
+}
+
+button.danger {
+  color: var(--os-danger) !important;
+}
+
+ul.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+
+  > li > button {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding: 0.4em 0.6em;
+    border: none;
+    border-bottom: 1px solid var(--os-border);
+    background: none;
+    text-align: left;
+    cursor: default;
+
+    &:hover {
+      background: var(--os-hover);
+    }
+
+    &.selected {
+      background: var(--os-selected);
+      color: var(--os-on-selected);
+    }
+  }
+}
+
+p.empty {
+  padding: 1em;
+  color: var(--os-muted);
+  text-align: center;
+}

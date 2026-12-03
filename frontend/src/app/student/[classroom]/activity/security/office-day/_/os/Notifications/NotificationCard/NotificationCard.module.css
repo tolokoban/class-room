@@ -1,0 +1,81 @@
+div.notificationCard {
+  position: relative;
+  border-radius: var(--os-radius);
+  background: var(--os-notification);
+  color: var(--os-text);
+  box-shadow: var(--os-shadow);
+  animation: appear 0.3s;
+
+  button {
+    font: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+  }
+
+  > button.body {
+    display: flex;
+    gap: 0.5em;
+    width: 100%;
+    padding: 0.5em 2em 0.5em 0.5em;
+    text-align: left;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+
+      > span {
+        font-size: 0.9em;
+        color: var(--os-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+      }
+    }
+  }
+
+  > button.close {
+    position: absolute;
+    top: 0.25em;
+    right: 0.25em;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 50%;
+
+    &:hover {
+      background: var(--os-hover);
+    }
+  }
+
+  > footer {
+    display: flex;
+    gap: 0.5em;
+    padding: 0 0.5em 0.5em;
+
+    > button {
+      flex: 1;
+      padding: 0.25em 0.5em;
+      border-radius: 0.25em;
+      background: var(--os-hover);
+
+      &:hover {
+        background: var(--os-selected);
+      }
+    }
+  }
+}
+
+div.icon {
+  flex: 0 0 auto;
+  font-size: 0.7em;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateX(2em);
+  }
+}

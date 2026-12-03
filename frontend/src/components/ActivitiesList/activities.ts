@@ -7,7 +7,7 @@ type Activity = [name: string, children?: Activity[]];
 export const ACTIVITIES: Activity[] = [
   ["AI", [["bilan-1"], ["chess"], ["CRAFT"], ["eliza"], ["GPS"], ["le-chat-mange-la"], ["mycin"], ["neural-network"], ["perceptron"], ["RAG", [["embedding"], ["embedding2"]]], ["types-ia-generatives"], ["usage"]]],
   ["office", [["file-explorer"], ["markdown"], ["selection"], ["spreadsheet"]]],
-  ["security", [["cypher", [["monoalphabet", [["frequencies"]]], ["pigpen"], ["vigenere"]]], ["detect-dangerous-emails"], ["network", [["quiz"]]], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
+  ["security", [["cypher", [["monoalphabet", [["frequencies"]]], ["pigpen"], ["vigenere"]]], ["detect-dangerous-emails"], ["network", [["quiz"]]], ["office-day", [["day-1"]]], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
 ];
 
 export const INFOS: Record<
@@ -99,6 +99,14 @@ export const INFOS: Record<
   "security/network/quiz": {
     title: "Quiz : les réseaux",
     description: "Vingt questions à choix multiples (au moins une bonne réponse) qui reprennent, dans l'ordre du cours, la partie « Réseaux » : paquets, adresses IP, filaire, WiFi, Bluetooth, box, 5G, DNS, HTTPS, qui voit quoi, pare-feu, VPN et Tor.",
+  },
+  "security/office-day": {
+    title: "Une journée au bureau",
+    description: "Une journée de travail dans un faux ordinateur, avec de vrais clients à servir et des pièges de cybersécurité à éviter.",
+  },
+  "security/office-day/day-1": {
+    title: "Une journée au bureau — jour 1",
+    description: "Premier jour de Camille au service client d'une boutique en ligne, dans un faux ordinateur (Windows, macOS ou Linux) : répondre aux clients, sans tomber dans les pièges (hameçonnage, pièces jointes piégées, faux support, données personnelles dans l'IA, session laissée ouverte, clé USB…).",
   },
   "security/personal-data/AI-Act": {},
   "security/personal-data/anonymous": {

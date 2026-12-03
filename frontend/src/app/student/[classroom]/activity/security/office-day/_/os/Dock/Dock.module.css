@@ -1,0 +1,25 @@
+div.dock {
+  position: absolute;
+  bottom: 0.4em;
+  left: 50%;
+  z-index: 50000;
+  transform: translateX(-50%);
+  padding: 0.25em 0.5em;
+  border-radius: 1em;
+  background: var(--os-bar);
+  backdrop-filter: blur(1em);
+
+  button {
+    display: grid;
+    place-items: center;
+    border: none;
+    background: none;
+    padding: 0.2em;
+    font-size: 1.1em;
+    transition: transform 0.15s;
+
+    &:hover {
+      transform: translateY(-0.3em) scale(1.15);
+    }
+  }
+}

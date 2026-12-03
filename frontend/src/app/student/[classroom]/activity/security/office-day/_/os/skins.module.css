@@ -1,0 +1,104 @@
+/*
+ * Look of the three fake operating systems.
+ *
+ * EXCEPTION to the rule "never hardcode colors" (see frontend/STYLES.md): these colors
+ * imitate third-party designs (Windows, macOS, Linux Mint Cinnamon), like the inline styles
+ * of the emails in `security/detect-dangerous-emails`. They are ALL defined here, as CSS
+ * variables, and the components of the fake OS only use these variables.
+ */
+
+.windows,
+.macos,
+.cinnamon {
+  --os-text: #1b1b1b;
+  --os-muted: #5f6368;
+  --os-window: #ffffff;
+  --os-panel: #f3f4f6;
+  --os-border: #d4d4d8;
+  --os-hover: rgba(0, 0, 0, 0.06);
+  --os-selected: #dbeafe;
+  --os-on-selected: #1b1b1b;
+  --os-shadow: 0 0.5em 2em rgba(0, 0, 0, 0.35);
+  --os-danger: #c42b1c;
+  --os-on-danger: #ffffff;
+  --os-success: #16a34a;
+  --os-link: #0b57d0;
+  --os-overlay: rgba(0, 0, 0, 0.55);
+  --os-on-overlay: #ffffff;
+  --os-notification: rgba(250, 250, 250, 0.97);
+  --app-mail: #1a73e8;
+  --app-messenger: #2aabee;
+  --app-browser: #ea6a1f;
+  --app-writer: #2b579a;
+  --app-assistant: #7c3aed;
+  --app-files: #e8eaed;
+  --app-settings: #6b7280;
+  --app-calculator: #475569;
+  --app-guide: #0f766e;
+  --app-usb: #52525b;
+  --os-mac-close: #ff5f57;
+  --os-mac-minimize: #febc2e;
+  --os-mac-maximize: #28c840;
+  --os-desktop-label: #ffffff;
+  --os-desktop-label-shadow: rgba(0, 0, 0, 0.9);
+  --os-desktop-hover: rgba(255, 255, 255, 0.15);
+  --os-desktop-hover-border: rgba(255, 255, 255, 0.3);
+  --os-reboot: #000000;
+  /* Websites seen in the browser. */
+  --site-lemanis: #0f766e;
+  --site-on-lemanis: #ffffff;
+  --site-lemanis-light: #ccfbf1;
+  --site-vesa: #1e3a8a;
+  --site-on-vesa: #ffffff;
+  --site-external: #374151;
+  --site-on-external: #ffffff;
+
+  font-family: var(--os-font);
+  color: var(--os-text);
+}
+
+.windows {
+  --os-font: "Segoe UI", "Selawik", system-ui, sans-serif;
+  --os-wallpaper: radial-gradient(
+    ellipse at 70% 60%,
+    #8fd3ff 0%,
+    #2b7bd6 35%,
+    #0b2c6b 75%,
+    #061a40 100%
+  );
+  --os-bar: rgba(243, 243, 243, 0.92);
+  --os-on-bar: #1b1b1b;
+  --os-title: #f3f3f3;
+  --os-on-title: #1b1b1b;
+  --os-accent: #0067c0;
+  --os-on-accent: #ffffff;
+  --os-radius: 0.5em;
+  --os-selected: #cce4f7;
+}
+
+.macos {
+  --os-font: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --os-wallpaper: linear-gradient(160deg, #1d2b64 0%, #6a3093 40%, #f8655b 75%, #fdbb6b 100%);
+  --os-bar: rgba(255, 255, 255, 0.55);
+  --os-on-bar: #111111;
+  --os-title: #ececec;
+  --os-on-title: #3a3a3a;
+  --os-accent: #007aff;
+  --os-on-accent: #ffffff;
+  --os-radius: 0.75em;
+  --os-selected: #d0e4ff;
+}
+
+.cinnamon {
+  --os-font: "Ubuntu", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+  --os-wallpaper: linear-gradient(135deg, #0f3d2e 0%, #2e7d4f 45%, #8bc34a 100%);
+  --os-bar: #2f2f2f;
+  --os-on-bar: #eeeeee;
+  --os-title: #e8e8e7;
+  --os-on-title: #2f2f2f;
+  --os-accent: #35a854;
+  --os-on-accent: #ffffff;
+  --os-radius: 0.3em;
+  --os-panel: #f2f2f2;
+  --os-selected: #c8ebd2;
+}
