@@ -59,6 +59,12 @@ Available functions (see `FUNCTION_NAMES` in [`_/Sheet/engine/locale.ts`](./_/Sh
 `SUM`, `COUNT`, `COUNTA`, `COUNTIF`, `COUNTIFS`, `AVERAGE`, `IF`, `AND`, `OR`, `NOT`.
 Operators: `+ - * /`, `&`, `= <> < > <= >=`, parentheses, ranges `A1:B5`, and `$` for absolute references.
 
+Each of these functions is documented for the students in the full screen "Help on functions"
+(link "Formules" of the help dialog): see the translations of
+[`_/HelpButton/Help/FunctionsHelp/`](./_/HelpButton/Help/FunctionsHelp/translation/).
+A function added to `FUNCTION_NAMES` must get its documentation there, in the four languages
+(the key is the english name; TypeScript rejects a missing one).
+
 ## How the student's sheet is checked
 
 The checking is done in [`_/match.ts`](./_/match.ts). Keep these rules in mind when designing an exercise:
