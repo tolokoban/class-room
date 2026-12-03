@@ -5,6 +5,7 @@ import { Composer } from "../../../apps/Composer";
 import { FilesApp } from "../../../apps/Files";
 import { MailApp } from "../../../apps/Mail";
 import { MessengerApp } from "../../../apps/Messenger";
+import { MinesApp } from "../../../apps/Mines";
 import { ProgramApp } from "../../../apps/Program";
 import { SettingsApp } from "../../../apps/Settings";
 import { ViewerApp } from "../../../apps/Viewer";
@@ -40,6 +41,8 @@ export function WindowContent({ win }: WindowContentProps) {
       return <ViewerApp win={win} />;
     case "calculator":
       return <CalculatorApp />;
+    case "mines":
+      return <MinesApp />;
     case "program":
       return <ProgramApp win={win} />;
   }

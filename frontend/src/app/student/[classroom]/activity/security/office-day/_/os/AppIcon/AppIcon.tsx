@@ -54,6 +54,15 @@ function renderIcon(id: LauncherId | "usb") {
           />
         </svg>
       );
+    case "mines":
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M11 1h2v3.06A8 8 0 0 1 16.9 5.7l2.17-2.17 1.41 1.41-2.17 2.17A8 8 0 0 1 19.94 11H23v2h-3.06a8 8 0 0 1-1.63 3.9l2.17 2.17-1.41 1.41-2.17-2.17A8 8 0 0 1 13 19.94V23h-2v-3.06a8 8 0 0 1-3.9-1.63l-2.17 2.17-1.41-1.41 2.17-2.17A8 8 0 0 1 4.06 13H1v-2h3.06A8 8 0 0 1 5.7 7.1L3.53 4.93l1.41-1.41L7.1 5.69A8 8 0 0 1 11 4.06zm-1 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
+          />
+        </svg>
+      );
     case "guide":
       return <IconBook />;
     case "usb":

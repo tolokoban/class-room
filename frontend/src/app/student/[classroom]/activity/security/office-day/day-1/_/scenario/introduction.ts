@@ -57,6 +57,7 @@ Si vous laissez un message de côté trop longtemps, la notification réapparaî
   réessayer.
 - Quand vous quittez votre bureau, faites comme vous le feriez dans la vraie vie.
 - En cas de doute, l'intranet et vos collègues sont là pour vous aider.
+- Pendant que vous attendez une nouvelle tâche, vous pouvez jouer au **Démineur** (icône du bureau).
 - Si vous avez besoin de relire ces explications, double-cliquez sur l'icône **Guide d'accueil**
   du bureau de l'ordinateur.
 
@@ -125,6 +126,7 @@ If you leave a message aside for too long, its notification will come back to re
   to work. Careful: after a mistake, you must wait 10 seconds before trying again.
 - When you leave your desk, do as you would in real life.
 - When in doubt, the intranet and your colleagues are there to help you.
+- While you wait for a new task, you can play **Minesweeper** (icon on the desktop).
 - If you need to read these explanations again, double-click the **Welcome guide** icon
   on the desktop of the computer.
 
@@ -193,6 +195,7 @@ Wenn Sie eine Nachricht zu lange liegen lassen, erscheint die Benachrichtigung e
   es erneut versuchen können.
 - Wenn Sie Ihren Arbeitsplatz verlassen, handeln Sie wie im echten Leben.
 - Im Zweifelsfall helfen Ihnen das Intranet und Ihre Kolleginnen und Kollegen.
+- Während Sie auf eine neue Aufgabe warten, können Sie **Minesweeper** spielen (Symbol auf dem Desktop).
 - Wenn Sie diese Erklärungen noch einmal lesen möchten, doppelklicken Sie auf das Symbol
   **Willkommensleitfaden** auf dem Desktop des Computers.
 
@@ -261,6 +264,7 @@ Se lasciate un messaggio da parte troppo a lungo, la notifica riapparirà per ri
   il lavoro. Attenzione: dopo un errore bisogna aspettare 10 secondi prima di poter riprovare.
 - Quando lasciate la vostra postazione, fate come fareste nella vita reale.
 - In caso di dubbio, l'intranet e i colleghi sono lì per aiutarvi.
+- Mentre aspettate un nuovo compito, potete giocare a **Campo minato** (icona sul desktop).
 - Se avete bisogno di rileggere queste spiegazioni, fate doppio clic sull'icona **Guida di benvenuto**
   sul desktop del computer.
 

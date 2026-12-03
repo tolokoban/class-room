@@ -345,7 +345,7 @@ office-day/
 │   ├── os/                   # The fake OS: Desktop, SystemBar, StartMenu, Dock, Window, Notifications,
 │   │                         # LockScreen, PauseWindow, RebootScreen, FullscreenGuard, skins.module.css
 │   ├── apps/                 # Mail, Composer, Messenger, Browser (+ sites/), Writer, Assistant,
-│   │                         # Calculator, Files, Settings, Viewer, Program
+│   │                         # Calculator, Mines, Files, Settings, Viewer, Program
 │   └── teacher/OfficeDayResults/   # The results page (used by teacher/…/day-N/page.tsx)
 └── day-1/
     ├── README.md, info.fr.md, page.tsx

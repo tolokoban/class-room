@@ -21,6 +21,8 @@ export function useLauncherLabel(): (id: LauncherId) => string {
         return tr.appFiles;
       case "settings":
         return tr.appSettings;
+      case "mines":
+        return tr.appMines;
       case "calculator":
         return tr.appCalculator;
       case "guide":

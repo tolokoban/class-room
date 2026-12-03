@@ -37,6 +37,7 @@ export function Window({ className, win }: WindowProps) {
         className,
         Styles.window,
         win.app === "calculator" && Styles.small,
+        win.app === "mines" && Styles.mines,
         win.maximized && Styles.maximized,
       )}
       style={

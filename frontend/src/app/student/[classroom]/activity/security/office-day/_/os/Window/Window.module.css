@@ -46,6 +46,13 @@ section.small {
   min-width: 0;
 }
 
+/* The minesweeper: room for its 24 × 24 grid. */
+section.mines {
+  width: min(32em, 95%);
+  height: min(37em, 95%);
+  min-width: 0;
+}
+
 section.maximized {
   inset: 0;
   width: auto;

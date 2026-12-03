@@ -32,6 +32,9 @@ div.assistant {
 div.files {
   --app-color: var(--app-files);
 }
+div.mines {
+  --app-color: var(--app-mines);
+}
 div.calculator {
   --app-color: var(--app-calculator);
 }

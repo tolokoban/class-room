@@ -40,7 +40,8 @@ export type AppId =
   | "settings"
   | "viewer"
   | "program"
-  | "calculator";
+  | "calculator"
+  | "mines";
 
 export interface OsWindow {
   key: string;
@@ -1054,9 +1055,16 @@ export class DayRuntime {
 
 /** Apps that only have one window: opening them again shows the existing one. */
 function isSingleWindow(app: AppId): boolean {
-  return ["mail", "messenger", "browser", "assistant", "files", "settings", "calculator"].includes(
-    app,
-  );
+  return [
+    "mail",
+    "messenger",
+    "browser",
+    "assistant",
+    "files",
+    "settings",
+    "calculator",
+    "mines",
+  ].includes(app);
 }
 
 function unique<T>(items: T[]): T[] {

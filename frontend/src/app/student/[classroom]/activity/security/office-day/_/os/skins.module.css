@@ -34,6 +34,20 @@
   --app-files: #e8eaed;
   --app-settings: #6b7280;
   --app-calculator: #475569;
+  --app-mines: #b91c1c;
+  /* Minesweeper: hidden and revealed cells, colors of the numbers 1 to 8. */
+  --mines-hidden: #c0c7d1;
+  --mines-hidden-hover: #d4dae2;
+  --mines-revealed: #f1f3f5;
+  --mines-exploded: #ef4444;
+  --mines-1: #1d4ed8;
+  --mines-2: #15803d;
+  --mines-3: #dc2626;
+  --mines-4: #1e3a8a;
+  --mines-5: #7f1d1d;
+  --mines-6: #0e7490;
+  --mines-7: #111827;
+  --mines-8: #6b7280;
   --app-guide: #0f766e;
   --app-usb: #52525b;
   --os-mac-close: #ff5f57;

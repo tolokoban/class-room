@@ -1,0 +1,37 @@
+div.minesApp {
+  user-select: none;
+}
+
+strong.counter {
+  min-width: 3.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+span.status {
+  margin-left: auto;
+  font-weight: bold;
+}
+
+button.active {
+  background: var(--os-selected) !important;
+  color: var(--os-on-selected);
+}
+
+/* Square cells: the grid takes the largest square that fits. */
+div.grid {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: 1;
+  max-width: 100%;
+  margin: 0.5em auto;
+  display: grid;
+  gap: 1px;
+  padding: 1px;
+  background: var(--os-border);
+}
+
+small.help {
+  padding: 0 0.5em 0.5em;
+  color: var(--os-muted);
+  text-align: center;
+}

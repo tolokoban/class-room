@@ -9,6 +9,7 @@ export type LauncherId =
   | "assistant"
   | "files"
   | "calculator"
+  | "mines"
   | "settings"
   | "guide";
 
@@ -28,6 +29,7 @@ export const LAUNCHER: LauncherItem[] = [
   { id: "assistant", app: "assistant" },
   { id: "files", app: "files" },
   { id: "calculator", app: "calculator" },
+  { id: "mines", app: "mines" },
   { id: "settings", app: "settings" },
   { id: "guide", app: "browser", target: GUIDE_URL },
 ];

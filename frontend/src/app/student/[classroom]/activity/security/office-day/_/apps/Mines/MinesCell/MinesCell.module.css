@@ -1,0 +1,51 @@
+button.minesCell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: var(--mines-hidden);
+  font-size: 0.75em;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover:not(.revealed) {
+    background: var(--mines-hidden-hover);
+  }
+}
+
+button.revealed {
+  background: var(--mines-revealed);
+  cursor: default;
+}
+
+button.exploded {
+  background: var(--mines-exploded);
+}
+
+button.n1 {
+  color: var(--mines-1);
+}
+button.n2 {
+  color: var(--mines-2);
+}
+button.n3 {
+  color: var(--mines-3);
+}
+button.n4 {
+  color: var(--mines-4);
+}
+button.n5 {
+  color: var(--mines-5);
+}
+button.n6 {
+  color: var(--mines-6);
+}
+button.n7 {
+  color: var(--mines-7);
+}
+button.n8 {
+  color: var(--mines-8);
+}
