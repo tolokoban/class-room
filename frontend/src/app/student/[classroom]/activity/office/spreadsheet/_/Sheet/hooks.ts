@@ -17,6 +17,7 @@ import { toCanonical, toLocal } from "./engine/content";
 import { evaluateSheet } from "./engine/evaluate";
 import { copyFill, fill, fillSelection } from "./engine/fill";
 import { type Locale } from "./engine/locale";
+import { usePointing } from "./pointing";
 import { useTranslation } from "./translation";
 
 export interface Edit {
@@ -64,12 +65,14 @@ export function useSheet({
     else next[key] = raw;
     onChange?.(next);
   });
+  const pointing = usePointing(editing, editing.edit, gridRef);
   const focusGrid = () => gridRef.current?.focus({ preventScroll: true });
   const activeKey = cellKey(selection.anchor);
   const activeRaw = cells[activeKey] ?? "";
   return {
     ...selection,
     ...editing,
+    ...pointing,
     cells,
     locale,
     values,
@@ -221,6 +224,10 @@ function useEditing(locale: Locale, readOnly: boolean, save: (key: string, raw: 
   };
   return {
     edit,
+    /** Current edition, even if the component has not been rendered again yet. */
+    getEdit(): Edit | null {
+      return editRef.current;
+    },
     startEdit(value: Edit) {
       if (!readOnly) setEdit(value);
     },

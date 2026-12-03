@@ -33,6 +33,8 @@ export function useGrid(sheet: SheetController) {
   const { cells: raws, values, locale, gridRef } = sheet;
   const [fillTarget, setFillTarget] = React.useState<Rect | null>(null);
   const menu = useContextMenu(sheet);
+  /** The last "pointerdown" inserted a reference in the edited formula. */
+  const pointingClick = React.useRef(false);
   useClipboardEvents(sheet);
   const cells = React.useMemo(
     () => buildCells(raws, values, (value) => formatValue(value, locale)),
@@ -66,6 +68,14 @@ export function useGrid(sheet: SheetController) {
       const pos = header ? header[0] : posOf(evt.target);
       if (!pos) return;
 
+      // Editing a formula: clicking a cell inserts its address (see `pointing.ts`).
+      if (!header && sheet.edit && sheet.pointAt(pos, evt.shiftKey)) {
+        evt.preventDefault();
+        pointingClick.current = true;
+        startDrag(sheet.pointTo);
+        return;
+      }
+
       sheet.commit();
       if (header) sheet.select(...header);
       else if (evt.shiftKey) sheet.extendTo(pos);
@@ -73,8 +83,16 @@ export function useGrid(sheet: SheetController) {
       sheet.focusGrid();
       if (!header) startDrag(sheet.extendTo);
     },
+    /** Keep the focus in the editor of the formula when a reference has just been inserted. */
+    handleMouseDown(evt: React.MouseEvent) {
+      if (!pointingClick.current) return;
+
+      pointingClick.current = false;
+      evt.preventDefault();
+    },
     handleDoubleClick(evt: React.MouseEvent) {
-      if (posOf(evt.target)) sheet.editActive(null, true);
+      // While editing (a formula, after pointing cells), a double click must not restart the edition.
+      if (!sheet.edit && posOf(evt.target)) sheet.editActive(null, true);
     },
     handleFillPointerDown(evt: React.PointerEvent) {
       if (evt.button !== 0) return;

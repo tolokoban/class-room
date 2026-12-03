@@ -33,6 +33,7 @@ export function Grid({ className, sheet, formulaHints = false, wrongCells = [] }
       tabIndex={0}
       onKeyDown={(evt) => handleGridKey(evt, sheet)}
       onPointerDown={grid.handlePointerDown}
+      onMouseDown={grid.handleMouseDown}
       onDoubleClick={grid.handleDoubleClick}
       onContextMenu={grid.menu.handleContextMenu}
     >
@@ -58,6 +59,9 @@ export function Grid({ className, sheet, formulaHints = false, wrongCells = [] }
         />
         {grid.fillTarget && (
           <div className={Styles.fillPreview} style={areaStyle(grid.fillTarget)} />
+        )}
+        {sheet.pointedRect && (
+          <div className={Styles.pointPreview} style={areaStyle(sheet.pointedRect)} />
         )}
         {edit?.inCell && <CellEditor sheet={sheet} pos={anchor} />}
       </div>
