@@ -25,7 +25,7 @@ export interface GridProps {
 
 export function Grid({ className, sheet, formulaHints = false, wrongCells = [] }: GridProps) {
   const grid = useGrid(sheet);
-  const { anchor, rect, edit } = sheet;
+  const { rect, edit } = sheet;
   return (
     <div
       ref={sheet.gridRef}
@@ -39,7 +39,7 @@ export function Grid({ className, sheet, formulaHints = false, wrongCells = [] }
     >
       <div>
         <Headers selection={rect} />
-        {grid.cells.map(({ key, pos, text, kind, formula }) => (
+        {grid.cells.map(({ key, pos, text, kind, formula, area }) => (
           <div
             key={key}
             data-col={pos.col}
@@ -48,7 +48,7 @@ export function Grid({ className, sheet, formulaHints = false, wrongCells = [] }
             data-formula={formulaHints && formula}
             data-wrong={wrongCells.includes(key)}
             data-selected={rectContains(rect, pos) && key !== sheet.activeKey}
-            style={areaStyle({ top: pos.row, left: pos.col, bottom: pos.row, right: pos.col })}
+            style={areaStyle(area)}
           >
             {text}
           </div>
@@ -63,7 +63,7 @@ export function Grid({ className, sheet, formulaHints = false, wrongCells = [] }
         {sheet.pointedRect && (
           <div className={Styles.pointPreview} style={areaStyle(sheet.pointedRect)} />
         )}
-        {edit?.inCell && <CellEditor sheet={sheet} pos={anchor} />}
+        {edit?.inCell && <CellEditor sheet={sheet} area={sheet.activeArea} />}
       </div>
       {grid.menu.value && <ContextMenu {...grid.menu.value} onClose={grid.menu.handleClose} />}
     </div>

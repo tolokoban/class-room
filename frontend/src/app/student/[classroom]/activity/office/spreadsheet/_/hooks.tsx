@@ -5,9 +5,17 @@ import React from "react";
 import { EXERCISES } from "../exercises";
 import { type Exercise } from "./exercise";
 import { Failure } from "./Failure";
-import { findLongFormulas, findMissingDollars, findWrongFormulas } from "./match";
+import {
+  findLongFormulas,
+  findMissingDollars,
+  findMissingFunctions,
+  findWrongFormulas,
+  type MissingFunction,
+} from "./match";
+import { checkFormat, type FormatError } from "./match-format";
 import { type Notion } from "./NotionList";
 import { type Cells } from "./Sheet/engine/address";
+import { type SheetFormat } from "./Sheet/engine/format";
 import { useSolvedExercises } from "./solved";
 import { type CellFormula, Success } from "./Success";
 import { isTeacher, State } from "@/state";
@@ -24,21 +32,27 @@ export function useSpreadsheetActivity() {
   const exerciseId = EXERCISE_IDS[index] as string | undefined;
   const exercise = exerciseId ? (EXERCISES[exerciseId] as Exercise | undefined) : undefined;
   const [cells, setCells] = React.useState<Cells>(exercise?.initial ?? {});
+  const [format, setFormat] = React.useState<SheetFormat>(exercise?.initialFormat ?? {});
   /** Cells of the student's sheet with a wrong formula, found by the last check. */
   const [wrongCells, setWrongCells] = React.useState<string[]>([]);
+  /** Cells of the student's sheet with wrong merges, found by the last check. */
+  const [wrongMerges, setWrongMerges] = React.useState<string[]>([]);
   const showSuccess = useShowSuccess();
   const showFailure = useShowFailure();
   const goTo = (next: number) => {
     setIndex(next);
     setCells(EXERCISES[EXERCISE_IDS[next]]?.initial ?? {});
+    setFormat(EXERCISES[EXERCISE_IDS[next]]?.initialFormat ?? {});
     setWrongCells([]);
+    setWrongMerges([]);
   };
   return {
     exercise,
     title: exercise ? MultiLang.get(exercise.title, lang) : "",
     progress: { index: index + 1, count: EXERCISE_IDS.length },
     cells,
-    wrongCells,
+    format,
+    wrongCells: [...wrongCells, ...wrongMerges],
     navigation: {
       canGoPrevious: index > 0,
       // A teacher can always browse the exercises, solved or not.
@@ -50,14 +64,27 @@ export function useSpreadsheetActivity() {
       setCells(next);
       // The highlight of a wrong formula goes away as soon as its cell is edited.
       setWrongCells((keys) => keys.filter((key) => next[key] === cells[key]));
+      setWrongMerges((keys) => keys.filter((key) => next[key] === cells[key]));
+    },
+    handleFormatChange(next: SheetFormat) {
+      setFormat(next);
+      // The merges have changed: the highlight of the last check is not relevant anymore.
+      setWrongMerges([]);
     },
     handleCheck() {
       if (!exerciseId || !exercise) return;
 
       const wrong = findWrongFormulas(cells, exercise.expected);
+      const formatCheck = checkFormat(cells, format, exercise.expected, exercise.expectedFormat);
       setWrongCells(wrong);
-      if (wrong.length > 0) {
-        showFailure(wrong.length, exercise.notions);
+      setWrongMerges(formatCheck.wrongCells);
+      if (wrong.length > 0 || formatCheck.error) {
+        showFailure({
+          wrongCount: wrong.length,
+          missingFunctions: findMissingFunctions(cells, exercise.expected),
+          formatError: formatCheck.error,
+          notions: exercise.notions,
+        });
         return;
       }
       solved.markAsSolved(exerciseId);
@@ -118,13 +145,32 @@ function useShowSuccess() {
   };
 }
 
+interface ShowFailureOptions {
+  /** Number of wrong formulas in the student's sheet. */
+  wrongCount: number;
+  /** Cells that should use functions, but use none. */
+  missingFunctions: MissingFunction[];
+  /** Error in the merged cells of the student's sheet, if any. */
+  formatError: FormatError | null;
+  /** Notions needed to solve the exercise. */
+  notions?: Notion[];
+}
+
 function useShowFailure() {
   const modal = useModal();
-  return (wrongCount: number, notions?: Notion[]) => {
+  return ({ wrongCount, missingFunctions, formatError, notions }: ShowFailureOptions) => {
     const hide = modal.show({
       autoClosable: true,
       align: "TR",
-      content: <Failure wrongCount={wrongCount} notions={notions} onClose={() => hide()} />,
+      content: (
+        <Failure
+          wrongCount={wrongCount}
+          missingFunctions={missingFunctions}
+          formatError={formatError}
+          notions={notions}
+          onClose={() => hide()}
+        />
+      ),
     });
   };
 }

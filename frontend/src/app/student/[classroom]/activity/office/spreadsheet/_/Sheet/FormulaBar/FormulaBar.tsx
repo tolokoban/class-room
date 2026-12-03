@@ -4,6 +4,7 @@ import { Autocomplete } from "../Autocomplete";
 import { type SheetController } from "../hooks";
 import { handleEditorBlur, handleEditorKey } from "../keyboard";
 import { useFormulaBar } from "./hooks";
+import { MergeButton } from "./MergeButton";
 
 import Styles from "./FormulaBar.module.css";
 
@@ -19,7 +20,10 @@ export interface FormulaBarProps {
   hideFormulas?: boolean;
 }
 
-/** Name of the active cell, followed by its content (the formula, not its value). */
+/**
+ * Name of the active cell, followed by its content (the formula, not its value),
+ * and the button to merge cells (only if the sheet can be modified).
+ */
 export function FormulaBar({ className, sheet, hideFormulas = false }: FormulaBarProps) {
   const { tr, autocomplete, hidden, canReveal, handleReveal } = useFormulaBar(sheet, hideFormulas);
   return (
@@ -58,6 +62,7 @@ export function FormulaBar({ className, sheet, hideFormulas = false }: FormulaBa
         />
         <Autocomplete autocomplete={autocomplete} locale={sheet.locale} />
       </div>
+      {!sheet.readOnly && <MergeButton sheet={sheet} />}
     </div>
   );
 }

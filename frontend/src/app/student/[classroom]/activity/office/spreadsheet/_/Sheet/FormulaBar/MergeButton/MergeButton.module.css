@@ -1,0 +1,7 @@
+div.mergeButton {
+  display: flex;
+
+  > button {
+    padding: 0.125em 0.25em;
+  }
+}

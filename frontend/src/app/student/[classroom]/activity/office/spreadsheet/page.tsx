@@ -34,13 +34,15 @@ export default function Page() {
           <section>
             <header>
               {tr.yourSheet}
-              <CopyButton cells={activity.cells} />
+              <CopyButton cells={activity.cells} format={activity.format} />
             </header>
             <Sheet
               key={progress.index}
               cells={activity.cells}
+              format={activity.format}
               wrongCells={activity.wrongCells}
               onChange={activity.handleChange}
+              onFormatChange={activity.handleFormatChange}
             />
           </section>
           <section>
@@ -53,6 +55,7 @@ export default function Page() {
             <Sheet
               key={progress.index}
               cells={exercise.expected}
+              format={exercise.expectedFormat}
               readOnly
               copyValuesOnly
               noCopy={exercise.nocopy}

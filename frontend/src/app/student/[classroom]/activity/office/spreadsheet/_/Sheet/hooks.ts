@@ -11,11 +11,21 @@ import {
   rectCells,
   rectOf,
   ROWS,
+  sameRect,
 } from "./engine/address";
 import { type ClipboardData, copyCells, parseClipboardText, pasteCells } from "./engine/clipboard";
 import { toCanonical, toLocal } from "./engine/content";
 import { evaluateSheet } from "./engine/evaluate";
 import { copyFill, fill, fillSelection } from "./engine/fill";
+import {
+  cellArea,
+  dropCoveredCells,
+  expandRect,
+  getMerges,
+  mergeOrigin,
+  type SheetFormat,
+  toggleMerge,
+} from "./engine/format";
 import { type Locale } from "./engine/locale";
 import { usePointing } from "./pointing";
 import { useTranslation } from "./translation";
@@ -33,6 +43,9 @@ export interface Edit {
 export interface SheetHookProps {
   cells: Cells;
   onChange?(cells: Cells): void;
+  /** Formatting of the sheet (merged cells, ...). */
+  format?: SheetFormat;
+  onFormatChange?(format: SheetFormat): void;
   readOnly?: boolean;
   /** Copy the computed values of the cells instead of their formulas. */
   copyValuesOnly?: boolean;
@@ -47,7 +60,9 @@ export type SheetController = ReturnType<typeof useSheet>;
 
 export function useSheet({
   cells,
-  onChange,
+  onChange: onCellsChange,
+  format,
+  onFormatChange,
   readOnly = false,
   copyValuesOnly = false,
   noCopy = false,
@@ -58,12 +73,19 @@ export function useSheet({
   const gridRef = React.useRef<HTMLDivElement | null>(null);
   const cellsRef = React.useRef(cells);
   cellsRef.current = cells;
-  const selection = useSelection();
+  const formatRef = React.useRef(format);
+  formatRef.current = format;
+  const merges = React.useMemo(() => getMerges(format), [format]);
+  const mergesRef = React.useRef(merges);
+  mergesRef.current = merges;
+  /** The cells hidden under a merged range never keep a content (they could get one by pasting, for instance). */
+  const onChange = (next: Cells) => onCellsChange?.(dropCoveredCells(next, mergesRef.current));
+  const selection = useSelection(merges);
   const editing = useEditing(locale, readOnly, (key, raw) => {
     const next = { ...cellsRef.current };
     if (raw === "") delete next[key];
     else next[key] = raw;
-    onChange?.(next);
+    onChange(next);
   });
   const pointing = usePointing(editing, editing.edit, gridRef);
   const focusGrid = () => gridRef.current?.focus({ preventScroll: true });
@@ -77,6 +99,10 @@ export function useSheet({
     locale,
     values,
     readOnly,
+    /** Merged ranges of the sheet. */
+    merges,
+    /** Area covered by the active cell (several cells if it is merged). */
+    activeArea: cellArea(merges, selection.anchor),
     gridRef,
     focusGrid,
     activeKey,
@@ -109,7 +135,7 @@ export function useSheet({
       if (!current) return;
 
       const raw = toCanonical(current.text, locale);
-      onChange?.(fillSelection(cellsRef.current, selection.rect, selection.anchor, raw));
+      onChange(fillSelection(cellsRef.current, selection.rect, selection.anchor, raw));
       focusGrid();
     },
     /** Ctrl+D / Ctrl+R (Cmd+D / Cmd+R on macOS): copy the first row down, or the first column right. */
@@ -117,14 +143,14 @@ export function useSheet({
       if (readOnly) return;
 
       const next = copyFill(cellsRef.current, selection.rect, direction);
-      if (next) onChange?.(next);
+      if (next) onChange(next);
     },
     clearSelection() {
       if (readOnly) return;
 
       const next = { ...cellsRef.current };
       for (const pos of rectCells(selection.rect)) delete next[cellKey(pos)];
-      onChange?.(next);
+      onChange(next);
     },
     /** Put the selection in the system clipboard. */
     copyToClipboard() {
@@ -152,16 +178,36 @@ export function useSheet({
       editing.cancel();
       const { rect } = selection;
       const result = pasteCells(cellsRef.current, data, { col: rect.left, row: rect.top });
-      onChange?.(result.cells);
+      onChange(result.cells);
       selection.select(
         { col: result.rect.left, row: result.rect.top },
         { col: result.rect.right, row: result.rect.bottom },
       );
     },
+    /**
+     * Merge the cells of `rect`, or unmerge them if `rect` is exactly a merged range.
+     * Only the content of the top-left cell is kept (see `toggleMerge()`).
+     * @param rect - Selection (`sheet.rect`) at the time the user asked for it.
+     */
+    toggleMerge(rect: Rect) {
+      if (readOnly) return;
+
+      // A cell being edited is saved first (`cellsRef` is only updated at the next render).
+      const current = editing.finish();
+      const base = { ...cellsRef.current };
+      if (current) {
+        const raw = toCanonical(current.text, locale);
+        if (raw === "") delete base[current.key];
+        else base[current.key] = raw;
+      }
+      const result = toggleMerge(base, formatRef.current, rect);
+      onCellsChange?.(result.cells);
+      onFormatChange?.(result.format);
+    },
     applyFill(source: Rect, target: Rect) {
       if (readOnly) return;
 
-      onChange?.(fill(cellsRef.current, source, target));
+      onChange(fill(cellsRef.current, source, target));
       selection.select(
         { col: target.left, row: target.top },
         { col: target.right, row: target.bottom },
@@ -175,11 +221,21 @@ function normalize(text: string): string {
   return text.replace(/\r\n?/g, "\n").replace(/\n$/, "");
 }
 
-function useSelection() {
-  /** The active cell. */
-  const [anchor, setAnchor] = React.useState<CellPos>({ col: 0, row: 0 });
+/**
+ * Selection of a rectangle of cells, aware of the merged ranges:
+ * - the active cell (`anchor`) is always the top-left corner of its merged range, if any;
+ * - the selected rectangle (`rect`) always contains entirely the merged ranges it touches;
+ * - the arrows jump over a merged range in one step.
+ * @param merges - Merged ranges of the sheet.
+ */
+function useSelection(merges: Rect[]) {
+  /** The active cell (maybe hidden under a merged range: see `anchor` below). */
+  const [anchorState, setAnchor] = React.useState<CellPos>({ col: 0, row: 0 });
   /** The other corner of the selected rectangle. */
   const [focus, setFocus] = React.useState<CellPos>({ col: 0, row: 0 });
+  // Computed at each render, because the merged ranges can change after the selection.
+  const anchor = mergeOrigin(merges, anchorState);
+  const rect = expandRect(merges, rectOf(anchor, focus));
   const select = (a: CellPos, b: CellPos = a) => {
     setAnchor(clampToGrid(a));
     setFocus(clampToGrid(b));
@@ -187,16 +243,23 @@ function useSelection() {
   return {
     anchor,
     focus,
-    rect: rectOf(anchor, focus),
+    rect,
     select,
     /** Move the selection to another rectangle corner. */
     extendTo(pos: CellPos) {
       setFocus(clampToGrid(pos));
     },
-    /** Move the active cell, or extend the selection. */
+    /** Move the active cell (leaving its merged range, if any), or extend the selection. */
     move(dRow: number, dCol: number, extend: boolean) {
-      if (extend) setFocus(clampToGrid({ col: focus.col + dCol, row: focus.row + dRow }));
-      else select({ col: anchor.col + dCol, row: anchor.row + dRow });
+      if (extend) {
+        setFocus(extendFocus(merges, anchor, focus, rect, dRow, dCol));
+        return;
+      }
+      const area = cellArea(merges, anchor);
+      select({
+        col: dCol > 0 ? area.right + dCol : dCol < 0 ? area.left + dCol : anchor.col,
+        row: dRow > 0 ? area.bottom + dRow : dRow < 0 ? area.top + dRow : anchor.row,
+      });
     },
     /** Move to the edge of the sheet (Ctrl + arrow). */
     jump(dRow: number, dCol: number, extend: boolean) {
@@ -212,6 +275,30 @@ function useSelection() {
       select({ col: 0, row: 0 }, { col: COLUMNS - 1, row: ROWS - 1 });
     },
   };
+}
+
+/**
+ * Shift+arrow: move the focus until the selected rectangle changes,
+ * because a step inside a merged range would change nothing.
+ * @returns The new focus (the same one if the rectangle cannot change in this direction).
+ */
+function extendFocus(
+  merges: Rect[],
+  anchor: CellPos,
+  focus: CellPos,
+  rect: Rect,
+  dRow: number,
+  dCol: number,
+): CellPos {
+  let pos = focus;
+  for (let step = 0; step < Math.max(ROWS, COLUMNS); step++) {
+    const next = clampToGrid({ col: pos.col + dCol, row: pos.row + dRow });
+    if (next.col === pos.col && next.row === pos.row) break;
+
+    pos = next;
+    if (!sameRect(expandRect(merges, rectOf(anchor, pos)), rect)) break;
+  }
+  return pos;
 }
 
 function useEditing(locale: Locale, readOnly: boolean, save: (key: string, raw: string) => void) {

@@ -1,6 +1,6 @@
 import { type Cells } from "./Sheet/engine/address";
 import { type CellValue, evaluateSheet, FormulaError } from "./Sheet/engine/evaluate";
-import { CANONICAL, parseNumber } from "./Sheet/engine/locale";
+import { CANONICAL, findFunction, type FunctionName, parseNumber } from "./Sheet/engine/locale";
 import { type Ref, stringify, tokenize } from "./Sheet/engine/tokenizer";
 
 /** Number of times the numbers of the sheets are replaced by random values. */
@@ -17,7 +17,9 @@ const RANDOM_PASSES = 5;
  * This way, a formula that differs from the solution is accepted if it is equivalent
  * (`=2*A1` instead of `=A1*2`), but not if it only gives the right value by chance
  * (typing `14` or `=14` instead of `=A1*2`).
- * A formula without any cell reference is wrong if the expected one has references.
+ * A formula without any cell reference is wrong if the expected one has references,
+ * and a formula without any function is wrong if the expected one has functions
+ * (see `findMissingFunctions`).
  * @returns The keys of the cells of `F` that are wrong, sorted.
  */
 export function findWrongFormulas(
@@ -37,6 +39,7 @@ export function findWrongFormulas(
         (usesReference(expected[key]) && !usesReference(cells[key])),
     ),
   );
+  for (const { key } of findMissingFunctions(cells, expected)) wrong.add(key);
   let studentCells = cells;
   let expectedCells = expected;
   for (let pass = 0; pass <= RANDOM_PASSES; pass++) {
@@ -52,6 +55,41 @@ export function findWrongFormulas(
     }
   }
   return [...wrong].sort();
+}
+
+/** A cell whose formula should use functions, but uses none. */
+export interface MissingFunction {
+  key: string;
+  /** Functions of the expected formula, in their order of appearance. */
+  functions: FunctionName[];
+}
+
+/**
+ * Find the cells whose expected formula uses functions, while the student's one uses none.
+ * Such a formula may give the right results (`=A1+A2+A3` instead of `=SUM(A1:A3)`),
+ * but it misses the point of the exercise, so it is refused.
+ * Caveat: a formula that uses another function than the expected one is not listed here.
+ * @returns The cells sorted by key, with the functions the student should use.
+ */
+export function findMissingFunctions(cells: Cells, expected: Cells): MissingFunction[] {
+  return Object.keys(expected)
+    .sort()
+    .flatMap((key) => {
+      const formula = cells[key];
+      if (!isFormula(formula) || functionsOf(formula).length > 0) return [];
+      const functions = functionsOf(expected[key]);
+      return functions.length > 0 ? [{ key, functions }] : [];
+    });
+}
+
+/** Distinct functions called by a formula, in their order of appearance (empty for a value). */
+function functionsOf(raw: string | undefined): FunctionName[] {
+  if (raw === undefined || !isFormula(raw)) return [];
+  const names = tokenize(raw.slice(1), CANONICAL).flatMap((token) => {
+    const name = token.type === "function" ? findFunction(token.name, CANONICAL) : undefined;
+    return name ? [name] : [];
+  });
+  return [...new Set(names)];
 }
 
 /**

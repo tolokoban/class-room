@@ -1,7 +1,7 @@
 import { Theme } from "@tolokoban/ui";
 
 import { Autocomplete, useAutocomplete } from "../../Autocomplete";
-import { type CellPos } from "../../engine/address";
+import { type Rect } from "../../engine/address";
 import { type SheetController } from "../../hooks";
 import { handleEditorBlur, handleEditorKey } from "../../keyboard";
 import { areaStyle } from "../area";
@@ -14,18 +14,16 @@ const $ = Theme.classNames;
 export interface CellEditorProps {
   className?: string;
   sheet: SheetController;
-  pos: CellPos;
+  /** Cells covered by the edited cell (several cells if it is merged). */
+  area: Rect;
 }
 
 /** Input displayed over the active cell when editing it directly. */
-export function CellEditor({ className, sheet, pos }: CellEditorProps) {
+export function CellEditor({ className, sheet, area }: CellEditorProps) {
   const autocomplete = useAutocomplete(sheet);
   useCaretAtEnd(autocomplete.ref);
   return (
-    <div
-      className={$.join(className, Styles.cellEditor)}
-      style={areaStyle({ top: pos.row, left: pos.col, bottom: pos.row, right: pos.col })}
-    >
+    <div className={$.join(className, Styles.cellEditor)} style={areaStyle(area)}>
       <input
         ref={autocomplete.ref}
         type="text"

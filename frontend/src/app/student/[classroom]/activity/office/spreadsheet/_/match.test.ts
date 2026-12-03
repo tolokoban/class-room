@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { EXERCISES } from "../exercises";
-import { findLongFormulas, findMissingDollars, findWrongFormulas, sheetMatches } from "./match";
+import {
+  findLongFormulas,
+  findMissingDollars,
+  findMissingFunctions,
+  findWrongFormulas,
+  sheetMatches,
+} from "./match";
 
 const EXPECTED = { A1: "7", A2: "=A1*2" };
 
@@ -34,9 +40,14 @@ describe("sheetMatches", () => {
   it("should refuse a formula with a hardcoded number", () => {
     expect(sheetMatches({ A1: "7", A2: "=7*2" }, EXPECTED)).toBe(false);
   });
-  it("should accept a different but equivalent formula on ranges", () => {
+  it("should refuse an equivalent formula without the expected function", () => {
     const expected = { A1: "1", A2: "2", A3: "3", B1: "=SUM(A1:A3)" };
-    expect(sheetMatches({ ...expected, B1: "=A1+A2+A3" }, expected)).toBe(true);
+    expect(sheetMatches({ ...expected, B1: "=A1+A2+A3" }, expected)).toBe(false);
+  });
+  it("should accept an equivalent formula with another function", () => {
+    const expected = { A1: "1", A2: "2", A3: "3", B1: "=SUM(A1:A3)" };
+    expect(sheetMatches({ ...expected, B1: "=SUM(A1,A2)+SUM(A3)" }, expected)).toBe(true);
+    expect(sheetMatches({ ...expected, B1: "=AVERAGE(A1:A3)*3" }, expected)).toBe(true);
   });
   it("should refuse an empty sheet", () => {
     expect(sheetMatches({}, EXPECTED)).toBe(false);
@@ -48,6 +59,25 @@ describe("findWrongFormulas", () => {
     const expected = { A1: "3", B1: "=A1*2", C1: "=A1+1", D1: "=A1-1" };
     const cells = { A1: "3", B1: "=A1+3", C1: "=1+A1", D1: "2" };
     expect(findWrongFormulas(cells, expected)).toEqual(["B1", "D1"]);
+  });
+});
+
+describe("findMissingFunctions", () => {
+  const expected = { A1: "1", A2: "2", B1: "=SUM(A1:A2)", B2: "=IF(AND(A1>0, A2>0), A1, A2)", B3: "=A1*2" };
+  it("should list the cells without function, with the expected functions", () => {
+    const cells = { A1: "1", A2: "2", B1: "=A1+A2", B2: "=A1", B3: "=A1+A1" };
+    expect(findMissingFunctions(cells, expected)).toEqual([
+      { key: "B1", functions: ["SUM"] },
+      { key: "B2", functions: ["IF", "AND"] },
+    ]);
+  });
+  it("should ignore the cells using a function, or holding no formula", () => {
+    const cells = { A1: "1", A2: "2", B1: "=COUNT(A1:A2)+A1", B2: "3" };
+    expect(findMissingFunctions(cells, expected)).toEqual([]);
+  });
+  it("should mark the cells without function as wrong", () => {
+    const cells = { A1: "1", A2: "2", B1: "=A1+A2", B2: "=IF(AND(A1>0, A2>0), A1, A2)", B3: "=A1*2" };
+    expect(findWrongFormulas(cells, expected)).toEqual(["B1"]);
   });
 });
 

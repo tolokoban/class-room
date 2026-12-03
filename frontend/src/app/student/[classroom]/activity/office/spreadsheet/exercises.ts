@@ -661,6 +661,7 @@ export const EXERCISES: Record<string, Exercise> = {
       E7: '=IF(AND(AVERAGE(B7:D7)>=4,COUNTIF(B7:D7,"<3")=0),"Promu","Non promu")',
       A9: "Promu si la moyenne est d'au moins 4 et qu'aucune note n'est inférieure à 3.",
     },
+    expectedFormat: { merges: ["A9:E9"] },
     notions: [11, 13, 16, 18, 19, 20, 21, 24],
   },
   exxlkp1fr: {

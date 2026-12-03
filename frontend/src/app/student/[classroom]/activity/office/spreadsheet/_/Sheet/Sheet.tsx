@@ -1,6 +1,7 @@
 import { Theme } from "@tolokoban/ui";
 
 import { type Cells } from "./engine/address";
+import { type SheetFormat } from "./engine/format";
 import { FormulaBar } from "./FormulaBar";
 import { Grid } from "./Grid";
 import { useSheet } from "./hooks";
@@ -14,6 +15,9 @@ export interface SheetProps {
   /** Raw content of the cells, formulas being in canonical (english) form. */
   cells: Cells;
   onChange?(cells: Cells): void;
+  /** Formatting of the sheet (merged cells, ...). */
+  format?: SheetFormat;
+  onFormatChange?(format: SheetFormat): void;
   /** The cells can be selected, but not modified. */
   readOnly?: boolean;
   /** Mark the cells containing a formula with a "Fx" watermark. */
@@ -30,12 +34,15 @@ export interface SheetProps {
 
 /**
  * Simplified spreadsheet (5 columns, 30 rows) with a formula bar,
- * keyboard and mouse selection, a fill handle and copy/paste (keyboard or right click).
+ * keyboard and mouse selection, a fill handle, copy/paste (keyboard or right click)
+ * and merged cells.
  */
 export function Sheet({
   className,
   cells,
   onChange,
+  format,
+  onFormatChange,
   readOnly,
   formulaHints,
   hideFormulas,
@@ -43,7 +50,15 @@ export function Sheet({
   noCopy,
   wrongCells,
 }: SheetProps) {
-  const sheet = useSheet({ cells, onChange, readOnly, copyValuesOnly, noCopy });
+  const sheet = useSheet({
+    cells,
+    onChange,
+    format,
+    onFormatChange,
+    readOnly,
+    copyValuesOnly,
+    noCopy,
+  });
   return (
     <div className={$.join(className, Styles.sheet)} data-sheet>
       <FormulaBar sheet={sheet} hideFormulas={hideFormulas} />

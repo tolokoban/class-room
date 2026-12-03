@@ -1,6 +1,9 @@
 div.formulaBar {
   display: grid;
   grid-template-columns: 4em auto minmax(0, 1fr);
+  /* Optional merge button, after the input. */
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
   align-items: center;
   gap: 0.5em;
   padding: 0.5em;

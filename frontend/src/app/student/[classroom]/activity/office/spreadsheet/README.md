@@ -31,14 +31,16 @@ export const EXERCISES: Record<string, Exercise> = {
 
 ## Fields of an exercise
 
-| Field           | Required | Description                                                                                                                                                                        |
-| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`         | yes      | Title in each language (`fr`, `en`, `de`, `it`). Fill the four of them (some old exercises still have empty translations).                                                         |
-| `expected`      | yes      | The sheet the student must reproduce (see [Cells](#cells)).                                                                                                                        |
-| `initial`       | no       | Content of the student's sheet at the start of the exercise. Empty by default. Useful to give the data and only ask for the formulas.                                              |
-| `nocopy`        | no       | `true` forbids copying the cells of the expected sheet: the student must type the data. By default, copying is allowed, but only the computed values are copied, not the formulas. |
-| `mustUseDollar` | no       | Cells (`"B2"`, ...) whose formula should contain at least one `$`. A sheet without them is still accepted, but the success dialog gives a hint about absolute references.          |
-| `notions`       | no       | Numbers of the notions needed for this exercise (see [Notions](#notions)). Shown by the help button, and after a failure or a success.                                             |
+| Field            | Required | Description                                                                                                                                                                        |
+| ---------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`          | yes      | Title in each language (`fr`, `en`, `de`, `it`). Fill the four of them (some old exercises still have empty translations).                                                         |
+| `expected`       | yes      | The sheet the student must reproduce (see [Cells](#cells)).                                                                                                                        |
+| `expectedFormat` | no       | Formatting the student must reproduce: for now, the merged cells (see [Formatting](#formatting-merged-cells)).                                                                     |
+| `initialFormat`  | no       | Formatting of the student's sheet at the start of the exercise (same shape as `expectedFormat`). None by default.                                                                  |
+| `initial`        | no       | Content of the student's sheet at the start of the exercise. Empty by default. Useful to give the data and only ask for the formulas.                                              |
+| `nocopy`         | no       | `true` forbids copying the cells of the expected sheet: the student must type the data. By default, copying is allowed, but only the computed values are copied, not the formulas. |
+| `mustUseDollar`  | no       | Cells (`"B2"`, ...) whose formula should contain at least one `$`. A sheet without them is still accepted, but the success dialog gives a hint about absolute references.          |
+| `notions`        | no       | Numbers of the notions needed for this exercise (see [Notions](#notions)). Shown by the help button, and after a failure or a success.                                             |
 
 ## Cells
 
@@ -66,6 +68,28 @@ Each of these functions is documented for the students in the full screen "Help 
 A function added to `FUNCTION_NAMES` must get its documentation there, in the four languages
 (the key is the english name; TypeScript rejects a missing one).
 
+## Formatting (merged cells)
+
+The formatting of a sheet is stored apart from its cells, in a `SheetFormat`
+(see [`_/Sheet/engine/format.ts`](./_/Sheet/engine/format.ts)). For now, it only holds the merged cells:
+
+```ts
+expected: {
+  A9: "Promu si la moyenne est d'au moins 4...",
+},
+expectedFormat: { merges: ["A9:E9"] },
+```
+
+- A merged range is written like a range of a formula (`"A9:E9"`), top-left corner first.
+  Merged ranges must not overlap (the overlapping ones are ignored).
+- Only the **top-left cell** of a merged range holds a content: put the text in `A9`, not in `B9`.
+  The contents of the other cells of the range are never displayed.
+- Other kinds of formatting (alignment, bold, borders...) are meant to be added as new fields of `SheetFormat`.
+
+The student merges cells with the button to the right of the formula bar (their sheet only):
+it merges the selection, or unmerges it if the selection is exactly a merged range.
+Like in Excel, only the content of the top-left cell is kept (after a confirmation).
+
 ## How the student's sheet is checked
 
 The checking is done in [`_/match.ts`](./_/match.ts). Keep these rules in mind when designing an exercise:
@@ -77,9 +101,20 @@ The checking is done in [`_/match.ts`](./_/match.ts). Keep these rules in mind w
   times with random integers of the same magnitude, in both sheets, and the results are compared again.
 - A cell is wrong if it holds a value instead of a formula, or a formula without any reference
   (like `=14`) while the expected one has references.
+- A cell is wrong if its formula uses **no function** while the expected one uses some
+  (like `=A1+A2+A3` instead of `=SUM(A1:A3)`), even if the results are right: the failure dialog
+  tells the student which functions to use. Any function is accepted, though (`=AVERAGE(A1:A3)*3` is fine).
 - Formulas that are **longer** than the expected ones (spaces ignored) are accepted, but listed
   in the success dialog. So write the shortest natural solution in `expected`.
 - Errors count as values: an expected `#DIV/0!` must be reproduced (see the exercise `exdiv0k3n7`).
+
+The merged cells are checked too (see [`_/match-format.ts`](./_/match-format.ts)):
+
+- the merged ranges must be **exactly** the ones of `expectedFormat` (no missing one, no extra one);
+- if the top-left cell of an expected merged range has a content, the student's one must have a content too
+  (as for the other values, the content itself is not compared);
+- if the exercise expects merged cells and the student has merged none, the failure dialog tells them
+  that a merge of cells is needed.
 
 Because of the random numbers, avoid exercises whose result only makes sense with the exact given
 data (for instance a condition comparing two cells that happen to be equal): the random values may
@@ -99,9 +134,10 @@ The easiest way is to build it in the application:
 2. Build the expected sheet in "your sheet", with its formulas.
 3. Click the **Copy** button (visible to teachers only). The sheet is copied to the clipboard
    in the format of `exercises.ts`, with a new random id (see [`_/exercise-code.ts`](./_/exercise-code.ts)).
+   The merged cells are copied in `expectedFormat`.
 4. Paste it in `EXERCISES`, at the position where it should appear.
-5. Fill the `title` in the four languages and add the `notions` (and `initial`, `nocopy`,
-   `mustUseDollar` if needed).
+5. Fill the `title` in the four languages and add the `notions` (and `initial`, `initialFormat`,
+   `nocopy`, `mustUseDollar` if needed).
 
 Of course, you can also write the entry by hand. An id like `ex` + a few random characters
 is the convention, but any unique key works.

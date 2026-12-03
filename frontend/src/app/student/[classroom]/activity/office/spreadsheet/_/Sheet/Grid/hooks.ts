@@ -12,6 +12,7 @@ import {
 import { formatValue } from "../engine/content";
 import { type CellValue, FormulaError } from "../engine/evaluate";
 import { computeFillTarget } from "../engine/fill";
+import { isCovered, mergeAt, mergeOrigin } from "../engine/format";
 import { type SheetController } from "../hooks";
 import { useTranslation } from "../translation";
 import { type ContextMenuItem } from "./ContextMenu";
@@ -23,6 +24,8 @@ export interface GridCell {
   kind: "empty" | "number" | "text" | "boolean" | "error";
   /** The cell contains a formula. */
   formula: boolean;
+  /** Cells covered by this one: several cells if it is merged. */
+  area: Rect;
 }
 
 /** Distance (in pixels) to the border of the grid that triggers scrolling when dragging. */
@@ -30,17 +33,18 @@ const AUTO_SCROLL_MARGIN = 24;
 const AUTO_SCROLL_STEP = 12;
 
 export function useGrid(sheet: SheetController) {
-  const { cells: raws, values, locale, gridRef } = sheet;
+  const { cells: raws, values, locale, gridRef, merges } = sheet;
   const [fillTarget, setFillTarget] = React.useState<Rect | null>(null);
   const menu = useContextMenu(sheet);
   /** The last "pointerdown" inserted a reference in the edited formula. */
   const pointingClick = React.useRef(false);
   useClipboardEvents(sheet);
   const cells = React.useMemo(
-    () => buildCells(raws, values, (value) => formatValue(value, locale)),
-    [raws, values, locale],
+    () => buildCells(raws, values, merges, (value) => formatValue(value, locale)),
+    [raws, values, merges, locale],
   );
-  useScrollIntoView(gridRef, sheet.focus);
+  // A cell hidden under a merged range has no element: scroll to the merged cell instead.
+  useScrollIntoView(gridRef, mergeOrigin(merges, sheet.focus));
   const startDrag = (onMove: (pos: CellPos) => void, onEnd?: () => void) => {
     const move = (evt: PointerEvent) => {
       autoScroll(gridRef.current, evt);
@@ -182,19 +186,27 @@ function useContextMenu(sheet: SheetController) {
   };
 }
 
+/**
+ * Cells to display. A merged range is a single cell (its top-left corner) spanning
+ * over the whole range: the other cells of the range are not displayed.
+ */
 function buildCells(
   raws: Cells,
   values: Record<string, CellValue>,
+  merges: Rect[],
   format: (value: CellValue) => string,
 ) {
   const cells: GridCell[] = [];
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLUMNS; col++) {
       const pos = { col, row };
+      if (isCovered(merges, pos)) continue;
+
       const key = cellKey(pos);
       const value = values[key] ?? null;
       const formula = raws[key]?.startsWith("=") ?? false;
-      cells.push({ key, pos, text: format(value), kind: kindOf(value), formula });
+      const area = mergeAt(merges, pos) ?? { top: row, left: col, bottom: row, right: col };
+      cells.push({ key, pos, text: format(value), kind: kindOf(value), formula, area });
     }
   }
   return cells;
