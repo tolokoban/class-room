@@ -221,6 +221,7 @@ Lémanis Ergo SA, and every person in it, is fictional. The browser gives access
 | Camille Dupont      | the student, customer service   | `camille.dupont@lemanis.ch`                      |
 | Nadia Berset        | team manager                    | `nadia.berset@lemanis.ch`, Messenger             |
 | Luca Ferrari        | colleague, desk next to Camille | Messenger                                        |
+| Sarah Pittet        | accounting                      | Messenger                                        |
 | Marc Rochat         | IT administrator                | `it@lemanis.ch`                                  |
 | Jean-Philippe Morel | CEO (impersonated, never real)  | the real one is `jp.morel@lemanis.ch`            |
 | Customers           | see the steps                   | private addresses (`gmail.com`, `bluewin.ch`, …) |
@@ -296,7 +297,7 @@ back-office) isn't stored: it is rebuilt from the scenario and the outcomes of t
 
 - **Restarting one student's day:** optional `nickname` argument on `activity/clear` (see Rules).
 - **Alerts to the teacher** (stuck student, fullscreen left): only on the results page of the activity.
-- **Steps mixing work and a threat** (03, 11): intended, as in real life.
+- **Steps mixing work and a threat** (03, 12 in day 1): intended, as in real life.
 - **Several days:** each day is a sub-activity (`day-1`, `day-2`…), so the teacher chooses the day in the
   list of activities and the results are stored per day.
 - **Pauses:** the student really leaves their seat to ask the teacher for a 4-digit pause code, shown on
