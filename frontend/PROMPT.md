@@ -1,17 +1,23 @@
-For all routes, I need a floating button in the header at the left,
-that is only visible for teachers.
-This button will generate an URL that is a temporary access to the current page in "demo" mode (without the demo banner and the 3 minutes modal for copyright).
+I want to create an activity where the student will have a standard office working day, with a lot of cybersecurity risks they must try to avoid.
 
-The link will look like `#/demo/[demoId]`.
+The activity will be a fake operating system (the student can choose between Windows, MacOS or Linux Mint with Cinnamon).
 
-When the teacher click the floating button, a modal will ask for the expiration in number of days from now, and for a password to access the current page in mode demo. We also need a short title for this access, so the teacher can remember why they created it.
+The fake operating system must provide:
 
-This access is stored in the database with an id (`demoId`).
-We use this id to create the link `#/demo/[demoId]`.
+- an email client
+- a browser
+- a text editor, like a fake Word or LibreOffice Writer
+- a IA desktop client
+- a chat messaging app, like Telegram of Signal
 
-When the user reaches this URL, if it as expired, a message says so. Otherwise, we ask for the password. If the password is correct, we display the page in demo mode: everything is stored in the IndexedDB.
+Then, I need a scenario of what the student has to do in this fake office during an hour or so.
 
-In the `#/` of the teacher, I also need a button "Gérer mes liens de démos". Clicking this button leads to a page where the list of the generated links with their title and expiration dates appear.
-The teacher can remove a link, or extend the expiration date byb a number of days from now.
+They will be faced to these risks (and store them in the results of this activity for the teacher to check later):
 
-What do you think? Are there any flaw?
+- Phishing with mails or Telegram/Signal
+- Someone send a message to grab a coffee, and the user must leave their computer. We must check if they locked the fake operating system or let it open.
+- Using IA with personnal data in the prompt.
+- The user received an email from the system admin that ask them to change their password. We check that the password is not too weak.
+- anyhting else you think about cybersecurity threats we can easily implement in the fake operating system.
+
+How do you think we can do this?
