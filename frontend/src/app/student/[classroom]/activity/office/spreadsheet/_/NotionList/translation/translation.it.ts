@@ -29,6 +29,9 @@ const IT: typeof FR = {
   notion23: "Contare secondo più criteri (`CONTA.PIÙ.SE()`)",
   notion24: "Funzioni annidate (`SE(MEDIA(A1:A5)>=4; ...)`)",
   notion25: "Errori di calcolo (`#DIV/0!`, `#VALORE!`)",
+  notion26: "Cercare un valore in una tabella (`CERCA.X()`)",
+  notion27: "Ricerca approssimata (`CERCA.X(...; ...; ...; ; -1)`)",
+  notion28: "Valore se non trovato (4° argomento di `CERCA.X()`)",
 };
 
 export default IT;

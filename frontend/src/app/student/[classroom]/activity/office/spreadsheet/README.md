@@ -56,8 +56,9 @@ who will see it translated:
 - texts are plain strings (`"Prix"`), and texts inside a formula use double quotes: `'=A1&" CHF"'`.
 
 Available functions (see `FUNCTION_NAMES` in [`_/Sheet/engine/locale.ts`](./_/Sheet/engine/locale.ts)):
-`SUM`, `COUNT`, `COUNTA`, `COUNTIF`, `COUNTIFS`, `AVERAGE`, `IF`, `AND`, `OR`, `NOT`.
+`SUM`, `COUNT`, `COUNTA`, `COUNTIF`, `COUNTIFS`, `AVERAGE`, `IF`, `AND`, `OR`, `NOT`, `XLOOKUP`.
 Operators: `+ - * /`, `&`, `= <> < > <= >=`, parentheses, ranges `A1:B5`, and `$` for absolute references.
+An argument can be omitted (`=XLOOKUP(B2, A1:A5, C1:C5, , -1)`): it is then like an empty cell.
 
 Each of these functions is documented for the students in the full screen "Help on functions"
 (link "Formules" of the help dialog): see the translations of
@@ -82,7 +83,11 @@ The checking is done in [`_/match.ts`](./_/match.ts). Keep these rules in mind w
 
 Because of the random numbers, avoid exercises whose result only makes sense with the exact given
 data (for instance a condition comparing two cells that happen to be equal): the random values may
-break it. The random integers are drawn between 0 and twice the original number (at least 10),
+break it. With `XLOOKUP`, numeric keys almost never match after randomization (the result
+is then `#N/A` in both sheets): that's fine, and it even rejects a direct reference like `=B4` instead of
+the lookup. But an approximate lookup (`-1`) may find nothing once the thresholds are randomized,
+so give its 4th argument (`if_not_found`) explicitly in the expected formula (see `exxlkp5bm`),
+otherwise a student who writes a valid one is rejected. The random integers are drawn between 0 and twice the original number (at least 10),
 so a condition like `=IF(A1>10, ...)` is tested on both sides of its threshold, which is what we want.
 
 ## Adding an exercise

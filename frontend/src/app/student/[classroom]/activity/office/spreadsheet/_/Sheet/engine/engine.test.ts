@@ -20,6 +20,7 @@ const FR: Locale = {
     AND: "ET",
     OR: "OU",
     NOT: "NON",
+    XLOOKUP: "RECHERCHEX",
   },
   errors: { ...CANONICAL.errors, NAME: "#NOM?", VALUE: "#VALEUR!" },
   booleans: { TRUE: "VRAI", FALSE: "FAUX" },
@@ -38,8 +39,9 @@ const IT: Locale = {
     AND: "E",
     OR: "O",
     NOT: "NON",
+    XLOOKUP: "CERCA.X",
   },
-  errors: CANONICAL.errors,
+  errors: { ...CANONICAL.errors, NA: "#N/D" },
   booleans: { TRUE: "VERO", FALSE: "FALSO" },
 };
 
@@ -157,6 +159,61 @@ describe("evaluate", () => {
         expect(valueOf({ ...cells, C1: formula }, "C1")).toBe(expected);
       });
     }
+  });
+  describe("XLOOKUP", () => {
+    const cells: Cells = {
+      A1: "Pomme",
+      A2: "Cerise",
+      A3: "Fraise",
+      A4: "cerise",
+      B1: "4",
+      B2: "12",
+      B3: "10",
+      B4: "7",
+      D1: "0",
+      D2: "16",
+      D3: "8",
+      E1: "Insuffisant",
+      E2: "Bien",
+      E3: "Suffisant",
+    };
+    const xlookup: Array<[formula: string, expected: unknown]> = [
+      ['=XLOOKUP("Cerise", A1:A4, B1:B4)', 12],
+      ['=XLOOKUP("CERISE", A1:A4, B1:B4)', 12],
+      ['=XLOOKUP("cerise", A1:A4, B1:B4, , 0, -1)', 7],
+      ["=XLOOKUP(10, B1:B4, A1:A4)", "Fraise"],
+      ['=XLOOKUP("Kiwi", A1:A4, B1:B4)', "NA"],
+      ['=XLOOKUP("Kiwi", A1:A4, B1:B4, "Inconnu")', "Inconnu"],
+      ['=XLOOKUP("Pomme", A1:A4, B1:B4, 1/0)', 4],
+      ['=XLOOKUP("10", B1:B4, A1:A4)', "NA"],
+      ["=XLOOKUP(11, D1:D3, E1:E3, , -1)", "Suffisant"],
+      ["=XLOOKUP(16, D1:D3, E1:E3, , -1)", "Bien"],
+      ["=XLOOKUP(99, D1:D3, E1:E3, , -1)", "Bien"],
+      ["=XLOOKUP(-1, D1:D3, E1:E3, , -1)", "NA"],
+      ["=XLOOKUP(9, D1:D3, E1:E3, , 1)", "Bien"],
+      ['=XLOOKUP("F*", A1:A4, B1:B4, , 2)', 10],
+      ['=XLOOKUP("?erise", A1:A4, B1:B4, , 2, -1)', 7],
+      ["=2*XLOOKUP(A3, A1:A4, B1:B4)", 20],
+      ["=XLOOKUP(A1, A1:A4, B1:B3)", "VALUE"],
+      ["=XLOOKUP(A1, A1:A4)", "VALUE"],
+      ["=XLOOKUP(A1, A1:A4, B1:B4, , 3)", "VALUE"],
+      ["=XLOOKUP(1/0, A1:A4, B1:B4)", "DIV0"],
+      ["=XLOOKUP(A1, A1, B1)", 4],
+      ["=SUM(B1, , B2)", 16],
+    ];
+    for (const [formula, expected] of xlookup) {
+      it(`should evaluate ${formula}`, () => {
+        expect(valueOf({ ...cells, C1: formula }, "C1")).toBe(expected);
+      });
+    }
+    it("should convert RECHERCHEX and #N/A", () => {
+      expect(toCanonical("=recherchex(A1; B1:B3; C1:C3; ; -1)", FR)).toBe(
+        "=XLOOKUP(A1, B1:B3, C1:C3, , -1)",
+      );
+      expect(toLocal('=IF(A1=#N/A, "x", XLOOKUP(A1, B1:B3, C1:C3))', IT)).toBe(
+        '=SE(A1=#N/D; "x"; CERCA.X(A1; B1:B3; C1:C3))',
+      );
+    });
   });
   it("should propagate errors in functions", () => {
     expect(valueOf({ A1: "=1/0", B1: "=SUM(A1:A2)" }, "B1")).toBe("DIV0");

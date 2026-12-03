@@ -11,6 +11,7 @@ const EN: typeof FR = {
   and: "True if all the conditions are true.",
   or: "True if at least one of the conditions is true.",
   not: "Reverses a condition: true becomes false and false becomes true.",
+  xlookup: "Looks up a value in a range and returns the matching cell of another range.",
   seeAlso: "See also $1().",
 };
 

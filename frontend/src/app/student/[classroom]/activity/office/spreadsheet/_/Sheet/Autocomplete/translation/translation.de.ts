@@ -11,6 +11,8 @@ const DE: typeof FR = {
   and: "Wahr, wenn alle Bedingungen wahr sind.",
   or: "Wahr, wenn mindestens eine der Bedingungen wahr ist.",
   not: "Kehrt eine Bedingung um: wahr wird falsch und falsch wird wahr.",
+  xlookup:
+    "Sucht einen Wert in einem Bereich und gibt die entsprechende Zelle eines anderen Bereichs zurück.",
   seeAlso: "Siehe auch $1().",
 };
 

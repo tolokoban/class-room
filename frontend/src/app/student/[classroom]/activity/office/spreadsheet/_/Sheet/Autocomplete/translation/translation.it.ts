@@ -12,6 +12,8 @@ const IT: typeof FR = {
   and: "Vero se tutte le condizioni sono vere.",
   or: "Vero se almeno una delle condizioni è vera.",
   not: "Inverte una condizione: vero diventa falso e falso diventa vero.",
+  xlookup:
+    "Cerca un valore in un intervallo e restituisce la cella corrispondente di un altro intervallo.",
   seeAlso: "Vedi anche $1().",
 };
 

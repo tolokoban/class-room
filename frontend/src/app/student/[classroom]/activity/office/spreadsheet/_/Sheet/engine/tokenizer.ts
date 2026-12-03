@@ -54,7 +54,8 @@ const RX_SPACE = /^\s+/;
 const RX_IDENTIFIER = /^[\p{L}_][\p{L}0-9_.]*/u;
 const RX_REF = /^(\$?)([A-Za-z]{1,3})(\$?)([1-9]\d*)$/;
 const RX_ABSOLUTE_REF = /^\$?[A-Za-z]{1,3}\$?[1-9]\d*/;
-const RX_ERROR = /^#[A-Za-z0-9/]+[!?]/;
+/** Most errors end with "!" or "?", but not all of them: "#N/A". */
+const RX_ERROR = /^#[A-Za-z0-9/]+[!?]?/;
 const OPERATORS = "+-*/&():=<>";
 const RX_STRING = /^"(?:[^"]|"")*"/;
 

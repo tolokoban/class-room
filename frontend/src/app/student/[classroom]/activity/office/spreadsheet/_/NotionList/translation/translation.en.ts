@@ -29,6 +29,9 @@ const EN: typeof FR = {
   notion23: "Count with several criteria (`COUNTIFS()`)",
   notion24: "Nested functions (`IF(AVERAGE(A1:A5)>=4, ...)`)",
   notion25: "Calculation errors (`#DIV/0!`, `#VALUE!`)",
+  notion26: "Look up a value in a table (`XLOOKUP()`)",
+  notion27: "Approximate lookup (`XLOOKUP(..., ..., ..., , -1)`)",
+  notion28: "Value if not found (4th argument of `XLOOKUP()`)",
 };
 
 export default EN;

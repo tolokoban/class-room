@@ -38,6 +38,7 @@ export function Autocomplete({ className, autocomplete, locale }: AutocompletePr
     AND: tr.and,
     OR: tr.or,
     NOT: tr.not,
+    XLOOKUP: tr.xlookup,
   };
   return createPortal(
     <ul

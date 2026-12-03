@@ -101,6 +101,8 @@ function evaluateNode(node: Node, ctx: Context): Result {
       return binary(node.op, evaluateNode(node.left, ctx), evaluateNode(node.right, ctx), ctx);
     case "call":
       return call(node.name, node.args, ctx);
+    case "empty":
+      return null;
   }
 }
 
@@ -239,6 +241,7 @@ function call(name: string, args: Node[], ctx: Context): CellValue {
   if (fn === "IF") return callIf(args, ctx);
   if (fn === "COUNTIF") return callCountIf(args, ctx);
   if (fn === "COUNTIFS") return callCountIfs(args, ctx);
+  if (fn === "XLOOKUP") return callXLookup(args, ctx);
   if (fn === "NOT") {
     if (args.length !== 1) return new FormulaError("VALUE");
     const arg = toBoolean(evaluateNode(args[0], ctx));
@@ -288,7 +291,7 @@ function callCountIfs(args: Node[], ctx: Context): CellValue {
 
   const conditions: Array<{ values: CellValue[]; matches: (value: CellValue) => boolean }> = [];
   for (let i = 0; i < args.length; i += 2) {
-    const range = criterionRange(args[i], ctx);
+    const range = rangeValues(args[i], ctx);
     if (range instanceof FormulaError) return range;
     if (conditions.length > 0 && range.length !== conditions[0].values.length) {
       return new FormulaError("VALUE");
@@ -306,12 +309,105 @@ function callCountIfs(args: Node[], ctx: Context): CellValue {
   return count;
 }
 
-/** Values of the range of a criterion: it must be a range or a reference. */
-function criterionRange(arg: Node, ctx: Context): CellValue[] | FormulaError {
+/** Values of an argument that must be a range or a reference. */
+function rangeValues(arg: Node, ctx: Context): CellValue[] | FormulaError {
   const range =
     arg.type === "ref" ? new RangeValue([refValue(arg.ref, ctx)]) : evaluateNode(arg, ctx);
   if (range instanceof FormulaError) return range;
   return range instanceof RangeValue ? range.values : new FormulaError("VALUE");
+}
+
+/**
+ * `XLOOKUP(lookupValue, lookupRange, returnRange, [ifNotFound], [matchMode], [searchMode])`:
+ * find `lookupValue` in `lookupRange` and return the cell of `returnRange` at the same position.
+ *
+ * - `ifNotFound`: result when nothing is found (`#N/A` if omitted). Only evaluated when needed.
+ * - `matchMode`: `0` exact match (default), `-1` exact or next smaller item,
+ *   `1` exact or next larger item, `2` wildcards (`*`, `?`, `~`) in a text `lookupValue`.
+ * - `searchMode`: `1` from first to last (default), `-1` from last to first.
+ *   The binary searches `2` and `-2` are accepted, but done like `1` and `-1`.
+ *
+ * Caveats: both ranges must have the same number of cells (`#VALUE!` otherwise), and only
+ * one cell is returned (no spilled row when `returnRange` has several columns).
+ * Texts are compared without taking case into account, and only with texts
+ * (a number never matches a text). `-1` and `1` only find the next item among numbers,
+ * and the ranges don't need to be sorted for them.
+ */
+function callXLookup(args: Node[], ctx: Context): CellValue {
+  if (args.length < 3 || args.length > 6) return new FormulaError("VALUE");
+
+  const lookup = toScalar(evaluateNode(args[0], ctx));
+  if (lookup instanceof FormulaError) return lookup;
+  const keys = rangeValues(args[1], ctx);
+  if (keys instanceof FormulaError) return keys;
+  const results = rangeValues(args[2], ctx);
+  if (results instanceof FormulaError) return results;
+  if (keys.length !== results.length) return new FormulaError("VALUE");
+  const matchMode = optionalInteger(args[4], 0, [0, -1, 1, 2], ctx);
+  if (matchMode instanceof FormulaError) return matchMode;
+  const searchMode = optionalInteger(args[5], 1, [1, -1, 2, -2], ctx);
+  if (searchMode instanceof FormulaError) return searchMode;
+
+  const index = xlookupIndex(lookup, keys, matchMode, searchMode < 0);
+  if (index >= 0) return results[index];
+
+  const ifNotFound = args[3];
+  if (!ifNotFound || ifNotFound.type === "empty") return new FormulaError("NA");
+  return toScalar(evaluateNode(ifNotFound, ctx));
+}
+
+/**
+ * Optional integer argument of a function.
+ * @returns `fallback` if the argument is omitted, `#VALUE!` if it is not one of `allowed`.
+ */
+function optionalInteger(
+  arg: Node | undefined,
+  fallback: number,
+  allowed: number[],
+  ctx: Context,
+): number | FormulaError {
+  if (!arg || arg.type === "empty") return fallback;
+  const value = toNumber(evaluateNode(arg, ctx));
+  if (value instanceof FormulaError) return value;
+  return allowed.includes(value) ? value : new FormulaError("VALUE");
+}
+
+/**
+ * Position of the item of `keys` that matches `lookup` (see `callXLookup`).
+ * @returns -1 if nothing matches.
+ */
+function xlookupIndex(
+  lookup: Exclude<CellValue, FormulaError>,
+  keys: CellValue[],
+  matchMode: number,
+  reverse: boolean,
+): number {
+  const order = keys.map((_, i) => i);
+  if (reverse) order.reverse();
+
+  if (lookup === null) return order.find((i) => keys[i] === null || keys[i] === "") ?? -1;
+  if (matchMode === 2 && typeof lookup === "string") {
+    const regex = wildcardRegex(lookup);
+    return order.find((i) => regex.test(typeof keys[i] === "string" ? keys[i] : "")) ?? -1;
+  }
+  const approximate = matchMode === -1 || matchMode === 1;
+
+  let best = -1;
+  let bestDiff = Infinity;
+  for (const i of order) {
+    const key = keys[i];
+    if (key === null || key instanceof FormulaError || typeof key !== typeof lookup) continue;
+
+    const diff = compareValues(key, lookup);
+    if (diff === 0) return i;
+    // With -1, keys must be smaller than the lookup value, with 1 larger. The closest wins.
+    const distance = matchMode * diff;
+    if (approximate && typeof key === "number" && distance > 0 && distance < bestDiff) {
+      best = i;
+      bestDiff = distance;
+    }
+  }
+  return best;
 }
 
 const RX_CRITERION = /^(<>|<=|>=|=|<|>)?(.*)$/s;
@@ -389,7 +485,7 @@ function escapeRegex(text: string): string {
 }
 
 const FUNCTIONS: Record<
-  Exclude<FunctionName, "IF" | "NOT" | "COUNTIF" | "COUNTIFS">,
+  Exclude<FunctionName, "IF" | "NOT" | "COUNTIF" | "COUNTIFS" | "XLOOKUP">,
   (args: Result[]) => CellValue
 > = {
   SUM(args) {

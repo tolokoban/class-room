@@ -18,6 +18,7 @@ const FR: Locale = {
     AND: "ET",
     OR: "OU",
     NOT: "NON",
+    XLOOKUP: "RECHERCHEX",
   },
 };
 

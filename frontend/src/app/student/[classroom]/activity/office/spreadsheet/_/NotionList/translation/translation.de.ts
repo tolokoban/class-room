@@ -29,6 +29,9 @@ const DE: typeof FR = {
   notion23: "Mit mehreren Kriterien zählen (`ZÄHLENWENNS()`)",
   notion24: "Verschachtelte Funktionen (`WENN(MITTELWERT(A1:A5)>=4; ...)`)",
   notion25: "Berechnungsfehler (`#DIV/0!`, `#WERT!`)",
+  notion26: "Einen Wert in einer Tabelle suchen (`XVERWEIS()`)",
+  notion27: "Ungefähre Suche (`XVERWEIS(...; ...; ...; ; -1)`)",
+  notion28: "Wert, wenn nicht gefunden (4. Argument von `XVERWEIS()`)",
 };
 
 export default DE;

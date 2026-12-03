@@ -9,10 +9,11 @@ export const FUNCTION_NAMES = [
   "AND",
   "OR",
   "NOT",
+  "XLOOKUP",
 ] as const;
 export type FunctionName = (typeof FUNCTION_NAMES)[number];
 
-export const ERROR_CODES = ["DIV0", "NAME", "REF", "VALUE", "CIRC", "SYNTAX"] as const;
+export const ERROR_CODES = ["DIV0", "NAME", "REF", "VALUE", "NA", "CIRC", "SYNTAX"] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 /**
@@ -47,12 +48,14 @@ export const CANONICAL: Locale = {
     AND: "AND",
     OR: "OR",
     NOT: "NOT",
+    XLOOKUP: "XLOOKUP",
   },
   errors: {
     DIV0: "#DIV/0!",
     NAME: "#NAME?",
     REF: "#REF!",
     VALUE: "#VALUE!",
+    NA: "#N/A",
     CIRC: "#CIRC!",
     SYNTAX: "#ERROR!",
   },

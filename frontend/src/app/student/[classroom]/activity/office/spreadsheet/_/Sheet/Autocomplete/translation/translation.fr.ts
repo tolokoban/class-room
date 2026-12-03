@@ -10,6 +10,8 @@ const FR = {
   and: "Vrai si toutes les conditions sont vraies.",
   or: "Vrai si au moins une des conditions est vraie.",
   not: "Inverse une condition : vrai devient faux et faux devient vrai.",
+  xlookup:
+    "Cherche une valeur dans une plage et renvoie la cellule correspondante d'une autre plage.",
   /** $1: english name of the function, that can be used in any language. */
   seeAlso: "Voir aussi $1().",
 } satisfies Record<string, string>;

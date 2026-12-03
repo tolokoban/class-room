@@ -17,7 +17,9 @@ export type Node =
   | { type: "name"; text: string }
   | { type: "unary"; op: "+" | "-"; arg: Node }
   | { type: "binary"; op: BinaryOperator; left: Node; right: Node }
-  | { type: "call"; name: string; args: Node[] };
+  | { type: "call"; name: string; args: Node[] }
+  /** Omitted argument of a function, like the 4th one of `XLOOKUP(A1, B:B, C:C, , -1)`. */
+  | { type: "empty" };
 
 export class ParseError extends Error {}
 
@@ -32,7 +34,7 @@ export class ParseError extends Error {}
  * unary   := ("+" | "-") unary | primary
  * primary := number | string | boolean | ref (":" ref)? | error | name
  *          | function "(" args? ")" | "(" expr ")"
- * args    := expr (separator expr)*
+ * args    := expr? (separator expr?)*   (an omitted argument is an "empty" node)
  * ```
  * @throws ParseError
  */
@@ -142,12 +144,18 @@ class Parser {
     if (this.nextOp(")")) return { type: "call", name, args };
 
     for (;;) {
-      args.push(this.expr());
+      args.push(this.isArgumentEnd() ? { type: "empty" } : this.expr());
       if (this.nextOp(")")) return { type: "call", name, args };
 
       const token = this.next();
       if (token.type !== "separator") throw new ParseError("Expected a separator");
     }
+  }
+
+  /** True if the next token ends an argument: this argument has been omitted. */
+  private isArgumentEnd(): boolean {
+    const token = this.tokens[this.index];
+    return token?.type === "separator" || (token?.type === "op" && token.text === ")");
   }
 
   private next(): Token {

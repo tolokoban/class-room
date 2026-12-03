@@ -3,8 +3,9 @@
     "version": "0.1.0",
     "private": true,
     "scripts": {
-        "start": "npm run backend",
+        "start": "node scripts/start.mjs",
         "backend": "node scripts/backend.mjs",
+        "frontend": "npm --prefix frontend start",
         "db-reset": "node scripts/db-reset.mjs",
         "db-graph": "node scripts/db-graph.mjs",
         "activities": "node scripts/activities.mts",

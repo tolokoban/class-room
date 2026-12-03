@@ -29,6 +29,9 @@ const FR = {
   notion23: "Compter selon plusieurs critères (`NB.SI.ENS()`)",
   notion24: "Fonctions imbriquées (`SI(MOYENNE(A1:A5)>=4; ...)`)",
   notion25: "Erreurs de calcul (`#DIV/0!`, `#VALEUR!`)",
+  notion26: "Rechercher une valeur dans un tableau (`RECHERCHEX()`)",
+  notion27: "Recherche approchée (`RECHERCHEX(...; ...; ...; ; -1)`)",
+  notion28: "Valeur si introuvable (4e argument de `RECHERCHEX()`)",
 } satisfies Record<string, string>;
 
 export default FR;
