@@ -1,14 +1,12 @@
+/* Rendered in `document.body`: `top`, `left` and `font-size` come from the input (see hooks.ts). */
 ul.autocomplete {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  z-index: 10;
+  position: fixed;
+  z-index: 1000;
   min-width: 18em;
   margin: 0.125em 0 0;
   padding: 0.25em 0;
   list-style: none;
   font-family: inherit;
-  font-size: 0.9em;
   border: 1px solid var(--theme-color-neutral-6);
   border-radius: 0.25em;
   box-shadow: 0 0.25em 0.5em var(--theme-color-neutral-3);

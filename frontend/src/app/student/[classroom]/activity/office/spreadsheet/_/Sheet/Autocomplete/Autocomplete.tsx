@@ -1,7 +1,8 @@
 import { Theme } from "@tolokoban/ui";
+import { createPortal } from "react-dom";
 
 import { CANONICAL, type FunctionName, type Locale } from "../engine/locale";
-import { type AutocompleteController } from "./hooks";
+import { type AutocompleteController, useAnchorStyle } from "./hooks";
 import { useTranslation } from "./translation";
 
 import Styles from "./Autocomplete.module.css";
@@ -14,10 +15,16 @@ export interface AutocompleteProps {
   locale: Locale;
 }
 
-/** List of the functions that can complete the word being typed. */
+/**
+ * List of the functions that can complete the word being typed.
+ *
+ * It is rendered in `document.body` (portal), under the input, so that it is not cut
+ * by the edges of the sheet (and can go over the other sheet).
+ */
 export function Autocomplete({ className, autocomplete, locale }: AutocompleteProps) {
   const tr = useTranslation();
   const { completion, index, accept } = autocomplete;
+  const style = useAnchorStyle(autocomplete.ref, Boolean(completion));
   if (!completion) return null;
 
   const descriptions: Record<FunctionName, string> = {
@@ -32,9 +39,10 @@ export function Autocomplete({ className, autocomplete, locale }: AutocompletePr
     OR: tr.or,
     NOT: tr.not,
   };
-  return (
+  return createPortal(
     <ul
       className={$.join(className, Styles.autocomplete)}
+      style={style}
       // Keep the focus in the input.
       onPointerDown={(evt) => evt.preventDefault()}
     >
@@ -49,6 +57,7 @@ export function Autocomplete({ className, autocomplete, locale }: AutocompletePr
           </span>
         </li>
       ))}
-    </ul>
+    </ul>,
+    document.body,
   );
 }

@@ -87,6 +87,44 @@ function keyAction(key: string, chosen: boolean): "accept" | "dismiss" | 1 | -1 
   return null;
 }
 
+/**
+ * Position (in viewport coordinates) of the list of suggestions: right under `anchor`,
+ * with the same font size.
+ *
+ * The list is rendered in `document.body` with `position: fixed`, because the sheets
+ * hide what overflows them: in column E, the list would be cut by the edge of the sheet.
+ * The position is updated when anything scrolls or the window is resized.
+ */
+export function useAnchorStyle(
+  anchor: React.RefObject<HTMLElement | null>,
+  visible: boolean,
+): React.CSSProperties {
+  const [style, setStyle] = React.useState<React.CSSProperties>({});
+  React.useLayoutEffect(() => {
+    if (!visible) return;
+
+    const update = () => {
+      const element = anchor.current;
+      if (!element) return;
+
+      const rect = element.getBoundingClientRect();
+      setStyle({
+        top: `${rect.bottom}px`,
+        left: `${rect.left}px`,
+        fontSize: `calc(0.9 * ${getComputedStyle(element).fontSize})`,
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [anchor, visible]);
+  return style;
+}
+
 /** After inserting a function, put the caret right after the "(". */
 function usePendingCaret(
   ref: React.RefObject<HTMLInputElement | null>,

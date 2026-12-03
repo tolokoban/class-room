@@ -38,18 +38,23 @@
         padding: 0.1em;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        grid-template-rows: minmax(0, 1fr);
-        gap: 0.1em;
+        /* Headers and sheets of both sections share the same rows (see subgrid below),
+           so the headers always have the same height and the sheets are aligned. */
+        grid-template-rows: auto minmax(0, 1fr);
+        column-gap: 0.1em;
 
         /* Portrait screens: one panel above the other. */
         @media (orientation: portrait) {
             grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr);
+            row-gap: 0.1em;
         }
 
         >section {
+            grid-row: span 2;
             display: grid;
-            grid-template-rows: auto minmax(0, 1fr);
+            grid-template-rows: subgrid;
+            row-gap: 0;
             overflow: hidden;
             border-radius: 0.25em;
             background: var(--theme-color-neutral-9);
