@@ -56,6 +56,10 @@ function gridAction(
         : () => sheet.clearSelection();
   }
   if (ctrl && key.toLowerCase() === "a") return () => sheet.selectAll();
+  // Ctrl+D / Ctrl+R: fill down / right (also prevents the bookmark and reload shortcuts
+  // of the browser). Ctrl+Shift+R is left to the browser (hard reload).
+  if (ctrl && !shift && key.toLowerCase() === "d") return () => sheet.copyFill("down");
+  if (ctrl && !shift && key.toLowerCase() === "r") return () => sheet.copyFill("right");
   // Ctrl+V is handled by the "paste" event (see `Grid/hooks.ts`).
   if (ctrl && key.toLowerCase() === "c") return () => sheet.copyToClipboard();
   // Typing a character replaces the content of the active cell.
@@ -76,7 +80,11 @@ export function handleEditorKey(
 ) {
   const shift = evt.shiftKey;
   const arrow = ARROWS[evt.key];
-  if (evt.key === "Enter") {
+  if (evt.key === "Enter" && (evt.ctrlKey || evt.metaKey)) {
+    // Ctrl+Enter (Cmd+Enter on macOS): put the content in every selected cell.
+    evt.preventDefault();
+    sheet.commitToSelection();
+  } else if (evt.key === "Enter") {
     evt.preventDefault();
     sheet.commitAndMove(shift ? -1 : 1, 0);
   } else if (evt.key === "Tab") {

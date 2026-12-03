@@ -15,7 +15,7 @@ import {
 import { type ClipboardData, copyCells, parseClipboardText, pasteCells } from "./engine/clipboard";
 import { toCanonical, toLocal } from "./engine/content";
 import { evaluateSheet } from "./engine/evaluate";
-import { fill } from "./engine/fill";
+import { copyFill, fill, fillSelection } from "./engine/fill";
 import { type Locale } from "./engine/locale";
 import { useTranslation } from "./translation";
 
@@ -99,6 +99,22 @@ export function useSheet({
     cancelEdit() {
       editing.cancel();
       focusGrid();
+    },
+    /** Ctrl+Enter (Cmd+Enter on macOS): validate the edition in every selected cell. */
+    commitToSelection() {
+      const current = editing.finish();
+      if (!current) return;
+
+      const raw = toCanonical(current.text, locale);
+      onChange?.(fillSelection(cellsRef.current, selection.rect, selection.anchor, raw));
+      focusGrid();
+    },
+    /** Ctrl+D / Ctrl+R (Cmd+D / Cmd+R on macOS): copy the first row down, or the first column right. */
+    copyFill(direction: "down" | "right") {
+      if (readOnly) return;
+
+      const next = copyFill(cellsRef.current, selection.rect, direction);
+      if (next) onChange?.(next);
     },
     clearSelection() {
       if (readOnly) return;
@@ -219,6 +235,12 @@ function useEditing(locale: Locale, readOnly: boolean, save: (key: string, raw: 
 
       setEdit(null);
       save(current.key, toCanonical(current.text, locale));
+    },
+    /** Stop editing without saving, and return what was being edited (if anything). */
+    finish(): Edit | null {
+      const current = editRef.current;
+      setEdit(null);
+      return current;
     },
     cancel() {
       setEdit(null);

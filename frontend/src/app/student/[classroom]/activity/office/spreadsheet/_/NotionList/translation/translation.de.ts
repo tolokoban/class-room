@@ -2,8 +2,10 @@ import FR from "./translation.fr";
 
 const DE: typeof FR = {
   header: "Für diese Übung nötige Begriffe:",
+  keyCtrl: "Strg",
+  keyEnter: "Eingabe",
   notion1: "Auf eine andere Zelle verweisen (`A1`, `B5`, ...)",
-  notion2: "Ausfüllkästchen",
+  notion2: "Ausfüllkästchen (`$1`, `$2`, `$3`)",
   notion3: "Summe (`SUMME()`)",
   notion4: "Absoluter Bezug (`$A$1`, `$B$5`, ...)",
   notion5: "Gemischter Bezug (`A$1`, `$B5`, ...)",

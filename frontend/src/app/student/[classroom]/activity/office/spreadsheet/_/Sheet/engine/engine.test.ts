@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type Cells } from "./address";
 import { formatValue, toCanonical, toLocal } from "./content";
 import { evaluateSheet, FormulaError } from "./evaluate";
-import { computeFillTarget, fill, shiftFormula } from "./fill";
+import { computeFillTarget, copyFill, fill, fillSelection, shiftFormula } from "./fill";
 import { CANONICAL, type Locale } from "./locale";
 
 const FR: Locale = {
@@ -278,5 +278,52 @@ describe("fill", () => {
     const rect = { top: 0, left: 0, bottom: 1, right: 0 };
     const cells = fill({ A1: "x", A4: "old" }, rect, { ...rect, bottom: 3 });
     expect(cells).toEqual({ A1: "x", A3: "x" });
+  });
+});
+
+describe("copyFill (Ctrl+D, Ctrl+R)", () => {
+  it("should copy the first row down without extending series", () => {
+    const rect = { top: 0, left: 0, bottom: 2, right: 1 };
+    const cells = copyFill({ A1: "1", B1: "=A1*2", A2: "2", B3: "old" }, rect, "down");
+    expect(cells).toEqual({ A1: "1", B1: "=A1*2", A2: "1", B2: "=A2*2", A3: "1", B3: "=A3*2" });
+  });
+  it("should copy the first column to the right, empty cells included", () => {
+    const rect = { top: 0, left: 0, bottom: 1, right: 2 };
+    const cells = copyFill({ A1: "=$E1+E$1", B2: "x" }, rect, "right");
+    expect(cells).toEqual({ A1: "=$E1+E$1", B1: "=$E1+#REF!", C1: "=$E1+#REF!" });
+  });
+  it("should copy the row above into a single row", () => {
+    const rect = { top: 2, left: 1, bottom: 2, right: 1 };
+    expect(copyFill({ B2: "=A2" }, rect, "down")).toEqual({ B2: "=A2", B3: "=A3" });
+  });
+  it("should copy the column on the left into a single column", () => {
+    const rect = { top: 0, left: 1, bottom: 0, right: 1 };
+    expect(copyFill({ A1: "Item 1" }, rect, "right")).toEqual({ A1: "Item 1", B1: "Item 1" });
+  });
+  it("should do nothing on the first row or column", () => {
+    const rect = { top: 0, left: 0, bottom: 0, right: 0 };
+    expect(copyFill({ A1: "1" }, rect, "down")).toBeNull();
+    expect(copyFill({ A1: "1" }, rect, "right")).toBeNull();
+  });
+});
+
+describe("fillSelection (Ctrl+Enter)", () => {
+  const rect = { top: 0, left: 1, bottom: 1, right: 2 };
+  it("should put a value in every selected cell", () => {
+    expect(fillSelection({}, rect, { col: 1, row: 0 }, "7")).toEqual({
+      B1: "7",
+      C1: "7",
+      B2: "7",
+      C2: "7",
+    });
+  });
+  it("should shift formulas relatively to the active cell", () => {
+    const cells = fillSelection({}, rect, { col: 2, row: 1 }, "=B2+$A$1");
+    expect(cells).toEqual({ B1: "=A1+$A$1", C1: "=B1+$A$1", B2: "=A2+$A$1", C2: "=B2+$A$1" });
+  });
+  it("should clear the cells with an empty content", () => {
+    expect(fillSelection({ B1: "1", C2: "2", A1: "x" }, rect, { col: 1, row: 0 }, "")).toEqual({
+      A1: "x",
+    });
   });
 });

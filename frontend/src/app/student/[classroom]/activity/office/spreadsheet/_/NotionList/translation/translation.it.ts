@@ -2,8 +2,10 @@ import FR from "./translation.fr";
 
 const IT: typeof FR = {
   header: "Nozioni necessarie per questo esercizio:",
+  keyCtrl: "Ctrl",
+  keyEnter: "Invio",
   notion1: "Fare riferimento a un'altra cella (`A1`, `B5`, ...)",
-  notion2: "Quadratino di riempimento",
+  notion2: "Quadratino di riempimento (`$1`, `$2`, `$3`)",
   notion3: "Somma (`SOMMA()`)",
   notion4: "Riferimento assoluto (`$A$1`, `$B$5`, ...)",
   notion5: "Riferimento misto (`A$1`, `$B5`, ...)",

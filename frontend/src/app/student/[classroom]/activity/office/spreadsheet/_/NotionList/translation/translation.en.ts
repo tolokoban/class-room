@@ -2,8 +2,10 @@ import FR from "./translation.fr";
 
 const EN: typeof FR = {
   header: "Notions needed for this exercise:",
+  keyCtrl: "Ctrl",
+  keyEnter: "Enter",
   notion1: "Reference another cell (`A1`, `B5`, ...)",
-  notion2: "Fill handle",
+  notion2: "Fill handle (`$1`, `$2`, `$3`)",
   notion3: "Sum (`SUM()`)",
   notion4: "Absolute reference (`$A$1`, `$B$5`, ...)",
   notion5: "Mixed reference (`A$1`, `$B5`, ...)",

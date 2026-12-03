@@ -1,7 +1,11 @@
 const FR = {
   header: "Notions utiles pour cet exercice :",
+  /** Name of the Ctrl key on a Windows/Linux keyboard. */
+  keyCtrl: "Ctrl",
+  /** Name of the Enter key on a Windows/Linux keyboard. */
+  keyEnter: "Entrée",
   notion1: "Référencer une autre cellule (`A1`, `B5`, ...)",
-  notion2: "Poignée de recopie",
+  notion2: "Poignée de recopie (`$1`, `$2`, `$3`)",
   notion3: "Somme (`SOMME()`)",
   notion4: "Référence absolue (`$A$1`, `$B$5`, ...)",
   notion5: "Référence semi-absolue (`A$1`, `$B5`, ...)",

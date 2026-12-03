@@ -4,6 +4,7 @@ import {
   cellKey,
   isInsideGrid,
   type Rect,
+  rectCells,
   rectContains,
 } from "./address";
 import { CANONICAL, parseNumber } from "./locale";
@@ -130,4 +131,60 @@ export function shiftFormula(raw: string, dRow: number, dCol: number): string {
     return isInsideGrid(ref) ? { type: "ref", ref } : { type: "error", code: "REF" };
   });
   return `=${stringify(tokens, CANONICAL, CANONICAL)}`;
+}
+
+/**
+ * Ctrl+D (fill down) and Ctrl+R (fill right), like Excel and LibreOffice Calc:
+ * the first row (or column) of `rect` is copied into the other ones.
+ * If `rect` has only one row (or column), the row above (or the column on the left) is copied into it.
+ *
+ * Unlike the fill handle, no series is extended: values are copied as is,
+ * and only the relative references of the formulas are shifted.
+ * @returns The new cells, or `null` if there is nothing to copy (one row selected on the first row of the grid).
+ */
+export function copyFill(cells: Cells, rect: Rect, direction: "down" | "right"): Cells | null {
+  const down = direction === "down";
+  const [start, end] = down ? [rect.top, rect.bottom] : [rect.left, rect.right];
+  const source = start === end ? start - 1 : start;
+  if (source < 0) return null;
+
+  const result = { ...cells };
+  for (let index = source + 1; index <= end; index++) {
+    const [lineStart, lineEnd] = down ? [rect.left, rect.right] : [rect.top, rect.bottom];
+    for (let line = lineStart; line <= lineEnd; line++) {
+      const from = down ? { col: line, row: source } : { col: source, row: line };
+      const to = down ? { col: line, row: index } : { col: index, row: line };
+      const delta = index - source;
+      setRaw(
+        result,
+        cellKey(to),
+        shifted(cells[cellKey(from)] ?? "", down ? delta : 0, down ? 0 : delta),
+      );
+    }
+  }
+  return result;
+}
+
+/**
+ * Ctrl+Enter while editing, like Excel and LibreOffice Calc:
+ * `raw` (the content typed in the active cell `anchor`) is put in every cell of `rect`,
+ * the relative references of a formula being shifted as if it was copied from `anchor`.
+ * An empty `raw` clears the cells.
+ */
+export function fillSelection(cells: Cells, rect: Rect, anchor: CellPos, raw: string): Cells {
+  const result = { ...cells };
+  for (const pos of rectCells(rect)) {
+    setRaw(result, cellKey(pos), shifted(raw, pos.row - anchor.row, pos.col - anchor.col));
+  }
+  return result;
+}
+
+function shifted(raw: string, dRow: number, dCol: number): string {
+  return raw.startsWith("=") ? shiftFormula(raw, dRow, dCol) : raw;
+}
+
+/** Set the content of a cell, removing it if `raw` is empty. */
+function setRaw(cells: Cells, key: string, raw: string) {
+  if (raw === "") delete cells[key];
+  else cells[key] = raw;
 }
