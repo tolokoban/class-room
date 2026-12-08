@@ -1,13 +1,58 @@
-.activityNode {
-  margin: 0.25em 0;
+li.activityNode {
+  list-style: none;
+
+  > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 1em;
+    border-radius: 0.25em;
+
+    &:hover {
+      background: var(--theme-color-neutral-3);
+      color: var(--theme-color-on-neutral-3);
+    }
+
+    > button,
+    > a {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      border: none;
+      background: none;
+      font: inherit;
+      cursor: pointer;
+      padding: 0.125em 0.25em;
+      text-align: left;
+
+      > span,
+      > strong {
+        overflow-wrap: anywhere;
+      }
+    }
+
+    > button {
+      color: inherit;
+    }
+
+    /* Aligned with the names of the folders, which have a chevron. */
+    > a {
+      padding-left: 1.5em;
+    }
+
+    > details[open] {
+      grid-column: 1/3;
+    }
+  }
+
+  > ul {
+    margin: 0;
+    padding: 0 0 0 1.25em;
+  }
 }
 
-.spaceBetween {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 1em;
-
-  details[open] {
-    grid-column: 1/3;
-  }
+svg.chevron {
+  flex: 0 0 auto;
+  margin-right: -0.25em;
+  opacity: 0.6;
 }

@@ -1,0 +1,64 @@
+div.exercisePage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.5em 1em;
+    background: var(--theme-color-primary-3);
+    color: var(--theme-color-on-primary-3);
+
+    > span {
+      padding: 0.125em 0.5em;
+      border-radius: 0.25em;
+      white-space: nowrap;
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+    }
+
+    > h2 {
+      flex: 1;
+      margin: 0;
+      font-size: 1.1em;
+    }
+  }
+
+  > p {
+    margin: 0;
+    padding: 0.5em 1em 0;
+  }
+
+  > main {
+    min-height: 0;
+    padding: 1em;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1em;
+
+    /* Portrait screens: one panel above the other. */
+    @media (orientation: portrait) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    > section {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      overflow: hidden;
+      border-radius: 0.25em;
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-on-neutral-9);
+
+      > header {
+        padding: 0.125em 0.5em;
+        background: var(--theme-color-primary-5);
+        color: var(--theme-color-on-primary-5);
+      }
+    }
+  }
+}

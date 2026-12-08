@@ -1,6 +1,6 @@
 import { useRuntime } from "../../context";
 import { useTranslation } from "../../translation";
-import { exitFullscreen } from "../fullscreen";
+import { exitFullscreen } from "@/utils/fullscreen";
 
 /**
  * @returns The handler of "Shut down": it only works at the end of the day,

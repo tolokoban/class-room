@@ -1,5 +1,5 @@
-import { EXERCISES } from "@/app/student/[classroom]/activity/office/file-explorer/exercises";
-import { ACTIVITY_CODE } from "@/app/student/[classroom]/activity/office/file-explorer/_/scores";
+import { EXERCISES } from "@/app/student/[classroom]/activity/office/selection/file-explorer/exercises";
+import { ACTIVITY_CODE } from "@/app/student/[classroom]/activity/office/selection/file-explorer/_/scores";
 import { gotoTarget, useRouteParamAsString } from "@/app/routes";
 import { ExerciseScores } from "@/components/ExerciseScores";
 import { TeacherOnly } from "@/components/TeacherOnly";
@@ -23,7 +23,7 @@ export default function Page() {
       activityCode={ACTIVITY_CODE}
       exercises={EXERCISES}
       onBack={() =>
-        gotoTarget(null, "/student/[classroom]/activity/office/file-explorer", classroom)
+        gotoTarget(null, "/student/[classroom]/activity/office/selection/file-explorer", classroom)
       }
     />
   );

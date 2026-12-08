@@ -1,0 +1,17 @@
+.resultsMenu {
+  max-width: 90vw;
+
+  & table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  & td {
+    padding: 0.125em 0.5em;
+    white-space: nowrap;
+  }
+
+  & td:last-child {
+    text-align: right;
+  }
+}

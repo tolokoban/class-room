@@ -7,7 +7,7 @@ digraph dbml {
       
       
       "classroom_role" [id="classroom_role";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#6d1da5"><FONT COLOR="#ffffff"><B>       classroom_role       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#1da54a"><FONT COLOR="#ffffff"><B>       classroom_role       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -26,7 +26,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_user" [id="classroom_user";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#1da55d"><FONT COLOR="#ffffff"><B>       classroom_user       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#dd3ca7"><FONT COLOR="#ffffff"><B>       classroom_user       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -69,7 +69,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_user_role" [id="classroom_user_role";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#9add3c"><FONT COLOR="#000000"><B>       classroom_user_role       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#4a1da5"><FONT COLOR="#ffffff"><B>       classroom_user_role       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -88,7 +88,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_class" [id="classroom_class";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#3c88dd"><FONT COLOR="#ffffff"><B>       classroom_class       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#3cdda7"><FONT COLOR="#000000"><B>       classroom_class       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -147,7 +147,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_activity" [id="classroom_activity";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#3cddc0"><FONT COLOR="#000000"><B>       classroom_activity       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#dda73c"><FONT COLOR="#000000"><B>       classroom_activity       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -198,7 +198,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_room" [id="classroom_room";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#d33cdd"><FONT COLOR="#ffffff"><B>       classroom_room       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#3ca7dd"><FONT COLOR="#ffffff"><B>       classroom_room       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -233,7 +233,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_folder" [id="classroom_folder";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#dd3c75"><FONT COLOR="#ffffff"><B>       classroom_folder       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#a54a1d"><FONT COLOR="#ffffff"><B>       classroom_folder       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -276,7 +276,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_folder_file" [id="classroom_folder_file";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#a54d1d"><FONT COLOR="#ffffff"><B>       classroom_folder_file       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#a7dd3c"><FONT COLOR="#000000"><B>       classroom_folder_file       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -319,7 +319,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_folder_assignment" [id="classroom_folder_assignment";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#1d2da5"><FONT COLOR="#ffffff"><B>       classroom_folder_assignment       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#a73cdd"><FONT COLOR="#ffffff"><B>       classroom_folder_assignment       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -338,7 +338,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_folder_upload" [id="classroom_folder_upload";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#9da51d"><FONT COLOR="#ffffff"><B>       classroom_folder_upload       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#a51d4a"><FONT COLOR="#ffffff"><B>       classroom_folder_upload       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -413,7 +413,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_notes" [id="classroom_notes";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#3cdd4f"><FONT COLOR="#000000"><B>       classroom_notes       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#3cdd3c"><FONT COLOR="#000000"><B>       classroom_notes       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -427,6 +427,25 @@ digraph dbml {
         <TR>
           <TD ALIGN="LEFT">content    </TD>
           <TD ALIGN="RIGHT"><FONT><I>MEDIUMTEXT</I> <B>(!)</B></FONT></TD>
+        </TR>
+      </TABLE>
+    </TD></TR>
+    </TABLE>>];
+"classroom_activity_tree" [id="classroom_activity_tree";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
+      <TR><TD PORT="f0" BGCOLOR="#3c3cdd"><FONT COLOR="#ffffff"><B>       classroom_activity_tree       </B></FONT></TD></TR>
+<TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
+      <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
+        <TR>
+          <TD ALIGN="LEFT"><B>classroom</B>    </TD>
+          <TD ALIGN="RIGHT"><FONT><I>integer</I></FONT></TD>
+        </TR>
+      </TABLE>
+    </TD></TR>
+<TR><TD ALIGN="LEFT" PORT="f2" BGCOLOR="#e7e2dd">
+      <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
+        <TR>
+          <TD ALIGN="LEFT">expanded    </TD>
+          <TD ALIGN="RIGHT"><FONT><I>TEXT</I> <B>(!)</B></FONT></TD>
         </TR>
       </TABLE>
     </TD></TR>
@@ -467,7 +486,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_written" [id="classroom_written";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#623cdd"><FONT COLOR="#ffffff"><B>       classroom_written       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#a5a51d"><FONT COLOR="#ffffff"><B>       classroom_written       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -526,7 +545,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_written_assignment" [id="classroom_written_assignment";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#1d8da5"><FONT COLOR="#ffffff"><B>       classroom_written_assignment       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#1da5a5"><FONT COLOR="#ffffff"><B>       classroom_written_assignment       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -593,7 +612,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_written_attachment" [id="classroom_written_attachment";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#3da51d"><FONT COLOR="#ffffff"><B>       classroom_written_attachment       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#a51da5"><FONT COLOR="#ffffff"><B>       classroom_written_attachment       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -668,7 +687,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_written_upload" [id="classroom_written_upload";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#a51d7d"><FONT COLOR="#ffffff"><B>       classroom_written_upload       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#4aa51d"><FONT COLOR="#ffffff"><B>       classroom_written_upload       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -775,7 +794,7 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
 "classroom_access" [id="classroom_access";label=<<TABLE BORDER="2" COLOR="#29235c" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10">
-      <TR><TD PORT="f0" BGCOLOR="#ddad3c"><FONT COLOR="#000000"><B>       classroom_access       </B></FONT></TD></TR>
+      <TR><TD PORT="f0" BGCOLOR="#1d4aa5"><FONT COLOR="#ffffff"><B>       classroom_access       </B></FONT></TD></TR>
 <TR><TD ALIGN="LEFT" PORT="f1" BGCOLOR="#e7e2dd">
       <TABLE CELLPADDING="0" CELLSPACING="0" BORDER="0">
         <TR>
@@ -826,46 +845,48 @@ digraph dbml {
     </TD></TR>
     </TABLE>>];
       "classroom_user":f0 -> "classroom_user_role":f0 [style=invis, weight=100, color=red]
-    "classroom_user":f1:e -> "classroom_user_role":f1:w [dir=forward, penwidth=3, color="#1da55d", headlabel="*", taillabel="1"]
+    "classroom_user":f1:e -> "classroom_user_role":f1:w [dir=forward, penwidth=3, color="#dd3ca7", headlabel="*", taillabel="1"]
 "classroom_role":f0 -> "classroom_user_role":f0 [style=invis, weight=100, color=red]
-    "classroom_role":f1:e -> "classroom_user_role":f2:w [dir=forward, penwidth=3, color="#6d1da5", headlabel="*", taillabel="1"]
+    "classroom_role":f1:e -> "classroom_user_role":f2:w [dir=forward, penwidth=3, color="#1da54a", headlabel="*", taillabel="1"]
 "classroom_user":f0 -> "classroom_class":f0 [style=invis, weight=100, color=red]
-    "classroom_user":f1:e -> "classroom_class":f2:w [dir=forward, penwidth=3, color="#1da55d", headlabel="*", taillabel="1"]
+    "classroom_user":f1:e -> "classroom_class":f2:w [dir=forward, penwidth=3, color="#dd3ca7", headlabel="*", taillabel="1"]
 "classroom_class":f0 -> "classroom_activity":f0 [style=invis, weight=100, color=red]
-    "classroom_class":f1:e -> "classroom_activity":f3:w [dir=forward, penwidth=3, color="#3c88dd", headlabel="*", taillabel="1"]
+    "classroom_class":f1:e -> "classroom_activity":f3:w [dir=forward, penwidth=3, color="#3cdda7", headlabel="*", taillabel="1"]
 "classroom_class":f0 -> "classroom_room":f0 [style=invis, weight=100, color=red]
-    "classroom_class":f1:e -> "classroom_room":f3:w [dir=forward, penwidth=3, color="#3c88dd", headlabel="*", taillabel="1"]
+    "classroom_class":f1:e -> "classroom_room":f3:w [dir=forward, penwidth=3, color="#3cdda7", headlabel="*", taillabel="1"]
 "classroom_user":f0 -> "classroom_folder":f0 [style=invis, weight=100, color=red]
-    "classroom_user":f1:e -> "classroom_folder":f2:w [dir=forward, penwidth=3, color="#1da55d", headlabel="*", taillabel="1"]
+    "classroom_user":f1:e -> "classroom_folder":f2:w [dir=forward, penwidth=3, color="#dd3ca7", headlabel="*", taillabel="1"]
 "classroom_folder":f0 -> "classroom_folder":f0 [style=invis, weight=100, color=red]
-    "classroom_folder":f1:e -> "classroom_folder":f3:w [dir=forward, penwidth=3, color="#dd3c75", headlabel="*", taillabel="1"]
+    "classroom_folder":f1:e -> "classroom_folder":f3:w [dir=forward, penwidth=3, color="#a54a1d", headlabel="*", taillabel="1"]
 "classroom_folder":f0 -> "classroom_folder_file":f0 [style=invis, weight=100, color=red]
-    "classroom_folder":f1:e -> "classroom_folder_file":f2:w [dir=forward, penwidth=3, color="#dd3c75", headlabel="*", taillabel="1"]
+    "classroom_folder":f1:e -> "classroom_folder_file":f2:w [dir=forward, penwidth=3, color="#a54a1d", headlabel="*", taillabel="1"]
 "classroom_folder":f0 -> "classroom_folder_assignment":f0 [style=invis, weight=100, color=red]
-    "classroom_folder":f1:e -> "classroom_folder_assignment":f1:w [dir=forward, penwidth=3, color="#dd3c75", headlabel="*", taillabel="1"]
+    "classroom_folder":f1:e -> "classroom_folder_assignment":f1:w [dir=forward, penwidth=3, color="#a54a1d", headlabel="*", taillabel="1"]
 "classroom_class":f0 -> "classroom_folder_assignment":f0 [style=invis, weight=100, color=red]
-    "classroom_class":f1:e -> "classroom_folder_assignment":f2:w [dir=forward, penwidth=3, color="#3c88dd", headlabel="*", taillabel="1"]
+    "classroom_class":f1:e -> "classroom_folder_assignment":f2:w [dir=forward, penwidth=3, color="#3cdda7", headlabel="*", taillabel="1"]
 "classroom_user":f0 -> "classroom_folder_upload":f0 [style=invis, weight=100, color=red]
-    "classroom_user":f1:e -> "classroom_folder_upload":f2:w [dir=forward, penwidth=3, color="#1da55d", headlabel="*", taillabel="1"]
+    "classroom_user":f1:e -> "classroom_folder_upload":f2:w [dir=forward, penwidth=3, color="#dd3ca7", headlabel="*", taillabel="1"]
 "classroom_folder":f0 -> "classroom_folder_upload":f0 [style=invis, weight=100, color=red]
-    "classroom_folder":f1:e -> "classroom_folder_upload":f3:w [dir=forward, penwidth=3, color="#dd3c75", headlabel="*", taillabel="1"]
+    "classroom_folder":f1:e -> "classroom_folder_upload":f3:w [dir=forward, penwidth=3, color="#a54a1d", headlabel="*", taillabel="1"]
 "classroom_folder_file":f0 -> "classroom_folder_upload":f0 [style=invis, weight=100, color=red]
-    "classroom_folder_file":f1:e -> "classroom_folder_upload":f4:w [dir=forward, penwidth=3, color="#a54d1d", headlabel="*", taillabel="1"]
+    "classroom_folder_file":f1:e -> "classroom_folder_upload":f4:w [dir=forward, penwidth=3, color="#a7dd3c", headlabel="*", taillabel="1"]
 "classroom_class":f0 -> "classroom_notes":f0 [style=invis, weight=100, color=red]
-    "classroom_class":f1:e -> "classroom_notes":f1:w [dir=forward, penwidth=3, color="#3c88dd", headlabel="*", taillabel="1"]
+    "classroom_class":f1:e -> "classroom_notes":f1:w [dir=forward, penwidth=3, color="#3cdda7", headlabel="*", taillabel="1"]
+"classroom_class":f0 -> "classroom_activity_tree":f0 [style=invis, weight=100, color=red]
+    "classroom_class":f1:e -> "classroom_activity_tree":f1:w [dir=forward, penwidth=3, color="#3cdda7", headlabel="*", taillabel="1"]
 "classroom_class":f0 -> "classroom_seat":f0 [style=invis, weight=100, color=red]
-    "classroom_class":f1:e -> "classroom_seat":f1:w [dir=forward, penwidth=3, color="#3c88dd", headlabel="*", taillabel="1"]
+    "classroom_class":f1:e -> "classroom_seat":f1:w [dir=forward, penwidth=3, color="#3cdda7", headlabel="*", taillabel="1"]
 "classroom_user":f0 -> "classroom_written":f0 [style=invis, weight=100, color=red]
-    "classroom_user":f1:e -> "classroom_written":f2:w [dir=forward, penwidth=3, color="#1da55d", headlabel="*", taillabel="1"]
+    "classroom_user":f1:e -> "classroom_written":f2:w [dir=forward, penwidth=3, color="#dd3ca7", headlabel="*", taillabel="1"]
 "classroom_written":f0 -> "classroom_written_assignment":f0 [style=invis, weight=100, color=red]
-    "classroom_written":f1:e -> "classroom_written_assignment":f2:w [dir=forward, penwidth=3, color="#623cdd", headlabel="*", taillabel="1"]
+    "classroom_written":f1:e -> "classroom_written_assignment":f2:w [dir=forward, penwidth=3, color="#a5a51d", headlabel="*", taillabel="1"]
 "classroom_class":f0 -> "classroom_written_assignment":f0 [style=invis, weight=100, color=red]
-    "classroom_class":f1:e -> "classroom_written_assignment":f3:w [dir=forward, penwidth=3, color="#3c88dd", headlabel="*", taillabel="1"]
+    "classroom_class":f1:e -> "classroom_written_assignment":f3:w [dir=forward, penwidth=3, color="#3cdda7", headlabel="*", taillabel="1"]
 "classroom_written":f0 -> "classroom_written_attachment":f0 [style=invis, weight=100, color=red]
-    "classroom_written":f1:e -> "classroom_written_attachment":f2:w [dir=forward, penwidth=3, color="#623cdd", headlabel="*", taillabel="1"]
+    "classroom_written":f1:e -> "classroom_written_attachment":f2:w [dir=forward, penwidth=3, color="#a5a51d", headlabel="*", taillabel="1"]
 "classroom_written_assignment":f0 -> "classroom_written_upload":f0 [style=invis, weight=100, color=red]
-    "classroom_written_assignment":f1:e -> "classroom_written_upload":f2:w [dir=forward, penwidth=3, color="#1d8da5", headlabel="*", taillabel="1"]
+    "classroom_written_assignment":f1:e -> "classroom_written_upload":f2:w [dir=forward, penwidth=3, color="#1da5a5", headlabel="*", taillabel="1"]
 "classroom_user":f0 -> "classroom_access":f0 [style=invis, weight=100, color=red]
-    "classroom_user":f1:e -> "classroom_access":f2:w [dir=forward, penwidth=3, color="#1da55d", headlabel="*", taillabel="1"]
+    "classroom_user":f1:e -> "classroom_access":f2:w [dir=forward, penwidth=3, color="#dd3ca7", headlabel="*", taillabel="1"]
       
     }

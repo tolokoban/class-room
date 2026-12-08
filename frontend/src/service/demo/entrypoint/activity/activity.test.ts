@@ -26,6 +26,24 @@ describe("demo/activity", () => {
     expect(await call("activity/current", { classroomCode: "C1" })).toBeNull();
   });
 
+  it("should save and read the expanded folders of the tree of activities", async () => {
+    const { call } = await setup();
+    expect(await call("activity/tree-get", { classroomCode: "C1" })).toEqual([]);
+    expect(await call("activity/tree-get", { classroomCode: "X" })).toBe(-30702);
+    expect(await call("activity/tree-get", {})).toBe(-30701);
+    expect(
+      await call("activity/tree-set", { classroomCode: "C1", expanded: ["AI", "AI/RAG", "AI"] }),
+    ).toBe(0);
+    expect(await call("activity/tree-set", { classroomCode: "C1", expanded: ["a b"] })).toBe(
+      -30801,
+    );
+    expect(await call("activity/tree-set", { classroomCode: "C1", expanded: "AI" })).toBe(-30801);
+    expect(await call("activity/tree-set", { classroomCode: "X", expanded: [] })).toBe(-30802);
+    expect(await call("activity/tree-get", { classroomCode: "C1" })).toEqual(["AI", "AI/RAG"]);
+    expect(await call("activity/tree-set", { classroomCode: "C1", expanded: [] })).toBe(0);
+    expect(await call("activity/tree-get", { classroomCode: "C1" })).toEqual([]);
+  });
+
   it("should store, read, list and clear results", async () => {
     const { call } = await setup();
     const base = { classroomCode: "C1", activityCode: "quiz" };

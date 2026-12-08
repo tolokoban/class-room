@@ -4,11 +4,11 @@ import { goto, useRouteContext } from "@/app/routes";
 import { Notif } from "@/components/Notification";
 import { API } from "@/service/calls";
 import { State } from "@/state";
-import { getStudentActivityPath } from "@/utils/activity";
+import { getActivityStartCode, getStudentActivityPath } from "@/utils/activity";
 
 import { useTranslation } from "./translation";
 
-const POLLING_INTERVAL = 4000;
+const POLLING_INTERVAL = 2000;
 
 /** In this page, the student is only sent to the activity if the teacher changes it. */
 const FILES_PATH_SUFFIX = "/files";
@@ -43,7 +43,8 @@ export function useActivityWatcher(classroom: string) {
       // The student reads the files of the class room: do not interrupt them for the same activity.
       if (currentPath.current?.endsWith(FILES_PATH_SUFFIX) && !changed) return;
 
-      const path = getStudentActivityPath(classroom, code);
+      // A paged activity without page (like in temporary-access mode) starts at page 1.
+      const path = getStudentActivityPath(classroom, getActivityStartCode(code));
       if (!path || currentPath.current === path) return;
 
       globalThis.location.hash = `#${path}`;

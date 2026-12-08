@@ -4,13 +4,15 @@ import { Notif } from "@/components/Notification";
 import { useSelectCurrentActivity } from "@/components/SelectCurrentActivity";
 import { useServiceActivityCurrent, useServiceActivityCurrentSet } from "@/service/hooks/activity";
 import { useApiErrorTranslator } from "@/service/hooks/apiError";
+import { getActivityBaseCode } from "@/utils/activity";
 
 export function useActivityMenu(classroom: string, activity: string, onClose: () => void) {
   const current = useServiceActivityCurrent(classroom);
   const service = useServiceActivityCurrentSet();
   const selector = useSelectCurrentActivity();
   const translateError = useApiErrorTranslator();
-  const isCurrent = current.data === activity;
+  // For a paged activity, the current code holds the page (`office/selection/multi/3`).
+  const isCurrent = getActivityBaseCode(current.data ?? "") === activity;
   const open = () => {
     const route = `/student/[classroom]/activity/${activity}`;
     if (!isRoutePath(route)) return;

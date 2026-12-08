@@ -5,9 +5,9 @@
 type Activity = [name: string, children?: Activity[]];
 
 export const ACTIVITIES: Activity[] = [
-  ["AI", [["bilan-1"], ["chess"], ["CRAFT"], ["eliza"], ["GPS"], ["le-chat-mange-la"], ["mycin"], ["neural-network"], ["perceptron"], ["RAG", [["embedding"], ["embedding2"]]], ["types-ia-generatives"], ["usage"]]],
-  ["office", [["file-explorer"], ["markdown"], ["selection"], ["spreadsheet"]]],
-  ["security", [["cypher", [["monoalphabet", [["frequencies"]]], ["pigpen"], ["vigenere"]]], ["detect-dangerous-emails"], ["network", [["quiz"]]], ["office-day", [["day-1"]]], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["wheel-lock"]]],
+  ["office", [["selection", [["multi"], ["text"], ["file-explorer"]]], ["markdown"], ["spreadsheet"]]],
+  ["AI", [["RAG", [["embedding"], ["embedding2"]]], ["bilan-1"], ["GPS"], ["chess"], ["CRAFT"], ["eliza"], ["perceptron"], ["neural-network"], ["mycin"], ["le-chat-mange-la"], ["types-ia-generatives"], ["usage"]]],
+  ["security", [["cypher", [["monoalphabet", [["frequencies"]]], ["vigenere"], ["pigpen"]]], ["network", [["quiz"]]], ["personal-data", [["AI-Act"], ["anonymous"], ["RGPD"]]], ["office-day", [["day-1"]]], ["wheel-lock"], ["detect-dangerous-emails"]]],
 ];
 
 export const INFOS: Record<
@@ -66,15 +66,19 @@ export const INFOS: Record<
   office: {
     title: "Bureautique",
   },
-  "office/file-explorer": {
-    title: "Sélectionner des fichiers",
-    description: "Reproduire une sélection de fichiers dans l'explorateur avec la souris et les touches `Ctrl` et `Maj`, en un minimum de clics.",
-  },
   "office/markdown": {
     title: "Écrire en Markdown",
     description: "Mettre en forme un texte avec la syntaxe Markdown : titres, gras, listes, code, liens, tableaux… Une nouvelle syntaxe à chaque exercice.",
   },
-  "office/selection": {
+  "office/selection/file-explorer": {
+    title: "Sélectionner des fichiers",
+    description: "Reproduire une sélection de fichiers dans l'explorateur avec la souris et les touches `Ctrl` et `Maj`, en un minimum de clics.",
+  },
+  "office/selection/multi": {
+    title: "Sélection multiple de fichiers (débutants)",
+    description: "Créer une archive ZIP à partir d'une sélection de plusieurs fichiers : découvrir les touches `Ctrl` et `Maj` dans l'explorateur de fichiers, au rythme des diapositives de l'enseignant.",
+  },
+  "office/selection/text": {
     title: "Sélectionner au clavier",
     description: "Reproduire un texte en sélectionnant, copiant, coupant, collant et mettant en gras avec le clavier, en un minimum de frappes.",
   },

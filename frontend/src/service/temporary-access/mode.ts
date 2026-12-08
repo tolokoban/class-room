@@ -18,6 +18,9 @@ export const CLASSROOM_CODE = "Atelier";
 /** Prefix of the paths of the activities for a student. */
 const ACTIVITY_PREFIX = "/student/[classroom]/activity/";
 
+/** End of the routes of the pages of a paged activity, like `office/selection/multi/[page]`. */
+const PAGE_SUFFIX = /\/\[page\]$/;
+
 /** Activities that can not be shared: they depend on data of a class room. */
 const WRITTEN_PREFIX = `${ACTIVITY_PREFIX}written`;
 
@@ -48,10 +51,11 @@ export function isPathAllowedInTemporaryAccess(path: string, activity: string): 
  * @returns The code of the activity of this page (e.g. `AI/chess`) if it can be shared
  * with a temporary access, or `null`: not an activity, or an activity that depends on data
  * of a class room (a written production, or any route with a param like `[written]`).
+ * The pages of a paged activity (route ending with `/[page]`) share the whole activity.
  */
 export function getShareableActivityCode(route: string): string | null {
   if (!route.startsWith(ACTIVITY_PREFIX) || route.startsWith(WRITTEN_PREFIX)) return null;
 
-  const code = route.substring(ACTIVITY_PREFIX.length);
+  const code = route.substring(ACTIVITY_PREFIX.length).replace(PAGE_SUFFIX, "");
   return code === "" || code.includes("[") ? null : code;
 }

@@ -50,6 +50,17 @@ const EN: typeof FR = {
   all30603: "This nickname is already used on another computer.",
   all30604: "Database error while reading the result.",
 
+  // activity/tree-get
+  all30701: "Invalid input.",
+  all30702: "This class room does not exist.",
+  all30703: "You are not the owner of this class room.",
+
+  // activity/tree-set
+  all30801: "Invalid input.",
+  all30802: "This class room does not exist.",
+  all30803: "You are not the owner of this class room.",
+  all30804: "Database error while saving the expanded folders.",
+
   // room/enter
   all40101: "Invalid input.",
   all40102: "This class room does not exist.",

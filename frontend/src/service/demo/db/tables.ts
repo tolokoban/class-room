@@ -93,6 +93,13 @@ export interface NotesRow {
   content: string;
 }
 
+/** Folders of the tree of activities that are expanded in a class room. */
+export interface ActivityTreeRow {
+  classroom: number;
+  /** JSON: string[], the paths of the expanded folders. */
+  expanded: string;
+}
+
 export interface SeatRow {
   classroom: number;
   computer: string;
@@ -174,6 +181,7 @@ export interface Tables {
   access: AccessRow;
   class: ClassRow;
   activity: ActivityRow;
+  activity_tree: ActivityTreeRow;
   room: RoomRow;
   user: UserRow;
   folder: FolderRow;
@@ -195,6 +203,7 @@ export const PRIMARY_KEYS: { [T in TableName]: Array<keyof Tables[T]> } = {
   access: ["id"],
   class: ["id"],
   activity: ["id"],
+  activity_tree: ["classroom"],
   room: ["computer"],
   user: ["id"],
   folder: ["id"],
@@ -223,6 +232,7 @@ export interface ForeignKey {
 /** All of them are `ON DELETE CASCADE`, referencing the column `id`. */
 export const FOREIGN_KEYS: ForeignKey[] = [
   { table: "activity", column: "classroom", references: "class" },
+  { table: "activity_tree", column: "classroom", references: "class" },
   { table: "room", column: "classroom", references: "class" },
   // Self-reference: `DemoDatabase.deleteRow()` is recursive, so a whole subtree is deleted.
   { table: "folder", column: "parent", references: "folder" },

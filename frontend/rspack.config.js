@@ -130,6 +130,11 @@ export default (env) => {
                             ignore: ["**/index.html"],
                         },
                     },
+                    {
+                        // Markdown slides (and their images) of <ViewSlide>, loaded by URL.
+                        from: "slides/**/*",
+                        context: Path.resolve(__dirname, "public"),
+                    },
                 ],
             }),
             new Rspack.HtmlRspackPlugin({

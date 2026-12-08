@@ -48,6 +48,17 @@ const FR = {
   all30603: "Ce pseudo est déjà utilisé sur un autre ordinateur.",
   all30604: "Erreur de base de données lors de la lecture du résultat.",
 
+  // activity/tree-get
+  all30701: "Données invalides.",
+  all30702: "Cette classe n'existe pas.",
+  all30703: "Vous n'êtes pas le propriétaire de cette classe.",
+
+  // activity/tree-set
+  all30801: "Données invalides.",
+  all30802: "Cette classe n'existe pas.",
+  all30803: "Vous n'êtes pas le propriétaire de cette classe.",
+  all30804: "Erreur de base de données lors de l'enregistrement des dossiers ouverts.",
+
   // room/enter
   all40101: "Données invalides.",
   all40102: "Cette classe n'existe pas.",

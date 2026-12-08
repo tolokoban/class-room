@@ -50,6 +50,17 @@ const DE: typeof FR = {
   all30603: "Dieser Spitzname wird bereits auf einem anderen Computer verwendet.",
   all30604: "Datenbankfehler beim Lesen des Ergebnisses.",
 
+  // activity/tree-get
+  all30701: "Ungültige Eingabe.",
+  all30702: "Diese Klasse existiert nicht.",
+  all30703: "Sie sind nicht der Eigentümer dieser Klasse.",
+
+  // activity/tree-set
+  all30801: "Ungültige Eingabe.",
+  all30802: "Diese Klasse existiert nicht.",
+  all30803: "Sie sind nicht der Eigentümer dieser Klasse.",
+  all30804: "Datenbankfehler beim Speichern der geöffneten Ordner.",
+
   // room/enter
   all40101: "Ungültige Daten.",
   all40102: "Diese Klasse existiert nicht.",

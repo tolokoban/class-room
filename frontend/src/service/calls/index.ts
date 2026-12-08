@@ -14,6 +14,8 @@ import {
   activityResultAll,
   activityResultGet,
   activityResultSet,
+  activityTreeGet,
+  activityTreeSet,
 } from "./activity";
 import { classAdd, classDelete, classList, classUpdate } from "./class";
 import {
@@ -69,6 +71,8 @@ export const API = {
     resultAll: activityResultAll,
     resultGet: activityResultGet,
     resultSet: activityResultSet,
+    treeGet: activityTreeGet,
+    treeSet: activityTreeSet,
   },
   class: {
     add: classAdd,

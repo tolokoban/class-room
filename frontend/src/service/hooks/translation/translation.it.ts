@@ -50,6 +50,17 @@ const IT: typeof FR = {
   all30603: "Questo pseudonimo è già usato su un altro computer.",
   all30604: "Errore del database durante la lettura del risultato.",
 
+  // activity/tree-get
+  all30701: "Dati non validi.",
+  all30702: "Questa classe non esiste.",
+  all30703: "Non sei il proprietario di questa classe.",
+
+  // activity/tree-set
+  all30801: "Dati non validi.",
+  all30802: "Questa classe non esiste.",
+  all30803: "Non sei il proprietario di questa classe.",
+  all30804: "Errore del database durante il salvataggio delle cartelle aperte.",
+
   // room/enter
   all40101: "Dati non validi.",
   all40102: "Questa classe non esiste.",

@@ -1,0 +1,15 @@
+dialog.modalDialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow: auto;
+    /* Same as `0 .5em 1em #0008`, but with the darkest color of the theme. */
+    box-shadow: 0 0.5em 1em color-mix(in srgb, var(--theme-color-neutral-1) 70%, transparent);
+
+    &::backdrop {
+        background: var(--theme-color-neutral-1-5);
+        backdrop-filter: blur(1px);
+    }
+}

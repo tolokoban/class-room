@@ -1,7 +1,6 @@
 const FR = {
-  yourText: "Votre texte",
-  expected: "Texte à obtenir",
-  computing: "Calcul de la meilleure solution...",
+  yourSelection: "Votre sélection",
+  expected: "Sélection à obtenir",
 } satisfies Record<string, string>;
 
 export default FR;

@@ -7,6 +7,7 @@ import {
   ActivityResultAllOutput,
   ActivityResultGetInput,
   ActivityResultSetInput,
+  ActivityTreeSetInput,
 } from "@/service/calls/activity";
 import { ApiError } from "@/service/calls/service";
 
@@ -178,4 +179,44 @@ export function useServiceActivityClear(): ActivityMutationResult<ActivityClearI
     error: useApiError(error),
     mutate: mutateAsync,
   };
+}
+
+export interface ActivityTreeResult {
+  isLoading: boolean;
+  error: ApiError | null;
+  /** Paths of the expanded folders, `undefined` while loading. */
+  data: string[] | undefined;
+}
+
+/**
+ * Fetch the folders of the tree of activities that are expanded in a class room.
+ */
+export function useServiceActivityTree(classroomCode: string): ActivityTreeResult {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["activity/tree-get", classroomCode],
+    queryFn: () => API.activity.treeGet({ classroomCode }),
+  });
+
+  return { isLoading, error: useApiError(error), data };
+}
+
+/**
+ * Save the folders of the tree of activities that are expanded in a class room.
+ * The cache of the matching `useServiceActivityTree()` is updated immediately (optimistic update),
+ * so that the tree reacts without waiting for the server.
+ * On error, it is refreshed from the server.
+ */
+export function useServiceActivityTreeSet(): ActivityMutationResult<ActivityTreeSetInput> {
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending, error } = useMutation({
+    mutationFn: API.activity.treeSet,
+    onMutate({ classroomCode, expanded }) {
+      queryClient.setQueryData(["activity/tree-get", classroomCode], expanded);
+    },
+    onError(_, { classroomCode }) {
+      void queryClient.invalidateQueries({ queryKey: ["activity/tree-get", classroomCode] });
+    },
+  });
+
+  return { isPending, error: useApiError(error), mutate: mutateAsync };
 }

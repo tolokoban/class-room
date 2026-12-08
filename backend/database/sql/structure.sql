@@ -147,6 +147,16 @@ CREATE TABLE `classroom_notes` (
 );
 ALTER TABLE `classroom_notes` ADD FOREIGN KEY (`classroom`) REFERENCES `classroom_class` (`id`) ON DELETE CASCADE;
 
+-- Folders of the tree of activities (see `#/teacher/{classroom}/home`) that the teacher
+-- has expanded in a class room (`activity/tree-get` and `activity/tree-set`).
+-- No row means that all the folders are collapsed.
+CREATE TABLE `classroom_activity_tree` (
+  `classroom` integer PRIMARY KEY,
+  -- JSON: string[], the paths of the expanded folders, e.g. `["security", "security/cypher"]`.
+  `expanded` TEXT NOT NULL
+);
+ALTER TABLE `classroom_activity_tree` ADD FOREIGN KEY (`classroom`) REFERENCES `classroom_class` (`id`) ON DELETE CASCADE;
+
 -- The students that have joined a class room. A seat is reserved for a computer
 -- until the teacher frees it (see `room/kick`). The number of seats of a class room
 -- is limited by `class.max_students`.

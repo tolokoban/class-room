@@ -1,5 +1,5 @@
-import { EXERCISES } from "@/app/student/[classroom]/activity/office/selection/exercices";
-import { ACTIVITY_CODE } from "@/app/student/[classroom]/activity/office/selection/_/scores";
+import { EXERCISES } from "@/app/student/[classroom]/activity/office/selection/text/exercices";
+import { ACTIVITY_CODE } from "@/app/student/[classroom]/activity/office/selection/text/_/scores";
 import { gotoTarget, useRouteParamAsString } from "@/app/routes";
 import { ExerciseScores } from "@/components/ExerciseScores";
 import { TeacherOnly } from "@/components/TeacherOnly";

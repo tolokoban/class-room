@@ -1,7 +1,7 @@
 import React from "react";
 
 import type { DayRuntime } from "../../engine/runtime";
-import { isFullscreen, isFullscreenSupported } from "../fullscreen";
+import { isFullscreen, isFullscreenSupported } from "@/utils/fullscreen";
 
 /**
  * The effects of the fake OS: the clock of the runtime (one tick per second),

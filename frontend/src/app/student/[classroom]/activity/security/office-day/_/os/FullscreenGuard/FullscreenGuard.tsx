@@ -2,7 +2,7 @@ import { Theme } from "@tolokoban/ui";
 
 import { useRuntime } from "../../context";
 import { useTranslation } from "../../translation";
-import { enterFullscreen } from "../fullscreen";
+import { enterFullscreen } from "@/utils/fullscreen";
 
 import Overlay from "../overlay.module.css";
 import Styles from "./FullscreenGuard.module.css";

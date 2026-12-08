@@ -4,6 +4,7 @@ import { useServiceActivityCurrent, useServiceActivityCurrentSet } from "@/servi
 import { parseWrittenActivityCode } from "@/service/calls/written";
 import { useApiErrorTranslator } from "@/service/hooks/apiError";
 import { useServiceWrittenClassroom } from "@/service/hooks/written";
+import { getActivityBaseCode } from "@/utils/activity";
 
 export function useCurrentActivity(classroom: string) {
   const current = useServiceActivityCurrent(classroom);
@@ -26,7 +27,7 @@ export function useCurrentActivity(classroom: string) {
     error: current.error,
     /** `undefined` while loading, `null` if there is no current activity. */
     code,
-    name: code ? (INFOS[code]?.title ?? writtenName) : undefined,
+    name: code ? (INFOS[getActivityBaseCode(code)]?.title ?? writtenName) : undefined,
     isPending: service.isPending,
     clear,
   };

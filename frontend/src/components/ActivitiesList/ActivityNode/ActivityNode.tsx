@@ -1,9 +1,12 @@
-import React from "react";
-import { Theme } from "@tolokoban/ui";
+import { IconChevronDown, IconChevronRight, Theme } from "@tolokoban/ui";
 
-import { ACTIVITIES, INFOS } from "../activities";
+import { FileIcon } from "@/components/FileIcon";
+
+import { ACTIVITIES } from "../activities";
+import { ActivityTree } from "../hooks";
 import { ActivityDescription } from "./ActivityDescription";
-import { useActivityHref, useActivityMenu } from "./hooks";
+import { useActivityNode } from "./hooks";
+
 import Styles from "./ActivityNode.module.css";
 
 const $ = Theme.classNames;
@@ -13,30 +16,47 @@ export interface ActivityNodeProps {
   activity: (typeof ACTIVITIES)[number];
   /** Names of the ancestors of this activity. */
   path: string[];
+  tree: ActivityTree;
 }
 
-export function ActivityNode({ className, activity: [name, children], path }: ActivityNodeProps) {
-  const fullPath = [...path, name];
-  const info = INFOS[fullPath.join("/")] ?? {};
-  const title = info.title ?? name;
-  const href = useActivityHref(fullPath);
-  const handleClick = useActivityMenu(fullPath, title);
+/**
+ * An item of the tree of activities: a folder that can be expanded/collapsed
+ * (a group of activities), or a link to an activity.
+ */
+export function ActivityNode({
+  className,
+  activity: [name, children],
+  path,
+  tree,
+}: ActivityNodeProps) {
+  const node = useActivityNode([...path, name], Boolean(children), tree);
+  const Chevron = node.expanded ? IconChevronDown : IconChevronRight;
+
   return (
-    <li className={$.join(className, Styles.activityNode)}>
-      <div className={Styles.spaceBetween}>
+    <li
+      className={$.join(className, Styles.activityNode)}
+      role="treeitem"
+      aria-expanded={children ? node.expanded : undefined}
+    >
+      <div>
         {children ? (
-          <strong>{title}</strong>
+          <button type="button" onClick={node.toggle}>
+            <Chevron className={Styles.chevron} size="1em" />
+            <FileIcon kind={node.expanded ? "folder-open" : "folder"} />
+            <strong>{node.title}</strong>
+          </button>
         ) : (
-          <a href={href} onClick={handleClick}>
-            {title}
+          <a href={node.href} onClick={node.openMenu}>
+            <FileIcon kind="document" />
+            <span>{node.title}</span>
           </a>
         )}
-        {info.description && <ActivityDescription markdown={info.description} />}
+        {node.description && <ActivityDescription markdown={node.description} />}
       </div>
-      {children && (
-        <ul>
+      {children && node.expanded && (
+        <ul role="group">
           {children.map((child) => (
-            <ActivityNode key={child[0]} activity={child} path={fullPath} />
+            <ActivityNode key={child[0]} activity={child} path={node.path} tree={tree} />
           ))}
         </ul>
       )}

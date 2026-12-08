@@ -1,5 +1,5 @@
 import { useRuntime } from "../../context";
-import { enterFullscreen, isFullscreenSupported } from "../../os/fullscreen";
+import { enterFullscreen, isFullscreenSupported } from "@/utils/fullscreen";
 import type { OsKind } from "../../types";
 
 /**

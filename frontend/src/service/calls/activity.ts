@@ -1,4 +1,4 @@
-import { isString } from "@tolokoban/type-guards";
+import { isString, isStringArray } from "@tolokoban/type-guards";
 
 import { api, ApiError, ApiErrorTypeAssertion, throwIfError } from "./service";
 
@@ -135,6 +135,49 @@ export async function activityCurrentSet(input: ActivityCurrentSetInput): Promis
     [ApiError.ACTIVITY_CURRENT_SET_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
     [ApiError.ACTIVITY_CURRENT_SET_DATABASE_ERROR]:
       "Database error while setting the current activity.",
+  });
+}
+
+export interface ActivityTreeGetInput {
+  /** Field `code` of table `class`. */
+  classroomCode: string;
+}
+
+/**
+ * @returns The paths of the folders of the tree of activities that are expanded
+ * in a class room (empty if they are all collapsed), e.g. `["security", "security/cypher"]`.
+ */
+export async function activityTreeGet(input: ActivityTreeGetInput): Promise<string[]> {
+  const result = await api("activity/tree-get", input);
+  throwIfError(result, {
+    [ApiError.ACTIVITY_TREE_GET_INVALID_INPUT]: "Invalid input.",
+    [ApiError.ACTIVITY_TREE_GET_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
+    [ApiError.ACTIVITY_TREE_GET_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
+  });
+  if (!isStringArray(result)) {
+    throw new ApiErrorTypeAssertion('Invalid response for "activity/tree-get"');
+  }
+  return result;
+}
+
+export interface ActivityTreeSetInput {
+  /** Field `code` of table `class`. */
+  classroomCode: string;
+  /** Paths of the expanded folders, e.g. `["security", "security/cypher"]`. */
+  expanded: string[];
+}
+
+/**
+ * Save the folders of the tree of activities that are expanded in a class room.
+ */
+export async function activityTreeSet(input: ActivityTreeSetInput): Promise<void> {
+  const result = await api("activity/tree-set", input);
+  throwIfError(result, {
+    [ApiError.ACTIVITY_TREE_SET_INVALID_INPUT]: "Invalid input.",
+    [ApiError.ACTIVITY_TREE_SET_CLASS_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
+    [ApiError.ACTIVITY_TREE_SET_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
+    [ApiError.ACTIVITY_TREE_SET_DATABASE_ERROR]:
+      "Database error while saving the expanded folders.",
   });
 }
 

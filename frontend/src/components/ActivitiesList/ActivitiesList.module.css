@@ -1,5 +1,8 @@
-.activitiesList ul {
-  list-style: revert;
-  margin: revert;
-  padding: revert;
+nav.activitiesList {
+  user-select: none;
+
+  > ul {
+    margin: 0;
+    padding: 0;
+  }
 }

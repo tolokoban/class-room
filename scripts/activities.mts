@@ -32,8 +32,14 @@ interface Info {
 
 const INFOS: Record<string, Info> = {}
 
+/** A node of the tree, with the title displayed for it (used to sort it). */
+interface SortableActivity {
+    activity: Activity
+    title: string
+}
+
 function crawl(dir: string, path: string[]): Activity[] {
-    const activities: Activity[] = []
+    const activities: SortableActivity[] = []
     const entries = FS.readdirSync(dir, { withFileTypes: true })
         .filter(
             (entry) =>
@@ -42,7 +48,6 @@ function crawl(dir: string, path: string[]): Activity[] {
                 !entry.name.startsWith("["),
         )
         .map((entry) => entry.name)
-        .sort((a, b) => a.localeCompare(b))
     for (const name of entries) {
         const subDir = Path.join(dir, name)
         const subPath = [...path, name]
@@ -52,9 +57,44 @@ function crawl(dir: string, path: string[]): Activity[] {
         if (!hasPage && children.length === 0) continue
 
         if (hasPage || info) INFOS[subPath.join("/")] = info ?? {}
-        activities.push(children.length > 0 ? [name, children] : [name])
+        activities.push({
+            activity: children.length > 0 ? [name, children] : [name],
+            // Same fallback as the tree component (`ActivityNode/hooks.tsx`).
+            title: info?.title ?? name,
+        })
     }
     return activities
+        .sort(compareActivities)
+        .map(({ activity }) => activity)
+}
+
+/**
+ * Sort siblings of the tree: folders (nodes with children) first, then leaves,
+ * each group sorted by displayed title (the `info.fr.md` title, or the folder
+ * name), case-insensitively.
+ * A folder that is also an activity (it has a `page.tsx`) counts as a folder.
+ * Caveat: if the tree component changes its title fallback, change it here too.
+ */
+function compareActivities(a: SortableActivity, b: SortableActivity): number {
+    const folderA = a.activity[1] ? 0 : 1
+    const folderB = b.activity[1] ? 0 : 1
+    if (folderA !== folderB) return folderA - folderB
+
+    return (
+        compareCaseInsensitive(a.title, b.title) ||
+        compareCaseInsensitive(a.activity[0], b.activity[0])
+    )
+}
+
+/**
+ * Compare two strings ignoring case.
+ * Strings differing only by case fall back to a case-sensitive comparison,
+ * so that the order stays deterministic.
+ */
+function compareCaseInsensitive(a: string, b: string): number {
+    return (
+        a.toLowerCase().localeCompare(b.toLowerCase()) || a.localeCompare(b)
+    )
 }
 
 function readInfo(dir: string): Info | undefined {
@@ -111,7 +151,7 @@ export const INFOS: Record<
   }
 > = {
 ${Object.entries(INFOS)
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => compareCaseInsensitive(a, b))
     .map(([key, info]) => `  ${stringifyKey(key)}: ${stringifyInfo(info)},\n`)
     .join("")}};
 `
