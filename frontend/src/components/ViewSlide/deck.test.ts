@@ -8,11 +8,12 @@ function deck(...contents: string[]) {
   return parseDeck(contents.map((content, index) => ({ url: `${BASE}${index}.md`, content })));
 }
 
-/** @returns The markdown of a slide made of a single non-floating block. */
+/** @returns The markdown of a slide made of a single markdown block. */
 function md(slide: ParsedSlide): string {
   expect(slide.blocks).toHaveLength(1);
-  expect(slide.blocks[0].float).toBeUndefined();
-  return slide.blocks[0].markdown;
+  const [block] = slide.blocks;
+  if ("children" in block) throw new Error("Expected a markdown block");
+  return block.markdown;
 }
 
 describe("parseDeck", () => {
@@ -64,21 +65,27 @@ describe("parseDeck with @float", () => {
     );
     expect(slide.blocks).toEqual([
       { markdown: "# 1. A" },
-      { markdown: "![img](img.png)", float: "right" },
+      { float: "right", children: [{ markdown: "![img](img.png)" }] },
       { markdown: "Text" },
-      { markdown: "Left", float: "left" },
+      { float: "left", children: [{ markdown: "Left" }] },
     ]);
   });
 
   it("should keep the repeated titles before a floating zone in the breadcrumb", () => {
     const [, slide] = deck("# A", "# A\n\n@float left {\nImage\n@}\nText");
     expect(slide.breadcrumb).toEqual([{ level: 1, label: "1. A" }]);
-    expect(slide.blocks).toEqual([{ markdown: "Image", float: "left" }, { markdown: "Text" }]);
+    expect(slide.blocks).toEqual([
+      { float: "left", children: [{ markdown: "Image" }] },
+      { markdown: "Text" },
+    ]);
   });
 
   it("should end an unclosed floating zone with the slide, and ignore a lonely @}", () => {
     const [slide] = deck("Text\n@}\n@float right {\nImage");
-    expect(slide.blocks).toEqual([{ markdown: "Text" }, { markdown: "Image", float: "right" }]);
+    expect(slide.blocks).toEqual([
+      { markdown: "Text" },
+      { float: "right", children: [{ markdown: "Image" }] },
+    ]);
   });
 
   it("should ignore an invalid @float and the pragmas inside code blocks", () => {
@@ -109,7 +116,7 @@ describe("parseDeck with @columns", () => {
     const [slide] = deck("# A\n\n@columns 1fr  2fr {\n![a](a.png)\n\n![b](b.png)\n@}\nText");
     expect(slide.blocks).toEqual([
       { markdown: "# 1. A" },
-      { markdown: "![a](a.png)\n\n![b](b.png)", columns: "1fr  2fr" },
+      { columns: "1fr  2fr", children: [{ markdown: "![a](a.png)\n\n![b](b.png)" }] },
       { markdown: "Text" },
     ]);
   });
@@ -117,13 +124,71 @@ describe("parseDeck with @columns", () => {
   it("should close a floating zone when a grid zone starts", () => {
     const [slide] = deck("@float left {\nImage\n@columns 1fr {\nCell\n@}");
     expect(slide.blocks).toEqual([
-      { markdown: "Image", float: "left" },
-      { markdown: "Cell", columns: "1fr" },
+      { float: "left", children: [{ markdown: "Image" }] },
+      { columns: "1fr", children: [{ markdown: "Cell" }] },
     ]);
   });
 
   it("should ignore a @columns without arguments or without {", () => {
     const [slide] = deck("@columns {\n@columns 1fr 1fr\nText");
+    expect(md(slide)).toBe("Text");
+  });
+});
+
+describe("parseDeck with boxes", () => {
+  it("should make nested boxes with their classes", () => {
+    const [slide] = deck("@.a.b-c{\nOut\n@{\nIn\n@}\n@}\nText");
+    expect(slide.blocks).toEqual([
+      {
+        classes: ["a", "b-c"],
+        children: [{ markdown: "Out" }, { classes: [], children: [{ markdown: "In" }] }],
+      },
+      { markdown: "Text" },
+    ]);
+  });
+
+  it("should close the box before the zone that contains it", () => {
+    const [slide] = deck("@columns 2fr 1fr {\n@{\n### Ctrl\n@}\n> Quote\n@}\nAfter");
+    expect(slide.blocks).toEqual([
+      {
+        columns: "2fr 1fr",
+        children: [{ classes: [], children: [{ markdown: "### Ctrl" }] }, { markdown: "> Quote" }],
+      },
+      { markdown: "After" },
+    ]);
+  });
+
+  it("should keep empty boxes, and close the boxes of a zone closed by another zone", () => {
+    const [slide] = deck("@float left {\n@.x{\n@columns 1fr {\nCell");
+    expect(slide.blocks).toEqual([
+      { float: "left", children: [{ classes: ["x"], children: [] }] },
+      { columns: "1fr", children: [{ markdown: "Cell" }] },
+    ]);
+  });
+
+  it("should ignore a box with an invalid class", () => {
+    const [slide] = deck("@.1a{\nText");
+    expect(md(slide)).toBe("Text");
+  });
+});
+
+describe("parseDeck with @class", () => {
+  it("should collect the CSS rules until the braces are balanced", () => {
+    const slides = deck(
+      "@class .yellow-box {\n  border: 10px solid yellow;\n  h3 { color: red; }\n}\nText",
+      "@class .x { color: blue }\nMore",
+    );
+    expect(slides[0].styles).toEqual([
+      ".yellow-box {\n  border: 10px solid yellow;\n  h3 { color: red; }\n}",
+    ]);
+    expect(md(slides[0])).toBe("Text");
+    expect(slides[1].styles).toEqual([...slides[0].styles, ".x { color: blue }"]);
+    expect(md(slides[1])).toBe("More");
+  });
+
+  it("should ignore a @class without {", () => {
+    const [slide] = deck("@class .x\nText");
+    expect(slide.styles).toEqual([]);
     expect(md(slide)).toBe("Text");
   });
 });

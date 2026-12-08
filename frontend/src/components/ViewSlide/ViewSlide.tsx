@@ -23,12 +23,21 @@ export interface ViewSlideProps {
  * Display a markdown slide: the font is shrunk if the content is too big, and the slide
  * only scrolls if it is still too big with the smallest font.
  * The titles `#` and `##` are numbered across the deck, the pragma `@background`
- * defines the background, and `@float left {` … `@}` defines a floating zone (see `deck.ts`).
+ * defines the background, `@float left {` … `@}` defines a floating zone, `@{` … `@}` a box
+ * and `@class` the CSS rules of the slide (see `deck.ts`).
  */
 export function ViewSlide({ className, value, index }: ViewSlideProps) {
-  const { tr, slide, isError, background, resolveUrl, refContent } = useViewSlide(value, index);
+  const { tr, slide, isError, background, scope, styles, resolveUrl, refContent } = useViewSlide(
+    value,
+    index,
+  );
   return (
-    <div className={$.join(className, Styles.viewSlide)} style={{ background }}>
+    <div
+      className={$.join(className, Styles.viewSlide)}
+      style={{ background }}
+      data-slide-scope={scope}
+    >
+      {styles && <style>{styles}</style>}
       <div ref={refContent}>
         {isError && <p className={Styles.error}>{tr.error}</p>}
         {slide && slide.breadcrumb.length > 0 && (

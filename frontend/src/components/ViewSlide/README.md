@@ -107,16 +107,59 @@ and `{` is the `grid-template-columns`, so `2fr 1fr` and `repeat(3, 1fr)` work t
 Each top-level element (paragraph, image, list…) is one cell: separate the cells with blank lines.
 The cells are centered (`place-items: center`), with a gap of `1em`.
 
-#### Rules for the zones (`@float` and `@columns`)
+#### `@{` (boxes)
 
-- A zone can't contain another zone: a new `@float` or `@columns` closes the open zone.
-- A `@}` outside a zone is ignored.
-- A zone that is not closed ends with the slide.
-- A pragma with invalid arguments (`@float center {`, `@columns {`…) is ignored.
+```md
+@.yellow-box.big{
+### Control
+
+- Keeps the current selection
+@}
+```
+
+The lines between `@{` and `@}` form a box: a `<div>` around their content.
+Put CSS classes between `@` and `{`, each one preceded by a dot: `@.class1.class2{`.
+Boxes can be nested, and can contain zones. In a `@columns` zone, a box is **one** cell:
+this is how several paragraphs, titles and lists end up in the same column.
+
+#### `@class`
+
+```md
+@class .yellow-box {
+  box-shadow: 0 .25em .5em #000;
+  border: 10px solid yellow;
+  padding: 1em;
+
+  h3 {
+    margin-top: 0;
+  }
+}
+```
+
+Defines CSS rules, typically for the classes of the boxes. Everything from the selector
+to the `}` that balances the first `{` is CSS (nested rules are allowed); the rule can also
+fit on a single line (`@class .red { color: red }`).
+
+- The rules apply to this slide **and the next ones**, like `@background`.
+  A later definition of the same class wins.
+- They only apply inside the slide: `[data-slide-scope=…] { … }` is wrapped around them
+  (CSS nesting), so `.yellow-box` can't change the rest of the application.
+- Braces are counted naively: a `{` or `}` inside a CSS string or comment breaks the count.
+  A `@class` that is not closed swallows the rest of the slide.
+
+#### Rules for the containers (`@float`, `@columns` and `@{`)
+
+- A `@}` closes the last opened container (zone or box). Outside of any container, it is ignored.
+- A zone can't contain another zone: a new `@float` or `@columns` closes the open zone,
+  and the boxes it contains.
+- The containers that are not closed end with the slide.
+- A zone without content is dropped. An empty box is kept (it can be decorative).
+- A pragma with invalid arguments (`@float center {`, `@columns {`, `@.1a{`…) is ignored.
 
 ## Files
 
 - [`ViewSlide.tsx`](./ViewSlide.tsx): the component.
 - [`hooks.ts`](./hooks.ts): loading of the files and fitting of the font size.
 - [`deck.ts`](./deck.ts): parsing of the markdown (titles, pragmas), tested in [`deck.test.ts`](./deck.test.ts).
-- [`SlideBlocks/`](./SlideBlocks/): display of the zones (`@float`, `@columns`).
+- [`SlideBlocks/`](./SlideBlocks/): display of the tree of blocks; each block (markdown,
+  zone or box) is displayed by [`SlideBlocks/SlideBlock/`](./SlideBlocks/SlideBlock/).

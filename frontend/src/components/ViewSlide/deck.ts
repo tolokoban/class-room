@@ -14,6 +14,12 @@
  * The lines between `@columns 1fr 2fr {` and `@}` form a grid zone: its top-level elements
  * (paragraphs, images, lists…) are the cells of a CSS grid, whose `grid-template-columns`
  * is the arguments of the pragma (`1fr 2fr` here).
+ *
+ * The lines between `@{` (or `@.class1.class2{`) and `@}` form a box: a `<div>` with these
+ * classes. Boxes can be nested, and contain zones.
+ *
+ * The pragma `@class .selector {` … `}` defines CSS rules, scoped to the slide. Like the
+ * background, they apply to this slide and the next ones.
  */
 
 /** URL of a markdown file, for all the languages or per language. */
@@ -33,18 +39,30 @@ export interface BreadcrumbItem {
 
 export type SlideFloat = "left" | "right";
 
-/** A part of the content of a slide, floating or not. */
-export interface SlideBlock {
+/** A part of the content of a slide: some markdown, or a container of other blocks. */
+export type SlideBlock = SlideMarkdown | SlideContainer;
+
+export interface SlideMarkdown {
   /** Markdown content, with numbered titles and without pragmas nor breadcrumb titles. */
   markdown: string;
+}
+
+/**
+ * A zone (pragmas `@float` and `@columns`) or a box (pragma `@{`), closed by `@}`.
+ * Exactly one of `float`, `columns` and `classes` is defined.
+ */
+export interface SlideContainer {
   /** Defined if this block is a floating zone (pragma `@float`). */
   float?: SlideFloat;
   /** Defined if this block is a grid zone (pragma `@columns`): its `grid-template-columns`. */
   columns?: string;
+  /** Defined if this block is a box (pragma `@{` or `@.class1.class2{`): its CSS classes. */
+  classes?: string[];
+  children: SlideBlock[];
 }
 
 /** Kind of zone opened by a pragma and closed by `@}`. */
-type SlideZone = Pick<SlideBlock, "float" | "columns">;
+type SlideZone = Pick<SlideContainer, "float" | "columns">;
 
 export interface ParsedSlide {
   breadcrumb: BreadcrumbItem[];
@@ -52,6 +70,8 @@ export interface ParsedSlide {
   blocks: SlideBlock[];
   /** Layers of the background, from the bottom to the top. Empty if never defined. */
   background: BackgroundLayer[];
+  /** CSS rules of the pragmas `@class`, of this slide and the previous ones, in order. */
+  styles: string[];
 }
 
 export interface SlideFile {
@@ -65,6 +85,8 @@ const RX_PRAGMA = /^@([A-Za-z]+)(.*)$/;
 const RX_FLOAT_START = /^\s+(left|right)\s*\{\s*$/;
 const RX_COLUMNS_START = /^\s+([^{]*[^\s{])\s*\{\s*$/;
 const RX_ZONE_END = /^@\}\s*$/;
+const RX_BOX_START = /^@((?:\.[A-Za-z_-][\w-]*)*)\s*\{\s*$/;
+const RX_BOX_LIKE = /^@[.{]/;
 const RX_TITLE = /^(#{1,2})\s+(.+?)\s*#*\s*$/;
 const RX_COLOR = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 
@@ -75,6 +97,7 @@ interface DeckContext {
   h1Count: number;
   h2Count: number;
   background: BackgroundLayer[];
+  styles: string[];
 }
 
 /**
@@ -82,7 +105,14 @@ interface DeckContext {
  * Caveat: titles are only recognized in the ATX form (`# Title`), not the underlined one.
  */
 export function parseDeck(files: SlideFile[]): ParsedSlide[] {
-  const context: DeckContext = { h1: null, h2: null, h1Count: 0, h2Count: 0, background: [] };
+  const context: DeckContext = {
+    h1: null,
+    h2: null,
+    h1Count: 0,
+    h2Count: 0,
+    background: [],
+    styles: [],
+  };
   return files.map((file) => parseSlide(file, context));
 }
 
@@ -93,7 +123,16 @@ function parseSlide({ url, content }: SlideFile, context: DeckContext): ParsedSl
   /** We are still at the top of the slide, where repeated titles go to the breadcrumb. */
   let leading = true;
   let inFence = false;
+  /** Defined while reading the CSS rules of a pragma `@class`. */
+  let css: CssCollector | undefined = undefined;
   for (const line of content.split(/\r?\n/)) {
+    if (css) {
+      if (css.push(line)) {
+        context.styles = [...context.styles, css.text];
+        css = undefined;
+      }
+      continue;
+    }
     if (RX_FENCE.test(line)) {
       inFence = !inFence;
       leading = false;
@@ -106,12 +145,27 @@ function parseSlide({ url, content }: SlideFile, context: DeckContext): ParsedSl
     }
 
     if (RX_ZONE_END.test(line)) {
-      blocks.endZone();
+      blocks.close();
       continue;
     }
+    const box = RX_BOX_START.exec(line);
+    if (box) {
+      blocks.openBox(box[1].split(".").filter((name) => name.length > 0));
+      continue;
+    }
+    // An invalid box pragma (`@.1a{`, `@.a`…) is ignored.
+    if (RX_BOX_LIKE.test(line)) continue;
+
     const pragma = RX_PRAGMA.exec(line);
     if (pragma) {
       if (pragma[1] === "background") context.background = parseBackground(pragma[2], url);
+      if (pragma[1] === "class" && pragma[2].includes("{")) {
+        css = new CssCollector();
+        if (css.push(pragma[2])) {
+          context.styles = [...context.styles, css.text];
+          css = undefined;
+        }
+      }
       if (pragma[1] === "float") {
         const float = RX_FLOAT_START.exec(pragma[2]);
         if (float) blocks.startZone({ float: float[1] as SlideFloat });
@@ -140,18 +194,52 @@ function parseSlide({ url, content }: SlideFile, context: DeckContext): ParsedSl
     if (line.trim() !== "") leading = false;
     blocks.push(line);
   }
-  return { breadcrumb, blocks: blocks.build(), background: context.background };
+  // A `@class` that is not closed ends with the slide.
+  if (css) context.styles = [...context.styles, css.text];
+  return {
+    breadcrumb,
+    blocks: blocks.build(),
+    background: context.background,
+    styles: context.styles,
+  };
 }
 
 /**
- * Accumulate the lines of a slide into blocks, split by the zones (`@float`, `@columns`).
- * Caveat: zones cannot be nested: a zone pragma inside a zone closes it and opens a new one.
- * A `@}` outside a zone is ignored, and a zone that is not closed ends with the slide.
+ * Accumulate the lines of the CSS rules of a pragma `@class`, until its braces are balanced.
+ * Caveat: braces are counted naively, even inside strings and comments.
+ */
+class CssCollector {
+  private readonly lines: string[] = [];
+  private depth = 0;
+
+  /** @returns `true` when the rules are complete. */
+  push(line: string): boolean {
+    this.lines.push(line);
+    for (const char of line) {
+      if (char === "{") this.depth++;
+      else if (char === "}") this.depth--;
+    }
+    return this.depth <= 0;
+  }
+
+  get text(): string {
+    return this.lines.join("\n").trim();
+  }
+}
+
+/**
+ * Accumulate the lines of a slide into a tree of blocks, split by the zones (`@float`,
+ * `@columns`) and the boxes (`@{`).
+ * Caveat: zones cannot be nested: a zone pragma inside a zone closes it (and the boxes it
+ * contains) and opens a new one. Boxes can be nested, and a box can contain a zone.
+ * A `@}` closes the last opened container: outside of any container, it is ignored.
+ * The containers that are not closed end with the slide. Zones without content are dropped.
  */
 class BlocksBuilder {
-  private readonly blocks: SlideBlock[] = [];
+  private readonly root: SlideBlock[] = [];
+  /** Opened containers, from the outermost to the innermost. */
+  private stack: SlideContainer[] = [];
   private lines: string[] = [];
-  private zone: SlideZone | undefined = undefined;
 
   push(line: string) {
     this.lines.push(line);
@@ -159,30 +247,57 @@ class BlocksBuilder {
 
   startZone(zone: SlideZone) {
     this.flush();
-    this.zone = zone;
+    const index = this.stack.findIndex(isZone);
+    if (index >= 0) this.stack = this.stack.slice(0, index);
+    this.open({ ...zone, children: [] });
   }
 
-  endZone() {
-    if (!this.zone) return;
+  openBox(classes: string[]) {
+    this.flush();
+    this.open({ classes, children: [] });
+  }
+
+  close() {
+    if (this.stack.length === 0) return;
 
     this.flush();
-    this.zone = undefined;
+    this.stack.pop();
   }
 
-  /** @returns The blocks with content, the current one included. */
+  /** @returns The tree of blocks with content. */
   build(): SlideBlock[] {
     this.flush();
-    return this.blocks;
+    return prune(this.root);
   }
 
-  /** Close the current block, and drop it if it has no content. */
+  private get children(): SlideBlock[] {
+    return this.stack[this.stack.length - 1]?.children ?? this.root;
+  }
+
+  private open(container: SlideContainer) {
+    this.children.push(container);
+    this.stack.push(container);
+  }
+
+  /** Close the current markdown block, and drop it if it has no content. */
   private flush() {
     const markdown = this.lines.join("\n").trim();
     this.lines = [];
     if (markdown === "") return;
 
-    this.blocks.push({ markdown, ...this.zone });
+    this.children.push({ markdown });
   }
+}
+
+function isZone(block: SlideBlock): boolean {
+  return "children" in block && block.classes === undefined;
+}
+
+/** @returns The blocks without the zones that have no content (even nested). */
+function prune(blocks: SlideBlock[]): SlideBlock[] {
+  return blocks
+    .map((block) => ("children" in block ? { ...block, children: prune(block.children) } : block))
+    .filter((block) => !isZone(block) || ("children" in block && block.children.length > 0));
 }
 
 /**

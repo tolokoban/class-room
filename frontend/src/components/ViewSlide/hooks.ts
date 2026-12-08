@@ -29,6 +29,7 @@ export function useViewSlide(value: SlideSource[], index: number) {
     staleTime: Infinity,
   });
   const contents = query.data;
+  const scope = React.useId();
   const slide = React.useMemo(
     () =>
       contents
@@ -43,10 +44,24 @@ export function useViewSlide(value: SlideSource[], index: number) {
     slide,
     isError: query.isError,
     background: slide ? backgroundToCss(slide.background) : undefined,
+    /** Value of the attribute `data-slide-scope` of the root element. */
+    scope,
+    styles: slide ? scopeStyles(slide.styles, scope) : undefined,
     /** Relative URLs of the content (images, links) are relative to the markdown file. */
     resolveUrl: (url: string) => resolveUrl(url, urls[last]),
     refContent: useFitFontSize(slide),
   };
+}
+
+/**
+ * @returns The CSS rules of the pragmas `@class`, nested in the selector of the element
+ * whose attribute `data-slide-scope` is `scope`, or `undefined` if there is none.
+ * Caveat: the rules are not checked: a missing brace can break the following ones.
+ */
+function scopeStyles(styles: string[], scope: string): string | undefined {
+  if (styles.length === 0) return undefined;
+
+  return `[data-slide-scope=${JSON.stringify(scope)}] {\n${styles.join("\n")}\n}`;
 }
 
 async function loadText(url: string): Promise<string> {
@@ -86,7 +101,10 @@ function useFitFontSize(content: unknown) {
     };
     fit();
     const observer = new ResizeObserver(fit);
-    observer.observe(element);
+    // Observe the border box: the padding is in `em`, so the content box changes with
+    // the font size set by `fit()`, which would trigger the observer again in a loop
+    // ("ResizeObserver loop completed with undelivered notifications").
+    observer.observe(element, { box: "border-box" });
     // The event "load" does not bubble: it must be captured.
     element.addEventListener("load", fit, true);
     return () => {

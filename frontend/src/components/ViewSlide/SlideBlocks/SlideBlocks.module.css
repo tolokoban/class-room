@@ -1,33 +1,4 @@
 section.slideBlocks {
   /* The floats stay inside the content, which is also the context the text flows around. */
   display: flow-root;
-
-  /* Floating zones (pragma `@float`). */
-  > div[data-float] {
-    max-width: 50%;
-    margin-bottom: 0.5em;
-  }
-
-  > div[data-float="left"] {
-    float: left;
-    margin-right: 1em;
-  }
-
-  > div[data-float="right"] {
-    float: right;
-    margin-left: 1em;
-  }
-
-  /* Grid zones (pragma `@columns`): `grid-template-columns` is set inline. */
-  > div[data-columns] {
-    display: grid;
-    place-items: center;
-    gap: 1em;
-    margin: 0.5em 0;
-
-    /* The top-level elements of the markdown are the cells of the grid. */
-    > div {
-      display: contents;
-    }
-  }
 }
