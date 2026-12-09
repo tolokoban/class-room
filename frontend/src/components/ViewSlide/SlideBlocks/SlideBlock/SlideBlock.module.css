@@ -1,0 +1,34 @@
+/* Floating zones (pragma `@float`). */
+div.float {
+  max-width: 50%;
+  margin-bottom: 0.5em;
+
+  &[data-float="left"] {
+    float: left;
+    margin-right: 1em;
+  }
+
+  &[data-float="right"] {
+    float: right;
+    margin-left: 1em;
+  }
+}
+
+/* Grid zones (pragma `@columns`): `grid-template-columns` is set inline. */
+div.columns {
+  display: grid;
+  place-items: center;
+  gap: 1em;
+  margin: 0.5em 0;
+
+  /* The top-level elements of the markdown are the cells of the grid; a box is one cell. */
+  > div.markdown {
+    display: contents;
+  }
+}
+
+/* Boxes (pragma `@{`): their look comes from the classes defined with `@class`. */
+div.box {
+  /* The floats stay inside the box. */
+  display: flow-root;
+}
