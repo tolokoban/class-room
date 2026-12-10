@@ -21,6 +21,13 @@ export function useMultiLayout(page: number) {
   const goToPage = usePageNavigation();
   // Only the pages of exercises have results.
   const results = useResultsMenu(teacher && PAGES[page - 1]?.kind === "exercises", page);
+  const canNavigate = teacher || isTemporaryAccessMode();
+  const goToPageInRange = (target: number) => {
+    if (target < 1 || target > PAGES.length || target === page) return;
+
+    goToPage(target);
+  };
+  useKeyboardNavigation(canNavigate, page, goToPageInRange);
   return {
     tr,
     ref,
@@ -28,17 +35,61 @@ export function useMultiLayout(page: number) {
     showResults: results.show,
     /** Must be rendered inside the layout, to be visible in fullscreen mode. */
     resultsDialog: results.element,
-    canNavigate: teacher || isTemporaryAccessMode(),
-    goToPage: (target: number) => {
-      if (target < 1 || target > PAGES.length || target === page) return;
-
-      goToPage(target);
-    },
+    canNavigate,
+    goToPage: goToPageInRange,
     toggleFullscreen: () => {
       if (isFullscreen()) void exitFullscreen();
       else if (ref.current) void enterFullscreen(ref.current);
     },
   };
+}
+
+/**
+ * Goes to the previous page with the left arrow, and to the next one with the right arrow or space.
+ * - Ignored when `enabled` is false, when a modifier key is pressed (the exercises use
+ *   Ctrl/Shift + arrows), when the focus is in an editable field, or when a modal dialog is open.
+ * - `goToPage` is read through a ref, so the listener is not re-registered at every render.
+ */
+function useKeyboardNavigation(enabled: boolean, page: number, goToPage: (target: number) => void) {
+  const refGoToPage = React.useRef(goToPage);
+  refGoToPage.current = goToPage;
+  React.useEffect(() => {
+    if (!enabled) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat) return;
+      if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      if (isEditable(event.target) || document.querySelector("dialog[open]")) return;
+
+      const delta = getPageDelta(event.key);
+      if (delta === 0) return;
+
+      event.preventDefault();
+      refGoToPage.current(page + delta);
+    };
+    globalThis.addEventListener("keydown", handleKeyDown);
+    return () => globalThis.removeEventListener("keydown", handleKeyDown);
+  }, [enabled, page]);
+}
+
+/**
+ * @returns -1 for the left arrow, +1 for the right arrow and space, 0 for any other key.
+ */
+function getPageDelta(key: string): number {
+  if (key === "ArrowLeft") return -1;
+  if (key === "ArrowRight" || key === " ") return +1;
+  return 0;
+}
+
+/**
+ * @returns `true` if `target` is a text field or an editable element,
+ * where the arrows and space must keep their usual behaviour.
+ */
+function isEditable(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+
+  return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
 /**

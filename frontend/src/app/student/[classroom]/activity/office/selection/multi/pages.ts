@@ -34,10 +34,10 @@ export const PAGES: MultiPage[] = [
     kind: "exercises",
     exercises: [
       "ctrlTwo",
-      "ctrlThree",
-      "ctrlFour",
       "shiftSmall",
+      "ctrlThree",
       "shiftMedium",
+      "ctrlFour",
       "shiftLarge",
       "holeOne",
       "holeTwo",
