@@ -19,8 +19,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const user = State.user.useValue();
   const userPending = State.userPending.useValue();
   const classroom = useRouteParamAsString("classroom");
+  const route = useRouteContext()?.route;
   // The page of a temporary access is displayed even if nobody is connected.
-  const isPublicPage = useRouteContext()?.route === "/access/[access]";
+  const isPublicPage = route === "/access/[access]";
+
+  // The screen sharing seen by a student fills the whole tab: no header, no login.
+  if (route === "/screen/[room]") return <>{children}</>;
 
   return (
     <div className={Styles.layout}>

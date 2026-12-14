@@ -16,6 +16,12 @@ const EN: typeof FR = {
   all20402: "This class room does not exist.",
   all20403: "You are not the owner of this class room.",
   all20404: "Database error while deleting the class room.",
+  all20501: "Invalid input.",
+  all20502: "This class room does not exist.",
+  all20503: "You are not the owner of this class room.",
+  all20504: "Database error while sharing the screen.",
+  all20601: "Invalid input.",
+  all20602: "This class room does not exist.",
 
   // activity/result-set
   all30101: "Invalid input.",

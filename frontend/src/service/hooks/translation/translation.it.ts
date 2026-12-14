@@ -16,6 +16,12 @@ const IT: typeof FR = {
   all20402: "Questa classe non esiste.",
   all20403: "Non sei il proprietario di questa classe.",
   all20404: "Errore del database durante l'eliminazione della classe.",
+  all20501: "Dati non validi.",
+  all20502: "Questa classe non esiste.",
+  all20503: "Non sei il proprietario di questa classe.",
+  all20504: "Errore del database durante la condivisione dello schermo.",
+  all20601: "Dati non validi.",
+  all20602: "Questa classe non esiste.",
 
   // activity/result-set
   all30101: "Dati non validi.",

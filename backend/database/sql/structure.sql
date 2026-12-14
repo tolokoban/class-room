@@ -39,6 +39,11 @@ CREATE TABLE `classroom_class` (
   `activity` VARCHAR(255) DEFAULT NULL,
   -- Maximum number of students that can join this class room at the same time (see table `seat`).
   `max_students` integer NOT NULL DEFAULT 24,
+  -- Room of the signaling server (https://signal.tolokoban.org) where the teacher shares their screen,
+  -- or NULL if there is no screen sharing (see `class/screen-set` and `class/screen-get`).
+  `screen` VARCHAR(64) DEFAULT NULL,
+  -- Last time (Unix timestamp in seconds) the teacher confirmed that the screen sharing is still alive.
+  `screen_heartbeat` integer DEFAULT NULL,
   UNIQUE (`code`)
 );
 ALTER TABLE `classroom_class` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;

@@ -14,6 +14,12 @@ const FR = {
   all20402: "Cette classe n'existe pas.",
   all20403: "Vous n'êtes pas le propriétaire de cette classe.",
   all20404: "Erreur de base de données lors de la suppression de la classe.",
+  all20501: "Données invalides.",
+  all20502: "Cette classe n'existe pas.",
+  all20503: "Vous n'êtes pas le propriétaire de cette classe.",
+  all20504: "Erreur de base de données lors du partage d'écran.",
+  all20601: "Données invalides.",
+  all20602: "Cette classe n'existe pas.",
 
   // activity/result-set
   all30101: "Données invalides.",

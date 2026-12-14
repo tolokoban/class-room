@@ -12,7 +12,7 @@
 <g id="classroom_role" class="node">
 <title>classroom_role</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="365.57" cy="-4620.09" rx="319.72" ry="123.99"/>
-<polygon fill="#1da54a" stroke="transparent" points="141.57,-4648.09 141.57,-4705.09 589.57,-4705.09 589.57,-4648.09 141.57,-4648.09"/>
+<polygon fill="#a73cdd" stroke="transparent" points="141.57,-4648.09 141.57,-4705.09 589.57,-4705.09 589.57,-4648.09 141.57,-4648.09"/>
 <polygon fill="none" stroke="#29235c" points="141.57,-4648.09 141.57,-4705.09 589.57,-4705.09 589.57,-4648.09 141.57,-4648.09"/>
 <text text-anchor="start" x="152.57" y="-4669.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_role &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="141.57,-4591.09 141.57,-4648.09 589.57,-4648.09 589.57,-4591.09 141.57,-4591.09"/>
@@ -32,7 +32,7 @@
 <g id="classroom_user_role" class="node">
 <title>classroom_user_role</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="1153.23" cy="-4620.09" rx="386.16" ry="123.99"/>
-<polygon fill="#4a1da5" stroke="transparent" points="882.23,-4648.09 882.23,-4705.09 1424.23,-4705.09 1424.23,-4648.09 882.23,-4648.09"/>
+<polygon fill="#1da54a" stroke="transparent" points="882.23,-4648.09 882.23,-4705.09 1424.23,-4705.09 1424.23,-4648.09 882.23,-4648.09"/>
 <polygon fill="none" stroke="#29235c" points="882.23,-4648.09 882.23,-4705.09 1424.23,-4705.09 1424.23,-4648.09 882.23,-4648.09"/>
 <text text-anchor="start" x="893.23" y="-4669.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_user_role &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="882.23,-4591.09 882.23,-4648.09 1424.23,-4648.09 1424.23,-4591.09 882.23,-4591.09"/>
@@ -55,8 +55,8 @@
 <!-- classroom_role&#45;&gt;classroom_user_role -->
 <g id="edge4" class="edge">
 <title>classroom_role:e&#45;&gt;classroom_user_role:w</title>
-<path fill="none" stroke="#1da54a" stroke-width="3" d="M590.57,-4619.09C718.74,-4619.09 748.07,-4565.05 871.03,-4562.2"/>
-<polygon fill="#1da54a" stroke="#1da54a" stroke-width="3" points="871.27,-4565.7 881.23,-4562.09 871.19,-4558.7 871.27,-4565.7"/>
+<path fill="none" stroke="#a73cdd" stroke-width="3" d="M590.57,-4619.09C718.74,-4619.09 748.07,-4565.05 871.03,-4562.2"/>
+<polygon fill="#a73cdd" stroke="#a73cdd" stroke-width="3" points="871.27,-4565.7 881.23,-4562.09 871.19,-4558.7 871.27,-4565.7"/>
 <text text-anchor="middle" x="873.23" y="-4536.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="580.07" y="-4593.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -64,7 +64,7 @@
 <g id="classroom_user" class="node">
 <title>classroom_user</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="365.57" cy="-2769.09" rx="365.65" ry="244.82"/>
-<polygon fill="#dd3ca7" stroke="transparent" points="109.57,-2883.09 109.57,-2940.09 622.57,-2940.09 622.57,-2883.09 109.57,-2883.09"/>
+<polygon fill="#a5a51d" stroke="transparent" points="109.57,-2883.09 109.57,-2940.09 622.57,-2940.09 622.57,-2883.09 109.57,-2883.09"/>
 <polygon fill="none" stroke="#29235c" points="109.57,-2883.09 109.57,-2940.09 622.57,-2940.09 622.57,-2883.09 109.57,-2883.09"/>
 <text text-anchor="start" x="149.07" y="-2904.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_user &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="109.57,-2826.09 109.57,-2883.09 622.57,-2883.09 622.57,-2826.09 109.57,-2826.09"/>
@@ -102,18 +102,18 @@
 <!-- classroom_user&#45;&gt;classroom_user_role -->
 <g id="edge2" class="edge">
 <title>classroom_user:e&#45;&gt;classroom_user_role:w</title>
-<path fill="none" stroke="#dd3ca7" stroke-width="3" d="M623.57,-2855.09C805.05,-2855.09 697.95,-4314.32 767.15,-4482.09 796,-4552.05 801.53,-4613.34 870.99,-4618.71"/>
-<polygon fill="#dd3ca7" stroke="#dd3ca7" stroke-width="3" points="871.11,-4622.21 881.23,-4619.09 871.37,-4615.22 871.11,-4622.21"/>
+<path fill="none" stroke="#a5a51d" stroke-width="3" d="M623.57,-2855.09C805.05,-2855.09 697.95,-4314.32 767.15,-4482.09 796,-4552.05 801.53,-4613.34 870.99,-4618.71"/>
+<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="871.11,-4622.21 881.23,-4619.09 871.37,-4615.22 871.11,-4622.21"/>
 <text text-anchor="middle" x="873.23" y="-4593.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="613.07" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
 <!-- classroom_class -->
 <g id="classroom_class" class="node">
 <title>classroom_class</title>
-<ellipse fill="none" stroke="black" stroke-width="0" cx="1153.23" cy="-2712.09" rx="333.09" ry="325.04"/>
-<polygon fill="#3cdda7" stroke="transparent" points="920.23,-2883.09 920.23,-2940.09 1387.23,-2940.09 1387.23,-2883.09 920.23,-2883.09"/>
+<ellipse fill="none" stroke="black" stroke-width="0" cx="1153.23" cy="-2655.09" rx="333.09" ry="405.76"/>
+<polygon fill="#1d4aa5" stroke="transparent" points="920.23,-2883.09 920.23,-2940.09 1387.23,-2940.09 1387.23,-2883.09 920.23,-2883.09"/>
 <polygon fill="none" stroke="#29235c" points="920.23,-2883.09 920.23,-2940.09 1387.23,-2940.09 1387.23,-2883.09 920.23,-2883.09"/>
-<text text-anchor="start" x="931.23" y="-2904.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#000000"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_class &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<text text-anchor="start" x="931.23" y="-2904.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_class &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="920.23,-2826.09 920.23,-2883.09 1387.23,-2883.09 1387.23,-2826.09 920.23,-2826.09"/>
 <polygon fill="none" stroke="#29235c" points="920.23,-2826.09 920.23,-2883.09 1387.23,-2883.09 1387.23,-2826.09 920.23,-2826.09"/>
 <text text-anchor="start" x="931.23" y="-2847.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
@@ -153,14 +153,22 @@
 <text text-anchor="start" x="1205.23" y="-2505.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">integer</text>
 <text text-anchor="start" x="1320.23" y="-2505.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
 <text text-anchor="start" x="1331.23" y="-2505.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="none" stroke="#29235c" stroke-width="2" points="918.73,-2483.09 918.73,-2941.09 1387.73,-2941.09 1387.73,-2483.09 918.73,-2483.09"/>
+<polygon fill="#e7e2dd" stroke="transparent" points="920.23,-2427.09 920.23,-2484.09 1387.23,-2484.09 1387.23,-2427.09 920.23,-2427.09"/>
+<polygon fill="none" stroke="#29235c" points="920.23,-2427.09 920.23,-2484.09 1387.23,-2484.09 1387.23,-2427.09 920.23,-2427.09"/>
+<text text-anchor="start" x="931.23" y="-2447.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">screen &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1155.23" y="-2448.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(64)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="920.23,-2370.09 920.23,-2427.09 1387.23,-2427.09 1387.23,-2370.09 920.23,-2370.09"/>
+<polygon fill="none" stroke="#29235c" points="920.23,-2370.09 920.23,-2427.09 1387.23,-2427.09 1387.23,-2370.09 920.23,-2370.09"/>
+<text text-anchor="start" x="931.23" y="-2390.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">screen_heartbeat &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1261.23" y="-2391.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">integer</text>
+<polygon fill="none" stroke="#29235c" stroke-width="2" points="918.73,-2369.09 918.73,-2941.09 1387.73,-2941.09 1387.73,-2369.09 918.73,-2369.09"/>
 </g>
 <!-- classroom_user&#45;&gt;classroom_class -->
 <!-- classroom_user&#45;&gt;classroom_class -->
 <g id="edge6" class="edge">
 <title>classroom_user:e&#45;&gt;classroom_class:w</title>
-<path fill="none" stroke="#dd3ca7" stroke-width="3" d="M623.57,-2855.09C753.87,-2855.09 783.86,-2801.05 908.86,-2798.2"/>
-<polygon fill="#dd3ca7" stroke="#dd3ca7" stroke-width="3" points="909.27,-2801.7 919.23,-2798.09 909.19,-2794.7 909.27,-2801.7"/>
+<path fill="none" stroke="#a5a51d" stroke-width="3" d="M623.57,-2855.09C753.87,-2855.09 783.86,-2801.05 908.86,-2798.2"/>
+<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="909.27,-2801.7 919.23,-2798.09 909.19,-2794.7 909.27,-2801.7"/>
 <text text-anchor="middle" x="911.23" y="-2772.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="634.07" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -168,7 +176,7 @@
 <g id="classroom_folder" class="node">
 <title>classroom_folder</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="1153.23" cy="-3722.09" rx="345.55" ry="244.82"/>
-<polygon fill="#a54a1d" stroke="transparent" points="911.23,-3836.09 911.23,-3893.09 1396.23,-3893.09 1396.23,-3836.09 911.23,-3836.09"/>
+<polygon fill="#dd3c3c" stroke="transparent" points="911.23,-3836.09 911.23,-3893.09 1396.23,-3893.09 1396.23,-3836.09 911.23,-3836.09"/>
 <polygon fill="none" stroke="#29235c" points="911.23,-3836.09 911.23,-3893.09 1396.23,-3893.09 1396.23,-3836.09 911.23,-3836.09"/>
 <text text-anchor="start" x="922.23" y="-3857.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_folder &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="911.23,-3779.09 911.23,-3836.09 1396.23,-3836.09 1396.23,-3779.09 911.23,-3779.09"/>
@@ -204,8 +212,8 @@
 <!-- classroom_user&#45;&gt;classroom_folder -->
 <g id="edge12" class="edge">
 <title>classroom_user:e&#45;&gt;classroom_folder:w</title>
-<path fill="none" stroke="#dd3ca7" stroke-width="3" d="M623.57,-2855.09C829.16,-2855.09 705.45,-3721.58 900.1,-3750.35"/>
-<polygon fill="#dd3ca7" stroke="#dd3ca7" stroke-width="3" points="900,-3753.86 910.23,-3751.09 900.51,-3746.87 900,-3753.86"/>
+<path fill="none" stroke="#a5a51d" stroke-width="3" d="M623.57,-2855.09C829.16,-2855.09 705.45,-3721.58 900.1,-3750.35"/>
+<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="900,-3753.86 910.23,-3751.09 900.51,-3746.87 900,-3753.86"/>
 <text text-anchor="middle" x="902.23" y="-3725.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="613.07" y="-2864.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -213,7 +221,7 @@
 <g id="classroom_folder_upload" class="node">
 <title>classroom_folder_upload</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="3112.5" cy="-4173.09" rx="444.54" ry="405.76"/>
-<polygon fill="#a51d4a" stroke="transparent" points="2800.5,-4401.09 2800.5,-4458.09 3425.5,-4458.09 3425.5,-4401.09 2800.5,-4401.09"/>
+<polygon fill="#a54a1d" stroke="transparent" points="2800.5,-4401.09 2800.5,-4458.09 3425.5,-4458.09 3425.5,-4401.09 2800.5,-4401.09"/>
 <polygon fill="none" stroke="#29235c" points="2800.5,-4401.09 2800.5,-4458.09 3425.5,-4458.09 3425.5,-4401.09 2800.5,-4401.09"/>
 <text text-anchor="start" x="2811.5" y="-4422.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_folder_upload &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="2800.5,-4344.09 2800.5,-4401.09 3425.5,-4401.09 3425.5,-4344.09 2800.5,-4344.09"/>
@@ -271,8 +279,8 @@
 <!-- classroom_user&#45;&gt;classroom_folder_upload -->
 <g id="edge22" class="edge">
 <title>classroom_user:e&#45;&gt;classroom_folder_upload:w</title>
-<path fill="none" stroke="#dd3ca7" stroke-width="3" d="M623.57,-2855.09C836.17,-2855.09 683.59,-1142.58 767.15,-947.09 978.19,-453.36 1084.82,-267.54 1575.31,-49.09 1680.96,-2.03 2533.5,31.79 2616.17,-49.09 2648.68,-80.89 2650.4,-1640.64 2652.17,-1686.09 2663.44,-1975.12 2510.47,-4261.58 2789.39,-4315.13"/>
-<polygon fill="#dd3ca7" stroke="#dd3ca7" stroke-width="3" points="2789.21,-4318.63 2799.5,-4316.09 2789.87,-4311.66 2789.21,-4318.63"/>
+<path fill="none" stroke="#a5a51d" stroke-width="3" d="M623.57,-2855.09C836.17,-2855.09 683.59,-1142.58 767.15,-947.09 978.19,-453.36 1084.82,-267.54 1575.31,-49.09 1680.96,-2.03 2533.5,31.79 2616.17,-49.09 2648.68,-80.89 2650.4,-1640.64 2652.17,-1686.09 2663.44,-1975.12 2510.47,-4261.58 2789.39,-4315.13"/>
+<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="2789.21,-4318.63 2799.5,-4316.09 2789.87,-4311.66 2789.21,-4318.63"/>
 <text text-anchor="middle" x="2791.5" y="-4290.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="634.07" y="-2864.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -280,7 +288,7 @@
 <g id="classroom_written" class="node">
 <title>classroom_written</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="1153.23" cy="-1281.09" rx="362.08" ry="325.04"/>
-<polygon fill="#a5a51d" stroke="transparent" points="899.23,-1452.09 899.23,-1509.09 1407.23,-1509.09 1407.23,-1452.09 899.23,-1452.09"/>
+<polygon fill="#a51d4a" stroke="transparent" points="899.23,-1452.09 899.23,-1509.09 1407.23,-1509.09 1407.23,-1452.09 899.23,-1452.09"/>
 <polygon fill="none" stroke="#29235c" points="899.23,-1452.09 899.23,-1509.09 1407.23,-1509.09 1407.23,-1452.09 899.23,-1452.09"/>
 <text text-anchor="start" x="910.23" y="-1473.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_written &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="899.23,-1395.09 899.23,-1452.09 1407.23,-1452.09 1407.23,-1395.09 899.23,-1395.09"/>
@@ -330,71 +338,71 @@
 <!-- classroom_user&#45;&gt;classroom_written -->
 <g id="edge34" class="edge">
 <title>classroom_user:e&#45;&gt;classroom_written:w</title>
-<path fill="none" stroke="#dd3ca7" stroke-width="3" d="M623.57,-2855.09C862.38,-2855.09 715.67,-2023.28 767.15,-1790.09 808.83,-1601.27 705.17,-1375.19 888.13,-1367.3"/>
-<polygon fill="#dd3ca7" stroke="#dd3ca7" stroke-width="3" points="888.3,-1370.8 898.23,-1367.09 888.16,-1363.8 888.3,-1370.8"/>
+<path fill="none" stroke="#a5a51d" stroke-width="3" d="M623.57,-2855.09C758.19,-2855.09 730.6,-1781.65 767.15,-1652.09 804.04,-1521.31 761.1,-1374.73 887.96,-1367.38"/>
+<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="888.33,-1370.87 898.23,-1367.09 888.13,-1363.87 888.33,-1370.87"/>
 <text text-anchor="middle" x="890.23" y="-1341.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="613.07" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
 <!-- classroom_access -->
 <g id="classroom_access" class="node">
 <title>classroom_access</title>
-<ellipse fill="none" stroke="black" stroke-width="0" cx="1153.23" cy="-2084.09" rx="365.65" ry="284.93"/>
-<polygon fill="#1d4aa5" stroke="transparent" points="897.23,-2226.09 897.23,-2283.09 1410.23,-2283.09 1410.23,-2226.09 897.23,-2226.09"/>
-<polygon fill="none" stroke="#29235c" points="897.23,-2226.09 897.23,-2283.09 1410.23,-2283.09 1410.23,-2226.09 897.23,-2226.09"/>
-<text text-anchor="start" x="916.73" y="-2247.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_access &#160;&#160;&#160;&#160;&#160;&#160;</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-2169.09 897.23,-2226.09 1410.23,-2226.09 1410.23,-2169.09 897.23,-2169.09"/>
-<polygon fill="none" stroke="#29235c" points="897.23,-2169.09 897.23,-2226.09 1410.23,-2226.09 1410.23,-2169.09 897.23,-2169.09"/>
-<text text-anchor="start" x="908.23" y="-2190.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
-<text text-anchor="start" x="943.23" y="-2190.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1178.23" y="-2190.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(32)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-2112.09 897.23,-2169.09 1410.23,-2169.09 1410.23,-2112.09 897.23,-2112.09"/>
-<polygon fill="none" stroke="#29235c" points="897.23,-2112.09 897.23,-2169.09 1410.23,-2169.09 1410.23,-2112.09 897.23,-2112.09"/>
-<text text-anchor="start" x="908.23" y="-2132.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">user &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1228.23" y="-2133.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">integer</text>
-<text text-anchor="start" x="1343.23" y="-2133.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1354.23" y="-2133.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-2055.09 897.23,-2112.09 1410.23,-2112.09 1410.23,-2055.09 897.23,-2055.09"/>
-<polygon fill="none" stroke="#29235c" points="897.23,-2055.09 897.23,-2112.09 1410.23,-2112.09 1410.23,-2055.09 897.23,-2055.09"/>
-<text text-anchor="start" x="908.23" y="-2075.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">title &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1102.23" y="-2076.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(255)</text>
-<text text-anchor="start" x="1343.23" y="-2076.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1354.23" y="-2076.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1998.09 897.23,-2055.09 1410.23,-2055.09 1410.23,-1998.09 897.23,-1998.09"/>
-<polygon fill="none" stroke="#29235c" points="897.23,-1998.09 897.23,-2055.09 1410.23,-2055.09 1410.23,-1998.09 897.23,-1998.09"/>
-<text text-anchor="start" x="908.23" y="-2018.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">activity &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1102.23" y="-2019.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(255)</text>
-<text text-anchor="start" x="1343.23" y="-2019.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1354.23" y="-2019.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1941.09 897.23,-1998.09 1410.23,-1998.09 1410.23,-1941.09 897.23,-1941.09"/>
-<polygon fill="none" stroke="#29235c" points="897.23,-1941.09 897.23,-1998.09 1410.23,-1998.09 1410.23,-1941.09 897.23,-1941.09"/>
-<text text-anchor="start" x="908.23" y="-1961.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">password &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1102.23" y="-1962.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(255)</text>
-<text text-anchor="start" x="1343.23" y="-1962.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1354.23" y="-1962.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1884.09 897.23,-1941.09 1410.23,-1941.09 1410.23,-1884.09 897.23,-1884.09"/>
-<polygon fill="none" stroke="#29235c" points="897.23,-1884.09 897.23,-1941.09 1410.23,-1941.09 1410.23,-1884.09 897.23,-1884.09"/>
-<text text-anchor="start" x="908.23" y="-1904.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">expiration &#160;&#160;&#160;</text>
-<text text-anchor="start" x="1233.23" y="-1905.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">BIGINT</text>
-<text text-anchor="start" x="1343.23" y="-1905.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
-<text text-anchor="start" x="1354.23" y="-1905.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
-<polygon fill="none" stroke="#29235c" stroke-width="2" points="895.73,-1883.59 895.73,-2284.59 1410.73,-2284.59 1410.73,-1883.59 895.73,-1883.59"/>
+<ellipse fill="none" stroke="black" stroke-width="0" cx="1153.23" cy="-1946.09" rx="365.65" ry="284.93"/>
+<polygon fill="#3cdda7" stroke="transparent" points="897.23,-2088.09 897.23,-2145.09 1410.23,-2145.09 1410.23,-2088.09 897.23,-2088.09"/>
+<polygon fill="none" stroke="#29235c" points="897.23,-2088.09 897.23,-2145.09 1410.23,-2145.09 1410.23,-2088.09 897.23,-2088.09"/>
+<text text-anchor="start" x="916.73" y="-2109.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#000000"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_access &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-2031.09 897.23,-2088.09 1410.23,-2088.09 1410.23,-2031.09 897.23,-2031.09"/>
+<polygon fill="none" stroke="#29235c" points="897.23,-2031.09 897.23,-2088.09 1410.23,-2088.09 1410.23,-2031.09 897.23,-2031.09"/>
+<text text-anchor="start" x="908.23" y="-2052.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
+<text text-anchor="start" x="943.23" y="-2052.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1178.23" y="-2052.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(32)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1974.09 897.23,-2031.09 1410.23,-2031.09 1410.23,-1974.09 897.23,-1974.09"/>
+<polygon fill="none" stroke="#29235c" points="897.23,-1974.09 897.23,-2031.09 1410.23,-2031.09 1410.23,-1974.09 897.23,-1974.09"/>
+<text text-anchor="start" x="908.23" y="-1994.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">user &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1228.23" y="-1995.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">integer</text>
+<text text-anchor="start" x="1343.23" y="-1995.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1354.23" y="-1995.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1917.09 897.23,-1974.09 1410.23,-1974.09 1410.23,-1917.09 897.23,-1917.09"/>
+<polygon fill="none" stroke="#29235c" points="897.23,-1917.09 897.23,-1974.09 1410.23,-1974.09 1410.23,-1917.09 897.23,-1917.09"/>
+<text text-anchor="start" x="908.23" y="-1937.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">title &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1102.23" y="-1938.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(255)</text>
+<text text-anchor="start" x="1343.23" y="-1938.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1354.23" y="-1938.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1860.09 897.23,-1917.09 1410.23,-1917.09 1410.23,-1860.09 897.23,-1860.09"/>
+<polygon fill="none" stroke="#29235c" points="897.23,-1860.09 897.23,-1917.09 1410.23,-1917.09 1410.23,-1860.09 897.23,-1860.09"/>
+<text text-anchor="start" x="908.23" y="-1880.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">activity &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1102.23" y="-1881.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(255)</text>
+<text text-anchor="start" x="1343.23" y="-1881.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1354.23" y="-1881.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1803.09 897.23,-1860.09 1410.23,-1860.09 1410.23,-1803.09 897.23,-1803.09"/>
+<polygon fill="none" stroke="#29235c" points="897.23,-1803.09 897.23,-1860.09 1410.23,-1860.09 1410.23,-1803.09 897.23,-1803.09"/>
+<text text-anchor="start" x="908.23" y="-1823.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">password &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1102.23" y="-1824.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">VARCHAR(255)</text>
+<text text-anchor="start" x="1343.23" y="-1824.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1354.23" y="-1824.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="#e7e2dd" stroke="transparent" points="897.23,-1746.09 897.23,-1803.09 1410.23,-1803.09 1410.23,-1746.09 897.23,-1746.09"/>
+<polygon fill="none" stroke="#29235c" points="897.23,-1746.09 897.23,-1803.09 1410.23,-1803.09 1410.23,-1746.09 897.23,-1746.09"/>
+<text text-anchor="start" x="908.23" y="-1766.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">expiration &#160;&#160;&#160;</text>
+<text text-anchor="start" x="1233.23" y="-1767.49" font-family="Helvetica,sans-Serif" font-style="italic" font-size="32.00" fill="#29235c">BIGINT</text>
+<text text-anchor="start" x="1343.23" y="-1767.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c"> </text>
+<text text-anchor="start" x="1354.23" y="-1767.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">(!)</text>
+<polygon fill="none" stroke="#29235c" stroke-width="2" points="895.73,-1745.59 895.73,-2146.59 1410.73,-2146.59 1410.73,-1745.59 895.73,-1745.59"/>
 </g>
 <!-- classroom_user&#45;&gt;classroom_access -->
 <!-- classroom_user&#45;&gt;classroom_access -->
 <g id="edge44" class="edge">
 <title>classroom_user:e&#45;&gt;classroom_access:w</title>
-<path fill="none" stroke="#dd3ca7" stroke-width="3" d="M623.57,-2855.09C844.97,-2855.09 681.84,-2582.39 767.15,-2378.09 812.01,-2270.65 778.39,-2148.47 886.09,-2141.41"/>
-<polygon fill="#dd3ca7" stroke="#dd3ca7" stroke-width="3" points="886.34,-2144.9 896.23,-2141.09 886.12,-2137.91 886.34,-2144.9"/>
-<text text-anchor="middle" x="888.23" y="-2115.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
+<path fill="none" stroke="#a5a51d" stroke-width="3" d="M623.57,-2855.09C904.26,-2855.09 667.21,-2502.38 767.15,-2240.09 808.6,-2131.29 778.19,-2010.4 886.08,-2003.41"/>
+<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="886.34,-2006.9 896.23,-2003.09 886.12,-1999.9 886.34,-2006.9"/>
+<text text-anchor="middle" x="888.23" y="-1977.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="634.07" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
 <!-- classroom_activity -->
 <g id="classroom_activity" class="node">
 <title>classroom_activity</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="2095.74" cy="-3305.09" rx="369.22" ry="284.93"/>
-<polygon fill="#dda73c" stroke="transparent" points="1836.74,-3447.09 1836.74,-3504.09 2354.74,-3504.09 2354.74,-3447.09 1836.74,-3447.09"/>
+<polygon fill="#1da5a5" stroke="transparent" points="1836.74,-3447.09 1836.74,-3504.09 2354.74,-3504.09 2354.74,-3447.09 1836.74,-3447.09"/>
 <polygon fill="none" stroke="#29235c" points="1836.74,-3447.09 1836.74,-3504.09 2354.74,-3504.09 2354.74,-3447.09 1836.74,-3447.09"/>
-<text text-anchor="start" x="1850.74" y="-3468.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#000000"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_activity &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<text text-anchor="start" x="1850.74" y="-3468.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_activity &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="1836.74,-3390.09 1836.74,-3447.09 2354.74,-3447.09 2354.74,-3390.09 1836.74,-3390.09"/>
 <polygon fill="none" stroke="#29235c" points="1836.74,-3390.09 1836.74,-3447.09 2354.74,-3447.09 2354.74,-3390.09 1836.74,-3390.09"/>
 <text text-anchor="start" x="1847.74" y="-3411.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
@@ -434,8 +442,8 @@
 <!-- classroom_class&#45;&gt;classroom_activity -->
 <g id="edge8" class="edge">
 <title>classroom_class:e&#45;&gt;classroom_activity:w</title>
-<path fill="none" stroke="#3cdda7" stroke-width="3" d="M1388.23,-2855.09C1525.66,-2855.09 1686.79,-3282.43 1825.38,-3303.3"/>
-<polygon fill="#3cdda7" stroke="#3cdda7" stroke-width="3" points="1825.5,-3306.82 1835.74,-3304.09 1826.03,-3299.84 1825.5,-3306.82"/>
+<path fill="none" stroke="#1d4aa5" stroke-width="3" d="M1388.23,-2855.09C1525.66,-2855.09 1686.79,-3282.43 1825.38,-3303.3"/>
+<polygon fill="#1d4aa5" stroke="#1d4aa5" stroke-width="3" points="1825.5,-3306.82 1835.74,-3304.09 1826.03,-3299.84 1825.5,-3306.82"/>
 <text text-anchor="middle" x="1827.74" y="-3278.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1377.73" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -443,7 +451,7 @@
 <g id="classroom_room" class="node">
 <title>classroom_room</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="2095.74" cy="-2798.09" rx="380.35" ry="204.21"/>
-<polygon fill="#3ca7dd" stroke="transparent" points="1828.74,-2883.09 1828.74,-2940.09 2362.74,-2940.09 2362.74,-2883.09 1828.74,-2883.09"/>
+<polygon fill="#dd3ca7" stroke="transparent" points="1828.74,-2883.09 1828.74,-2940.09 2362.74,-2940.09 2362.74,-2883.09 1828.74,-2883.09"/>
 <polygon fill="none" stroke="#29235c" points="1828.74,-2883.09 1828.74,-2940.09 2362.74,-2940.09 2362.74,-2883.09 1828.74,-2883.09"/>
 <text text-anchor="start" x="1871.74" y="-2904.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_room &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="1828.74,-2826.09 1828.74,-2883.09 2362.74,-2883.09 2362.74,-2826.09 1828.74,-2826.09"/>
@@ -477,8 +485,8 @@
 <!-- classroom_class&#45;&gt;classroom_room -->
 <g id="edge10" class="edge">
 <title>classroom_class:e&#45;&gt;classroom_room:w</title>
-<path fill="none" stroke="#3cdda7" stroke-width="3" d="M1388.23,-2855.09C1586.69,-2855.09 1624.56,-2743.98 1817.53,-2740.19"/>
-<polygon fill="#3cdda7" stroke="#3cdda7" stroke-width="3" points="1817.77,-2743.68 1827.74,-2740.09 1817.71,-2736.68 1817.77,-2743.68"/>
+<path fill="none" stroke="#1d4aa5" stroke-width="3" d="M1388.23,-2855.09C1586.69,-2855.09 1624.56,-2743.98 1817.53,-2740.19"/>
+<polygon fill="#1d4aa5" stroke="#1d4aa5" stroke-width="3" points="1817.77,-2743.68 1827.74,-2740.09 1817.71,-2736.68 1817.77,-2743.68"/>
 <text text-anchor="middle" x="1819.74" y="-2714.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1398.73" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -486,9 +494,9 @@
 <g id="classroom_folder_assignment" class="node">
 <title>classroom_folder_assignment</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="2095.74" cy="-3732.09" rx="504.75" ry="123.99"/>
-<polygon fill="#a73cdd" stroke="transparent" points="1740.74,-3760.09 1740.74,-3817.09 2450.74,-3817.09 2450.74,-3760.09 1740.74,-3760.09"/>
+<polygon fill="#a7dd3c" stroke="transparent" points="1740.74,-3760.09 1740.74,-3817.09 2450.74,-3817.09 2450.74,-3760.09 1740.74,-3760.09"/>
 <polygon fill="none" stroke="#29235c" points="1740.74,-3760.09 1740.74,-3817.09 2450.74,-3817.09 2450.74,-3760.09 1740.74,-3760.09"/>
-<text text-anchor="start" x="1751.74" y="-3781.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_folder_assignment &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<text text-anchor="start" x="1751.74" y="-3781.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#000000"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_folder_assignment &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="1740.74,-3703.09 1740.74,-3760.09 2450.74,-3760.09 2450.74,-3703.09 1740.74,-3703.09"/>
 <polygon fill="none" stroke="#29235c" points="1740.74,-3703.09 1740.74,-3760.09 2450.74,-3760.09 2450.74,-3703.09 1740.74,-3703.09"/>
 <text text-anchor="start" x="1751.74" y="-3724.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">folder</text>
@@ -509,8 +517,8 @@
 <!-- classroom_class&#45;&gt;classroom_folder_assignment -->
 <g id="edge20" class="edge">
 <title>classroom_class:e&#45;&gt;classroom_folder_assignment:w</title>
-<path fill="none" stroke="#3cdda7" stroke-width="3" d="M1388.23,-2855.09C1430.85,-2855.09 1548.03,-3566.34 1575.31,-3599.09 1624.51,-3658.15 1656.57,-3672.86 1729.64,-3674.01"/>
-<polygon fill="#3cdda7" stroke="#3cdda7" stroke-width="3" points="1729.71,-3677.51 1739.74,-3674.09 1729.77,-3670.51 1729.71,-3677.51"/>
+<path fill="none" stroke="#1d4aa5" stroke-width="3" d="M1388.23,-2855.09C1430.85,-2855.09 1548.03,-3566.34 1575.31,-3599.09 1624.51,-3658.15 1656.57,-3672.86 1729.64,-3674.01"/>
+<polygon fill="#1d4aa5" stroke="#1d4aa5" stroke-width="3" points="1729.71,-3677.51 1739.74,-3674.09 1729.77,-3670.51 1729.71,-3677.51"/>
 <text text-anchor="middle" x="1731.74" y="-3648.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1377.73" y="-2864.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -538,8 +546,8 @@
 <!-- classroom_class&#45;&gt;classroom_notes -->
 <g id="edge28" class="edge">
 <title>classroom_class:e&#45;&gt;classroom_notes:w</title>
-<path fill="none" stroke="#3cdda7" stroke-width="3" d="M1388.23,-2855.09C1534.22,-2855.09 1464.08,-2679.65 1575.31,-2585.09 1678.17,-2497.63 1716.26,-2453.36 1846.38,-2451.17"/>
-<polygon fill="#3cdda7" stroke="#3cdda7" stroke-width="3" points="1846.77,-2454.67 1856.74,-2451.09 1846.71,-2447.67 1846.77,-2454.67"/>
+<path fill="none" stroke="#1d4aa5" stroke-width="3" d="M1388.23,-2855.09C1534.22,-2855.09 1464.08,-2679.65 1575.31,-2585.09 1678.17,-2497.63 1716.26,-2453.36 1846.38,-2451.17"/>
+<polygon fill="#1d4aa5" stroke="#1d4aa5" stroke-width="3" points="1846.77,-2454.67 1856.74,-2451.09 1846.71,-2447.67 1846.77,-2454.67"/>
 <text text-anchor="middle" x="1848.74" y="-2425.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1398.73" y="-2864.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -567,8 +575,8 @@
 <!-- classroom_class&#45;&gt;classroom_activity_tree -->
 <g id="edge30" class="edge">
 <title>classroom_class:e&#45;&gt;classroom_activity_tree:w</title>
-<path fill="none" stroke="#3cdda7" stroke-width="3" d="M1388.23,-2855.09C1640.54,-2855.09 1416.69,-2515.31 1575.31,-2319.09 1644.6,-2233.37 1678.03,-2188.83 1783.63,-2186.21"/>
-<polygon fill="#3cdda7" stroke="#3cdda7" stroke-width="3" points="1783.78,-2189.71 1793.74,-2186.09 1783.7,-2182.71 1783.78,-2189.71"/>
+<path fill="none" stroke="#1d4aa5" stroke-width="3" d="M1388.23,-2855.09C1640.54,-2855.09 1416.69,-2515.31 1575.31,-2319.09 1644.6,-2233.37 1678.03,-2188.83 1783.63,-2186.21"/>
+<polygon fill="#1d4aa5" stroke="#1d4aa5" stroke-width="3" points="1783.78,-2189.71 1793.74,-2186.09 1783.7,-2182.71 1783.78,-2189.71"/>
 <text text-anchor="middle" x="1785.74" y="-2160.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1377.73" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -576,9 +584,9 @@
 <g id="classroom_seat" class="node">
 <title>classroom_seat</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="2095.74" cy="-1841.09" rx="380.35" ry="204.21"/>
-<polygon fill="#dd3c3c" stroke="transparent" points="1828.74,-1926.09 1828.74,-1983.09 2362.74,-1983.09 2362.74,-1926.09 1828.74,-1926.09"/>
+<polygon fill="#dda73c" stroke="transparent" points="1828.74,-1926.09 1828.74,-1983.09 2362.74,-1983.09 2362.74,-1926.09 1828.74,-1926.09"/>
 <polygon fill="none" stroke="#29235c" points="1828.74,-1926.09 1828.74,-1983.09 2362.74,-1983.09 2362.74,-1926.09 1828.74,-1926.09"/>
-<text text-anchor="start" x="1879.24" y="-1947.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_seat &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<text text-anchor="start" x="1879.24" y="-1947.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#000000"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_seat &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="1828.74,-1869.09 1828.74,-1926.09 2362.74,-1926.09 2362.74,-1869.09 1828.74,-1869.09"/>
 <polygon fill="none" stroke="#29235c" points="1828.74,-1869.09 1828.74,-1926.09 2362.74,-1926.09 2362.74,-1869.09 1828.74,-1869.09"/>
 <text text-anchor="start" x="1839.74" y="-1890.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">classroom</text>
@@ -611,8 +619,8 @@
 <!-- classroom_class&#45;&gt;classroom_seat -->
 <g id="edge32" class="edge">
 <title>classroom_class:e&#45;&gt;classroom_seat:w</title>
-<path fill="none" stroke="#3cdda7" stroke-width="3" d="M1388.23,-2855.09C1610.61,-2855.09 1493.24,-2595.64 1539.31,-2378.09 1554.32,-2307.22 1536.59,-2115.31 1575.31,-2054.09 1643.95,-1945.56 1693.2,-1900.48 1817.48,-1898.18"/>
-<polygon fill="#3cdda7" stroke="#3cdda7" stroke-width="3" points="1817.77,-1901.68 1827.74,-1898.09 1817.71,-1894.68 1817.77,-1901.68"/>
+<path fill="none" stroke="#1d4aa5" stroke-width="3" d="M1388.23,-2855.09C1669.69,-2855.09 1478.98,-2515 1539.31,-2240.09 1557.36,-2157.84 1527.47,-2123.38 1575.31,-2054.09 1648.26,-1948.41 1693.43,-1900.63 1817.49,-1898.19"/>
+<polygon fill="#1d4aa5" stroke="#1d4aa5" stroke-width="3" points="1817.77,-1901.68 1827.74,-1898.09 1817.71,-1894.68 1817.77,-1901.68"/>
 <text text-anchor="middle" x="1819.74" y="-1872.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1398.73" y="-2829.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -620,7 +628,7 @@
 <g id="classroom_written_assignment" class="node">
 <title>classroom_written_assignment</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="2095.74" cy="-1253.09" rx="520.36" ry="365.65"/>
-<polygon fill="#1da5a5" stroke="transparent" points="1729.74,-1452.09 1729.74,-1509.09 2461.74,-1509.09 2461.74,-1452.09 1729.74,-1452.09"/>
+<polygon fill="#3ca7dd" stroke="transparent" points="1729.74,-1452.09 1729.74,-1509.09 2461.74,-1509.09 2461.74,-1452.09 1729.74,-1452.09"/>
 <polygon fill="none" stroke="#29235c" points="1729.74,-1452.09 1729.74,-1509.09 2461.74,-1509.09 2461.74,-1452.09 1729.74,-1452.09"/>
 <text text-anchor="start" x="1740.74" y="-1473.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_written_assignment &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="1729.74,-1395.09 1729.74,-1452.09 2461.74,-1452.09 2461.74,-1395.09 1729.74,-1395.09"/>
@@ -670,8 +678,8 @@
 <!-- classroom_class&#45;&gt;classroom_written_assignment -->
 <g id="edge38" class="edge">
 <title>classroom_class:e&#45;&gt;classroom_written_assignment:w</title>
-<path fill="none" stroke="#3cdda7" stroke-width="3" d="M1388.23,-2855.09C1736.37,-2855.09 1384.18,-1340.12 1718.64,-1310.53"/>
-<polygon fill="#3cdda7" stroke="#3cdda7" stroke-width="3" points="1718.9,-1314.02 1728.74,-1310.09 1718.6,-1307.02 1718.9,-1314.02"/>
+<path fill="none" stroke="#1d4aa5" stroke-width="3" d="M1388.23,-2855.09C1736.37,-2855.09 1384.18,-1340.12 1718.64,-1310.53"/>
+<polygon fill="#1d4aa5" stroke="#1d4aa5" stroke-width="3" points="1718.9,-1314.02 1728.74,-1310.09 1718.6,-1307.02 1718.9,-1314.02"/>
 <text text-anchor="middle" x="1720.74" y="-1284.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1377.73" y="-2864.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -679,8 +687,8 @@
 <!-- classroom_folder&#45;&gt;classroom_folder -->
 <g id="edge14" class="edge">
 <title>classroom_folder:e&#45;&gt;classroom_folder:w</title>
-<path fill="none" stroke="#a54a1d" stroke-width="3" d="M1396.23,-3808.09C1592.73,-3895.64 1592.73,-3984.75 1153.73,-3984.75 721.8,-3984.75 714.84,-3787.16 901.88,-3697.41"/>
-<polygon fill="#a54a1d" stroke="#a54a1d" stroke-width="3" points="903.62,-3700.46 911.23,-3693.09 900.68,-3694.11 903.62,-3700.46"/>
+<path fill="none" stroke="#dd3c3c" stroke-width="3" d="M1396.23,-3808.09C1592.73,-3895.64 1592.73,-3984.75 1153.73,-3984.75 721.8,-3984.75 714.84,-3787.16 901.88,-3697.41"/>
+<polygon fill="#dd3c3c" stroke="#dd3c3c" stroke-width="3" points="903.62,-3700.46 911.23,-3693.09 900.68,-3694.11 903.62,-3700.46"/>
 <text text-anchor="middle" x="903.23" y="-3667.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1385.73" y="-3782.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -688,9 +696,9 @@
 <g id="classroom_folder_file" class="node">
 <title>classroom_folder_file</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="2095.74" cy="-4157.09" rx="397.29" ry="244.82"/>
-<polygon fill="#a7dd3c" stroke="transparent" points="1816.74,-4271.09 1816.74,-4328.09 2374.74,-4328.09 2374.74,-4271.09 1816.74,-4271.09"/>
+<polygon fill="#4a1da5" stroke="transparent" points="1816.74,-4271.09 1816.74,-4328.09 2374.74,-4328.09 2374.74,-4271.09 1816.74,-4271.09"/>
 <polygon fill="none" stroke="#29235c" points="1816.74,-4271.09 1816.74,-4328.09 2374.74,-4328.09 2374.74,-4271.09 1816.74,-4271.09"/>
-<text text-anchor="start" x="1827.74" y="-4292.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#000000"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_folder_file &#160;&#160;&#160;&#160;&#160;&#160;</text>
+<text text-anchor="start" x="1827.74" y="-4292.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_folder_file &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="1816.74,-4214.09 1816.74,-4271.09 2374.74,-4271.09 2374.74,-4214.09 1816.74,-4214.09"/>
 <polygon fill="none" stroke="#29235c" points="1816.74,-4214.09 1816.74,-4271.09 2374.74,-4271.09 2374.74,-4214.09 1816.74,-4214.09"/>
 <text text-anchor="start" x="1827.74" y="-4235.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#29235c">id</text>
@@ -726,8 +734,8 @@
 <!-- classroom_folder&#45;&gt;classroom_folder_file -->
 <g id="edge16" class="edge">
 <title>classroom_folder:e&#45;&gt;classroom_folder_file:w</title>
-<path fill="none" stroke="#a54a1d" stroke-width="3" d="M1397.23,-3808.09C1644.44,-3808.09 1567.3,-4175.82 1805.64,-4185.88"/>
-<polygon fill="#a54a1d" stroke="#a54a1d" stroke-width="3" points="1805.67,-4189.38 1815.74,-4186.09 1805.81,-4182.38 1805.67,-4189.38"/>
+<path fill="none" stroke="#dd3c3c" stroke-width="3" d="M1397.23,-3808.09C1644.44,-3808.09 1567.3,-4175.82 1805.64,-4185.88"/>
+<polygon fill="#dd3c3c" stroke="#dd3c3c" stroke-width="3" points="1805.67,-4189.38 1815.74,-4186.09 1805.81,-4182.38 1805.67,-4189.38"/>
 <text text-anchor="middle" x="1807.74" y="-4160.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1407.73" y="-3782.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -735,8 +743,8 @@
 <!-- classroom_folder&#45;&gt;classroom_folder_assignment -->
 <g id="edge18" class="edge">
 <title>classroom_folder:e&#45;&gt;classroom_folder_assignment:w</title>
-<path fill="none" stroke="#a54a1d" stroke-width="3" d="M1397.23,-3808.09C1549.75,-3808.09 1582.28,-3734.51 1729.41,-3731.2"/>
-<polygon fill="#a54a1d" stroke="#a54a1d" stroke-width="3" points="1729.78,-3734.7 1739.74,-3731.09 1729.7,-3727.7 1729.78,-3734.7"/>
+<path fill="none" stroke="#dd3c3c" stroke-width="3" d="M1397.23,-3808.09C1549.75,-3808.09 1582.28,-3734.51 1729.41,-3731.2"/>
+<polygon fill="#dd3c3c" stroke="#dd3c3c" stroke-width="3" points="1729.78,-3734.7 1739.74,-3731.09 1729.7,-3727.7 1729.78,-3734.7"/>
 <text text-anchor="middle" x="1731.74" y="-3705.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1386.73" y="-3817.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -744,8 +752,8 @@
 <!-- classroom_folder&#45;&gt;classroom_folder_upload -->
 <g id="edge24" class="edge">
 <title>classroom_folder:e&#45;&gt;classroom_folder_upload:w</title>
-<path fill="none" stroke="#a54a1d" stroke-width="3" d="M1397.23,-3808.09C1480.33,-3808.09 1493.45,-3850.77 1575.31,-3865.09 1689.31,-3885.02 2518.48,-3841.04 2616.17,-3903.09 2763.46,-3996.64 2627.07,-4248.97 2789.43,-4258.79"/>
-<polygon fill="#a54a1d" stroke="#a54a1d" stroke-width="3" points="2789.4,-4262.29 2799.5,-4259.09 2789.6,-4255.3 2789.4,-4262.29"/>
+<path fill="none" stroke="#dd3c3c" stroke-width="3" d="M1397.23,-3808.09C1480.33,-3808.09 1493.45,-3850.77 1575.31,-3865.09 1689.31,-3885.02 2518.48,-3841.04 2616.17,-3903.09 2763.46,-3996.64 2627.07,-4248.97 2789.43,-4258.79"/>
+<polygon fill="#dd3c3c" stroke="#dd3c3c" stroke-width="3" points="2789.4,-4262.29 2799.5,-4259.09 2789.6,-4255.3 2789.4,-4262.29"/>
 <text text-anchor="middle" x="2791.5" y="-4233.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1407.73" y="-3817.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -753,8 +761,8 @@
 <!-- classroom_folder_file&#45;&gt;classroom_folder_upload -->
 <g id="edge26" class="edge">
 <title>classroom_folder_file:e&#45;&gt;classroom_folder_upload:w</title>
-<path fill="none" stroke="#a7dd3c" stroke-width="3" d="M2375.74,-4243.09C2561.54,-4243.09 2608.6,-4203.55 2789.38,-4202.13"/>
-<polygon fill="#a7dd3c" stroke="#a7dd3c" stroke-width="3" points="2789.51,-4205.63 2799.5,-4202.09 2789.48,-4198.63 2789.51,-4205.63"/>
+<path fill="none" stroke="#4a1da5" stroke-width="3" d="M2375.74,-4243.09C2561.54,-4243.09 2608.6,-4203.55 2789.38,-4202.13"/>
+<polygon fill="#4a1da5" stroke="#4a1da5" stroke-width="3" points="2789.51,-4205.63 2799.5,-4202.09 2789.48,-4198.63 2789.51,-4205.63"/>
 <text text-anchor="middle" x="2791.5" y="-4176.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="2365.24" y="-4217.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -762,8 +770,8 @@
 <!-- classroom_written&#45;&gt;classroom_written_assignment -->
 <g id="edge36" class="edge">
 <title>classroom_written:e&#45;&gt;classroom_written_assignment:w</title>
-<path fill="none" stroke="#a5a51d" stroke-width="3" d="M1408.23,-1424.09C1549.38,-1424.09 1582.47,-1369.84 1718.34,-1367.19"/>
-<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="1718.77,-1370.68 1728.74,-1367.09 1718.71,-1363.68 1718.77,-1370.68"/>
+<path fill="none" stroke="#a51d4a" stroke-width="3" d="M1408.23,-1424.09C1549.38,-1424.09 1582.47,-1369.84 1718.34,-1367.19"/>
+<polygon fill="#a51d4a" stroke="#a51d4a" stroke-width="3" points="1718.77,-1370.68 1728.74,-1367.09 1718.71,-1363.68 1718.77,-1370.68"/>
 <text text-anchor="middle" x="1720.74" y="-1341.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1397.73" y="-1398.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -771,7 +779,7 @@
 <g id="classroom_written_attachment" class="node">
 <title>classroom_written_attachment</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="2095.74" cy="-464.09" rx="519.95" ry="405.76"/>
-<polygon fill="#a51da5" stroke="transparent" points="1730.74,-692.09 1730.74,-749.09 2461.74,-749.09 2461.74,-692.09 1730.74,-692.09"/>
+<polygon fill="#4aa51d" stroke="transparent" points="1730.74,-692.09 1730.74,-749.09 2461.74,-749.09 2461.74,-692.09 1730.74,-692.09"/>
 <polygon fill="none" stroke="#29235c" points="1730.74,-692.09 1730.74,-749.09 2461.74,-749.09 2461.74,-692.09 1730.74,-692.09"/>
 <text text-anchor="start" x="1741.74" y="-713.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_written_attachment &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="1730.74,-635.09 1730.74,-692.09 2461.74,-692.09 2461.74,-635.09 1730.74,-635.09"/>
@@ -833,8 +841,8 @@
 <!-- classroom_written&#45;&gt;classroom_written_attachment -->
 <g id="edge40" class="edge">
 <title>classroom_written:e&#45;&gt;classroom_written_attachment:w</title>
-<path fill="none" stroke="#a5a51d" stroke-width="3" d="M1408.23,-1424.09C1662,-1424.09 1474.74,-1111.08 1575.31,-878.09 1628.85,-754.04 1593.04,-614.37 1719.52,-607.36"/>
-<polygon fill="#a5a51d" stroke="#a5a51d" stroke-width="3" points="1719.84,-610.85 1729.74,-607.09 1719.65,-603.86 1719.84,-610.85"/>
+<path fill="none" stroke="#a51d4a" stroke-width="3" d="M1408.23,-1424.09C1662,-1424.09 1474.74,-1111.08 1575.31,-878.09 1628.85,-754.04 1593.04,-614.37 1719.52,-607.36"/>
+<polygon fill="#a51d4a" stroke="#a51d4a" stroke-width="3" points="1719.84,-610.85 1729.74,-607.09 1719.65,-603.86 1719.84,-610.85"/>
 <text text-anchor="middle" x="1721.74" y="-581.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="1418.73" y="-1398.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>
@@ -842,7 +850,7 @@
 <g id="classroom_written_upload" class="node">
 <title>classroom_written_upload</title>
 <ellipse fill="none" stroke="black" stroke-width="0" cx="3112.5" cy="-1110.09" rx="460.15" ry="567.2"/>
-<polygon fill="#4aa51d" stroke="transparent" points="2789.5,-1452.09 2789.5,-1509.09 3436.5,-1509.09 3436.5,-1452.09 2789.5,-1452.09"/>
+<polygon fill="#a51da5" stroke="transparent" points="2789.5,-1452.09 2789.5,-1509.09 3436.5,-1509.09 3436.5,-1452.09 2789.5,-1452.09"/>
 <polygon fill="none" stroke="#29235c" points="2789.5,-1452.09 2789.5,-1509.09 3436.5,-1509.09 3436.5,-1452.09 2789.5,-1452.09"/>
 <text text-anchor="start" x="2800.5" y="-1473.49" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="32.00" fill="#ffffff"> &#160;&#160;&#160;&#160;&#160;&#160;classroom_written_upload &#160;&#160;&#160;&#160;&#160;&#160;</text>
 <polygon fill="#e7e2dd" stroke="transparent" points="2789.5,-1395.09 2789.5,-1452.09 3436.5,-1452.09 3436.5,-1395.09 2789.5,-1395.09"/>
@@ -928,8 +936,8 @@
 <!-- classroom_written_assignment&#45;&gt;classroom_written_upload -->
 <g id="edge42" class="edge">
 <title>classroom_written_assignment:e&#45;&gt;classroom_written_upload:w</title>
-<path fill="none" stroke="#1da5a5" stroke-width="3" d="M2462.74,-1424.09C2606.28,-1424.09 2639.96,-1369.73 2778.35,-1367.18"/>
-<polygon fill="#1da5a5" stroke="#1da5a5" stroke-width="3" points="2778.53,-1370.68 2788.5,-1367.09 2778.47,-1363.68 2778.53,-1370.68"/>
+<path fill="none" stroke="#3ca7dd" stroke-width="3" d="M2462.74,-1424.09C2606.28,-1424.09 2639.96,-1369.73 2778.35,-1367.18"/>
+<polygon fill="#3ca7dd" stroke="#3ca7dd" stroke-width="3" points="2778.53,-1370.68 2788.5,-1367.09 2778.47,-1363.68 2778.53,-1370.68"/>
 <text text-anchor="middle" x="2780.5" y="-1341.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">*</text>
 <text text-anchor="middle" x="2452.24" y="-1398.49" font-family="Helvetica,sans-Serif" font-size="32.00" fill="#29235c">1</text>
 </g>

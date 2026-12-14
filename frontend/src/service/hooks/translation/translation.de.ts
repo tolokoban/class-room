@@ -16,6 +16,12 @@ const DE: typeof FR = {
   all20402: "Diese Klasse existiert nicht.",
   all20403: "Sie sind nicht der Eigentümer dieser Klasse.",
   all20404: "Datenbankfehler beim Löschen der Klasse.",
+  all20501: "Ungültige Eingabe.",
+  all20502: "Diese Klasse existiert nicht.",
+  all20503: "Sie sind nicht der Eigentümer dieser Klasse.",
+  all20504: "Datenbankfehler bei der Bildschirmfreigabe.",
+  all20601: "Ungültige Eingabe.",
+  all20602: "Diese Klasse existiert nicht.",
 
   // activity/result-set
   all30101: "Ungültige Eingabe.",

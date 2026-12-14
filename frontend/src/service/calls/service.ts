@@ -10,14 +10,26 @@ import { isTeacher, State } from "@/state";
  */
 const HTTP_FORBIDDEN = 403;
 
-export async function api(entrypoint: string, input: unknown = null): Promise<unknown> {
+export interface ApiOptions {
+  /**
+   * Let the request finish even if the page is being closed (`fetch(..., { keepalive: true })`).
+   * Caution: browsers limit the body of such requests to 64 KB.
+   */
+  keepalive?: boolean;
+}
+
+export async function api(
+  entrypoint: string,
+  input: unknown = null,
+  options: ApiOptions = {},
+): Promise<unknown> {
   // In demo mode and in temporary-access mode, nothing is sent to the backend.
   if (isDemoMode() || isTemporaryAccessMode()) {
     const { demoApi } = await import("@/service/demo/api");
     return demoApi(entrypoint, input);
   }
 
-  return backendApi(entrypoint, input);
+  return backendApi(entrypoint, input, options);
 }
 
 /**
@@ -25,8 +37,12 @@ export async function api(entrypoint: string, input: unknown = null): Promise<un
  * or in temporary-access mode. Only use it for the entrypoints that must reach
  * the real database in these modes (`access/check` and `access/open`).
  */
-export async function backendApi(entrypoint: string, input: unknown = null): Promise<unknown> {
-  const resp = await post(entrypoint, input);
+export async function backendApi(
+  entrypoint: string,
+  input: unknown = null,
+  options: ApiOptions = {},
+): Promise<unknown> {
+  const resp = await post(entrypoint, input, options);
   if (resp.ok) return await resp.json();
 
   // The teacher has been restored from the session storage,
@@ -51,9 +67,10 @@ async function getErrorMessage(resp: Response): Promise<string> {
   return resp.statusText;
 }
 
-async function post(entrypoint: string, input: unknown): Promise<Response> {
+async function post(entrypoint: string, input: unknown, options: ApiOptions): Promise<Response> {
   return fetch(`api/${entrypoint}`, {
     method: "POST",
+    keepalive: options.keepalive === true,
     // Includes session cookie
     credentials: "same-origin",
     headers: {
@@ -99,6 +116,16 @@ export class ApiError extends Error {
   static CLASS_DELETE_NOT_FOUND = -20402;
   static CLASS_DELETE_FORBIDDEN = -20403;
   static CLASS_DELETE_DATABASE_ERROR = -20404;
+
+  // class/screen-set (02-05)
+  static CLASS_SCREEN_SET_INVALID_INPUT = -20501;
+  static CLASS_SCREEN_SET_NOT_FOUND = -20502;
+  static CLASS_SCREEN_SET_FORBIDDEN = -20503;
+  static CLASS_SCREEN_SET_DATABASE_ERROR = -20504;
+
+  // class/screen-get (02-06)
+  static CLASS_SCREEN_GET_INVALID_INPUT = -20601;
+  static CLASS_SCREEN_GET_NOT_FOUND = -20602;
 
   // activity/result-set (03-01)
   static ACTIVITY_RESULT_SET_INVALID_INPUT = -30101;

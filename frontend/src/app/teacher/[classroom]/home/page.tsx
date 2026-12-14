@@ -7,6 +7,7 @@ import { isTeacher, State } from "@/state";
 import { ClassroomNotes } from "./_/ClassroomNotes";
 import { ClassroomStudents } from "./_/ClassroomStudents";
 import { CurrentActivity } from "./_/CurrentActivity";
+import { ScreenSharing } from "./_/ScreenSharing";
 import { WrittenProductions } from "./_/WrittenProductions";
 import { useExpandedSection } from "./hooks";
 import { useTranslation } from "./translation";
@@ -25,6 +26,7 @@ export default function Page() {
     <div className={Styles.page}>
       <div>
         <CurrentActivity classroom={classroom} />
+        <ScreenSharing classroom={classroom} />
         <SectionHeader
           expanded={section.isExpanded("activities")}
           onToggle={() => section.toggle("activities")}

@@ -1,6 +1,6 @@
 import { isType } from "@tolokoban/type-guards";
 
-import { api, ApiError, ApiErrorTypeAssertion, throwIfError } from "./service";
+import { api, ApiError, ApiErrorTypeAssertion, ApiOptions, throwIfError } from "./service";
 
 export interface ClassItem {
   id: number;
@@ -91,6 +91,55 @@ export async function classDelete(input: ClassDeleteInput): Promise<void> {
     [ApiError.CLASS_DELETE_FORBIDDEN]: `You are not the owner of class room #${input.id}.`,
     [ApiError.CLASS_DELETE_DATABASE_ERROR]: "Database error while deleting the class room.",
   });
+}
+
+export interface ClassScreenSetInput {
+  /** Field `code` of table `class`. */
+  classroomCode: string;
+  /**
+   * Room of the signaling server where the screen is shared
+   * (16 to 64 characters among "A-Z a-z 0-9 _ -"), or `null` to stop the screen sharing.
+   */
+  screen: string | null;
+}
+
+/**
+ * Start, refresh (heartbeat) or stop the screen sharing of a class room owned by the current teacher.
+ * Caution: without a new call within 60 seconds, the screen sharing is considered over.
+ * Use `{ keepalive: true }` to stop the sharing while the page is being closed.
+ */
+export async function classScreenSet(
+  input: ClassScreenSetInput,
+  options?: ApiOptions,
+): Promise<void> {
+  const result = await api("class/screen-set", input, options);
+  throwIfError(result, {
+    [ApiError.CLASS_SCREEN_SET_INVALID_INPUT]: "Invalid input.",
+    [ApiError.CLASS_SCREEN_SET_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
+    [ApiError.CLASS_SCREEN_SET_FORBIDDEN]: `You are not the owner of class room "${input.classroomCode}".`,
+    [ApiError.CLASS_SCREEN_SET_DATABASE_ERROR]: "Database error while updating the screen sharing.",
+  });
+}
+
+export interface ClassScreenGetInput {
+  /** Field `code` of table `class`. */
+  classroomCode: string;
+}
+
+/**
+ * @returns The room of the signaling server where the teacher shares their screen,
+ * or `null` if there is no (living) screen sharing in this class room.
+ */
+export async function classScreenGet(input: ClassScreenGetInput): Promise<string | null> {
+  const result = await api("class/screen-get", input);
+  throwIfError(result, {
+    [ApiError.CLASS_SCREEN_GET_INVALID_INPUT]: "Invalid input.",
+    [ApiError.CLASS_SCREEN_GET_NOT_FOUND]: `Class room "${input.classroomCode}" does not exist.`,
+  });
+  if (result !== null && typeof result !== "string") {
+    throw new ApiErrorTypeAssertion('Invalid response for "class/screen-get"');
+  }
+  return result;
 }
 
 function isClassItemArray(data: unknown): data is ClassItem[] {

@@ -17,7 +17,14 @@ import {
   activityTreeGet,
   activityTreeSet,
 } from "./activity";
-import { classAdd, classDelete, classList, classUpdate } from "./class";
+import {
+  classAdd,
+  classDelete,
+  classList,
+  classScreenGet,
+  classScreenSet,
+  classUpdate,
+} from "./class";
 import {
   fileClassroomTree,
   fileDelete,
@@ -78,6 +85,8 @@ export const API = {
     add: classAdd,
     delete: classDelete,
     list: classList,
+    screenGet: classScreenGet,
+    screenSet: classScreenSet,
     update: classUpdate,
   },
   file: {

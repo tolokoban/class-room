@@ -14,6 +14,13 @@ export interface ClassRow {
   description: string;
   activity: string | null;
   max_students: number;
+  /**
+   * Room of the signaling server where the teacher shares their screen.
+   * Optional: the rows created before the screen sharing existed do not have it.
+   */
+  screen?: string | null;
+  /** Unix timestamp (in seconds) of the last heartbeat of the screen sharing. */
+  screen_heartbeat?: number | null;
 }
 
 export interface ActivityRow {

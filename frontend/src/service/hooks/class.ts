@@ -114,3 +114,25 @@ export function useServiceClassUpdate(): ClassUpdateResult {
 
   return { isPending, error: useApiError(error), mutate: mutateAsync };
 }
+
+export interface ClassScreenResult {
+  /** Room of the current screen sharing, `null` if there is none, `undefined` while loading. */
+  data: string | null | undefined;
+}
+
+/** Delay between two checks of the screen sharing of a class room. */
+const CLASS_SCREEN_REFRESH_MS = 5000;
+
+/**
+ * Watch the screen sharing of a class room (`class/screen-get`), refreshed every 5 seconds.
+ * Errors are ignored: the result stays the same until the next successful check.
+ */
+export function useServiceClassScreen(classroomCode: string): ClassScreenResult {
+  const { data } = useQuery({
+    queryKey: ["class/screen-get", classroomCode],
+    queryFn: () => API.class.screenGet({ classroomCode }),
+    refetchInterval: CLASS_SCREEN_REFRESH_MS,
+    enabled: classroomCode !== "",
+  });
+  return { data };
+}

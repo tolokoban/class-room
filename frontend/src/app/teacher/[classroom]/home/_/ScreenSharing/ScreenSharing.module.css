@@ -1,0 +1,9 @@
+.screenSharing {
+  background: var(--theme-color-primary-4);
+  color: var(--theme-color-on-primary-4);
+  padding: 0.5em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}

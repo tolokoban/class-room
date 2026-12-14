@@ -1,0 +1,26 @@
+div.zoomableScreen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  /* Pointer events are handled by the component, not by the browser (touch screens). */
+  touch-action: none;
+  user-select: none;
+
+  > video {
+    transform-origin: 0 0;
+    transition: transform 0.2s;
+  }
+
+  &.zoomed {
+    cursor: zoom-out;
+  }
+
+  &.dragging {
+    cursor: grabbing;
+
+    > video {
+      transition: none;
+    }
+  }
+}

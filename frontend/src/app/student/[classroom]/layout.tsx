@@ -1,4 +1,5 @@
 import { ActivityWatcher } from "./_/ActivityWatcher";
+import { ScreenWatcher } from "./_/ScreenWatcher";
 import { useRouteParamAsString } from "@/app/routes";
 import { useRoomEnter } from "./hooks";
 
@@ -9,6 +10,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <ActivityWatcher classroom={classroom} />
+      <ScreenWatcher classroom={classroom} />
       {children}
     </>
   );
