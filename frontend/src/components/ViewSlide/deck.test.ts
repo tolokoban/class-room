@@ -56,6 +56,21 @@ describe("parseDeck", () => {
     expect(slides[2].background).toEqual([{ kind: "color", value: "#fff" }]);
     expect(md(slides[0])).toBe("# 1. A");
   });
+
+  it("should accept the markdown of an image in the background", () => {
+    const [slide] = deck("@background #fff ![my picture](image:1)![](a.webp 'Title') #0004\n# A");
+    expect(slide.background).toEqual([
+      { kind: "color", value: "#fff" },
+      { kind: "image", value: "image:1" },
+      { kind: "image", value: `${BASE}a.webp` },
+      { kind: "color", value: "#0004" },
+    ]);
+  });
+
+  it("should ignore an invalid URL in the background", () => {
+    const [slide] = deck("@background #fff https://\n# A");
+    expect(slide.background).toEqual([{ kind: "color", value: "#fff" }]);
+  });
 });
 
 describe("parseDeck with @float", () => {

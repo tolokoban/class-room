@@ -1,0 +1,10 @@
+import FR from "./translation.fr";
+
+const EN: typeof FR = {
+  hint: "Paste or drop an image in the text to insert it at the cursor.",
+  image: "Add an image",
+  uploading: "[Uploading $1…]",
+  failed: "Unable to add the image “$1”.",
+};
+
+export default EN;

@@ -67,7 +67,7 @@ exercise is used by exactly one page: run `npm test` after any change.
 - In temporary-access mode, the visitor gets the buttons `[<]` and `[>]`: they change the
   current activity of the fake class room (in IndexedDB).
 - Whoever has these buttons can also use the keyboard: left arrow for the previous page,
-  right arrow or space for the next one (`useKeyboardNavigation()` in `_/MultiLayout/hooks.tsx`).
+  right arrow or space for the next one (`useKeyboardNavigation()` in `frontend/src/utils/keyboard-navigation.ts`).
   The keys are ignored with a modifier (Ctrl/Shift…), in a text field, or when a dialog is open.
 - The teacher's menu `[-]` (`_/MultiLayout/ResultsMenu/`) shows, for each exercise of the current
   page (numbered from 1 in each page), how many of the students seated in the class room succeeded.

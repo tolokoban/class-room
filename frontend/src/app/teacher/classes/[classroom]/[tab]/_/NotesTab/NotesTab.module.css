@@ -1,0 +1,41 @@
+div.notesTab {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+
+  > .tabs > main {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    > textarea {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 5em;
+      resize: none;
+      padding: 0.5em;
+      border: none;
+      border-radius: 0.25em;
+      font-family: monospace;
+      font-size: 1em;
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-on-neutral-9);
+    }
+  }
+
+  > footer {
+    padding: 0.5em;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1em;
+  }
+}
+
+.error {
+  color: var(--theme-color-error);
+}

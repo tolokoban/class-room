@@ -321,6 +321,64 @@ const IT: typeof FR = {
   all70602: "Questo accesso temporaneo non esiste.",
   all70603: "Questo accesso temporaneo è scaduto.",
   all70604: "Password errata.",
+
+  // presentation/add
+  all80201: "Dati non validi.",
+  all80202: "Questa cartella non esiste.",
+  all80203: "Non sei il proprietario di questa cartella.",
+  all80204: "Errore del database durante la creazione della presentazione.",
+
+  // presentation/update
+  all80301: "Dati non validi.",
+  all80302: "Questa presentazione o cartella non esiste.",
+  all80303: "Non sei il proprietario di questa presentazione o cartella.",
+  all80304: "Errore del database durante la modifica della presentazione.",
+
+  // presentation/delete
+  all80401: "Dati non validi.",
+  all80402: "Questa presentazione non esiste.",
+  all80403: "Non sei il proprietario di questa presentazione.",
+  all80404: "Errore del database durante l'eliminazione della presentazione.",
+
+  // presentation/folder-add
+  all80501: "Dati non validi.",
+  all80502: "La cartella superiore non esiste.",
+  all80503: "Non sei il proprietario della cartella superiore.",
+  all80504: "Errore del database durante la creazione della cartella.",
+
+  // presentation/folder-update
+  all80601: "Dati non validi.",
+  all80602: "Questa cartella non esiste.",
+  all80603: "Non sei il proprietario di questa cartella.",
+  all80604: "Una cartella non può essere spostata in sé stessa né in una delle sue sottocartelle.",
+  all80605: "Errore del database durante la modifica della cartella.",
+
+  // presentation/folder-delete
+  all80701: "Dati non validi.",
+  all80702: "Questa cartella non esiste.",
+  all80703: "Non sei il proprietario di questa cartella.",
+  all80704: "Errore del database durante l'eliminazione della cartella.",
+
+  // presentation/slides
+  all80801: "Dati non validi.",
+  all80802: "Questa presentazione non esiste.",
+  all80803: "Non sei il proprietario di questa presentazione.",
+
+  // presentation/slides-set
+  all80901: "Dati non validi.",
+  all80902: "Questa presentazione non esiste.",
+  all80903: "Non sei il proprietario di questa presentazione.",
+  all80904: "Le diapositive sono state modificate in un'altra scheda.",
+  all80905: "Errore del database durante il salvataggio delle diapositive.",
+
+  // presentation/image-add
+  all81001: "Dati non validi.",
+  all81002: "Questa presentazione non esiste.",
+  all81003: "Non sei il proprietario di questa presentazione.",
+  all81004: "Questa immagine è troppo grande.",
+  all81005: "Questo tipo di immagine non è supportato.",
+  all81006: "Impossibile salvare l'immagine sul server.",
+  all81007: "Errore del database durante l'aggiunta dell'immagine.",
 };
 
 export default IT;

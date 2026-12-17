@@ -1,0 +1,32 @@
+div.writtenList {
+  display: flex;
+  flex-direction: column;
+
+  > button {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    border: none;
+    border-radius: 0.25em;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0.125em 0.25em;
+    text-align: left;
+
+    &:hover {
+      background: var(--theme-color-neutral-3);
+      color: var(--theme-color-on-neutral-3);
+    }
+
+    &.selected {
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+    }
+
+    > span {
+      overflow-wrap: anywhere;
+    }
+  }
+}

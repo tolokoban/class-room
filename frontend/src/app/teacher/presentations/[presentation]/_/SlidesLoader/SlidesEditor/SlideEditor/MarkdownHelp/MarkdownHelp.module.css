@@ -1,0 +1,30 @@
+section.markdownHelp {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 0.5em;
+  background: var(--theme-color-neutral-8);
+  color: var(--theme-color-on-neutral-8);
+
+  > details {
+    margin-bottom: 0.5em;
+
+    > summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    > div {
+      padding: 0.25em 1em;
+    }
+  }
+
+  pre {
+    margin: 0.5em 0;
+    padding: 0.5em;
+    overflow: auto;
+    border-radius: 0.25em;
+    background: var(--theme-color-neutral-9);
+    color: var(--theme-color-on-neutral-9);
+  }
+}

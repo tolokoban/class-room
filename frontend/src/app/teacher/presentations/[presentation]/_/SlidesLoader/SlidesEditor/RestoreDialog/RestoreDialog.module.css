@@ -1,0 +1,4 @@
+p.restoreDialog {
+  margin: 0;
+  width: min(30em, 80vw);
+}

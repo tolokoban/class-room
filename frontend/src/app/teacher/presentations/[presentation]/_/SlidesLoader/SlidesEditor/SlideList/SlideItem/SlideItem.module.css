@@ -1,0 +1,58 @@
+li.slideItem {
+  position: relative;
+  margin: 0.5em 0;
+  scroll-margin: 0.5em;
+  border-radius: 0.25em;
+
+  > button:not(.delete) {
+    position: absolute;
+    inset: 0;
+    border: none;
+    border-radius: 0.25em;
+    background: none;
+    cursor: pointer;
+  }
+
+  > .delete {
+    position: absolute;
+    right: 0.25em;
+    top: 0.25em;
+    opacity: 0.5;
+  }
+
+  &:hover > .delete,
+  > .delete:focus-visible {
+    opacity: 1;
+  }
+
+  &.selected {
+    outline: 0.25em solid var(--theme-color-secondary-5);
+
+    /* The floating button inherits the outline of its parent. */
+    > .delete:not(:focus-visible) {
+      outline: none;
+    }
+  }
+
+  &.dragged {
+    opacity: 0.4;
+  }
+
+  &[data-drop]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0.25em;
+    border-radius: 0.125em;
+    background: var(--theme-color-secondary-7);
+  }
+
+  &[data-drop="before"]::before {
+    top: -0.375em;
+  }
+
+  &[data-drop="after"]::before {
+    bottom: -0.375em;
+  }
+}

@@ -1,2 +1,2 @@
 export * from "./ViewSlide";
-export type { SlideSource } from "./deck";
+export type { SlideContent, SlideSource } from "./deck";

@@ -1,0 +1,11 @@
+div.nameDialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: min(24em, 80vw);
+
+  > p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

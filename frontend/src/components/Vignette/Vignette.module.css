@@ -1,0 +1,77 @@
+div.vignette {
+  --duration: 0.5s;
+  /* Amplitude of the vertical move of the content. */
+  --slide: 1.5em;
+  perspective: 1600px;
+
+  > button {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0.25em solid var(--theme-color-neutral-1);
+    border-radius: 0.5em;
+    box-shadow: var(--theme-shadow-3);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--duration);
+    transform: rotateX(20deg);
+
+    /* Light reflection. */
+    &::after {
+      content: "";
+      position: absolute;
+      left: -50%;
+      top: 0;
+      width: 200%;
+      height: 100%;
+      background: linear-gradient(
+        15deg,
+        transparent 30%,
+        var(--theme-color-neutral-9) 45%,
+        var(--theme-color-neutral-9) 55%,
+        transparent 70%
+      );
+      opacity: 0.5;
+      pointer-events: none;
+      transition: all var(--duration);
+      transform: translateY(-100%);
+    }
+
+    > div {
+      position: absolute;
+      left: 0;
+      top: calc(-1 * var(--slide));
+      width: 100%;
+      height: calc(100% + 2 * var(--slide));
+      transition: all var(--duration);
+      transform: translateY(var(--slide));
+    }
+
+    &:hover,
+    &:active,
+    &:focus-visible {
+      transform: rotateX(-20deg);
+
+      &::after {
+        transform: translateY(100%);
+      }
+
+      > div {
+        transform: translateY(calc(-1 * var(--slide)));
+      }
+    }
+
+    &:focus {
+      border-color: var(--theme-color-secondary-5);
+      box-shadow: 0 0 1em var(--theme-color-secondary-5);
+    }
+  }
+}

@@ -1,0 +1,63 @@
+/*
+ * Default:                     Inline:
+ * +-----------------------+    +-------+-----------+---------+
+ * | title                 |    | title | content   | buttons |
+ * +-------------+---------+    +-------+-----------+---------+
+ * | content     | buttons |
+ * +-------------+---------+
+ */
+section.overviewCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-radius: 0.25em;
+  background: var(--theme-color-primary-3);
+  color: var(--theme-color-on-primary-3);
+
+  > header {
+    grid-column: 1 / 3;
+    border-radius: 0.25em 0.25em 0 0;
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+    padding: 0.5em;
+    font-weight: bold;
+  }
+
+  > div {
+    padding: 0.5em;
+    overflow-x: auto;
+  }
+
+  > footer {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5em;
+    padding: 0.5em;
+  }
+
+  &.inline {
+    /* Same width for all the titles, so that the contents are aligned. */
+    grid-template-columns: 10em minmax(0, 1fr) auto;
+
+    > header {
+      grid-column: auto;
+      display: flex;
+      align-items: center;
+      border-radius: 0.25em 0 0 0.25em;
+      padding: 0.25em 0.5em;
+    }
+
+    > div {
+      align-self: center;
+      padding: 0.25em 0.5em;
+    }
+
+    > footer {
+      align-items: center;
+      padding: 0.25em 0.5em;
+    }
+  }
+
+  .error {
+    color: var(--theme-color-error);
+  }
+}

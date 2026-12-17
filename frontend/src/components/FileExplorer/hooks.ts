@@ -1,19 +1,24 @@
 import React from "react";
 
-import { getFolderPath, TreeFolder, TreeIndex, TreeSelection } from "@/utils/library";
+import { getFolderPath, TreeIndex, TreeSelection } from "@/utils/library";
 
 import { FileExplorerContextValue } from "./context";
+import { useDrag } from "./drag";
+import type { FileExplorerProps } from "./FileExplorer";
 
 /**
  * State of a file explorer: the expanded folders. The ancestors of the selection
  * are expanded automatically, so that the selection is always visible.
  */
-export function useFileExplorerContextValue(
-  index: TreeIndex,
-  selection: TreeSelection,
-  onSelect: (selection: TreeSelection) => void,
-  renderFolderExtra?: (folder: TreeFolder) => React.ReactNode,
-): FileExplorerContextValue {
+export function useFileExplorerContextValue({
+  index,
+  selection,
+  onSelect,
+  renderFolderExtra,
+  onFolderContextMenu,
+  onFileContextMenu,
+  onMove,
+}: FileExplorerProps): FileExplorerContextValue {
   const [expanded, setExpanded] = React.useState<Set<number>>(new Set());
   const selectedFolder = getSelectedFolder(index, selection);
   React.useEffect(() => {
@@ -27,11 +32,18 @@ export function useFileExplorerContextValue(
     );
   }, [index, selectedFolder, selection?.type]);
 
+  const expand = (folderId: number) =>
+    setExpanded((current) => (current.has(folderId) ? current : new Set([...current, folderId])));
+  const dragController = useDrag(index, expand, onMove);
+
   return {
     index,
     selection,
     onSelect,
     renderFolderExtra,
+    onFolderContextMenu,
+    onFileContextMenu,
+    dragController,
     isExpanded: (folderId) => expanded.has(folderId),
     toggle: (folderId) =>
       setExpanded((current) => {
@@ -39,8 +51,7 @@ export function useFileExplorerContextValue(
         if (!next.delete(folderId)) next.add(folderId);
         return next;
       }),
-    expand: (folderId) =>
-      setExpanded((current) => (current.has(folderId) ? current : new Set([...current, folderId]))),
+    expand,
   };
 }
 

@@ -5,6 +5,7 @@
 
 export { ScreenBroadcaster } from "./broadcaster";
 export { HEARTBEAT_INTERVAL_MS } from "./constants";
+export { listenToScreenStop, requestScreenStop } from "./stop-request";
 export { watchScreen, type ScreenViewerHandlers, type ScreenViewerStatus } from "./viewer";
 
 /** @returns The window name of the control tab of the screen sharing of a class room. */

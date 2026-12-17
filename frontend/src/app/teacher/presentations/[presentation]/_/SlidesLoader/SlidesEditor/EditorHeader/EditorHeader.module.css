@@ -1,0 +1,27 @@
+header.editorHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1em;
+  padding: 0.25em 0.5em;
+  background: var(--theme-color-primary-5);
+  color: var(--theme-color-on-primary-5);
+
+  > h1 {
+    flex: 1 1 8em;
+    margin: 0;
+    font-size: 1.2em;
+    overflow-wrap: anywhere;
+  }
+
+  > div[role="status"] {
+    padding: 0.125em 0.5em;
+    border-radius: 0.25em;
+
+    &[data-state="error"],
+    &[data-state="conflict"] {
+      background: var(--theme-color-error);
+      color: var(--theme-color-on-error);
+    }
+  }
+}

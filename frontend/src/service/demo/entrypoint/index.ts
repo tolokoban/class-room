@@ -3,6 +3,7 @@ import { ACCESS } from "./access";
 import { ACTIVITY } from "./activity";
 import { CLASS } from "./class";
 import { FILE } from "./file";
+import { PRESENTATION } from "./presentation";
 import { ROOM } from "./room";
 import { USER } from "./user";
 import { WRITTEN } from "./written";
@@ -16,6 +17,7 @@ export const DEMO_ENTRYPOINTS: Record<string, Record<string, DemoHandler>> = {
   activity: ACTIVITY,
   class: CLASS,
   file: FILE,
+  presentation: PRESENTATION,
   room: ROOM,
   user: USER,
   written: WRITTEN,

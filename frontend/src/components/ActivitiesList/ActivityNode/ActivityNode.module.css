@@ -13,6 +13,11 @@ li.activityNode {
       color: var(--theme-color-on-neutral-3);
     }
 
+    &.selected {
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+    }
+
     > button,
     > a {
       display: flex;
@@ -36,6 +41,7 @@ li.activityNode {
     }
 
     /* Aligned with the names of the folders, which have a chevron. */
+    > button.leaf,
     > a {
       padding-left: 1.5em;
     }

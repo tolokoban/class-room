@@ -31,6 +31,7 @@ export interface ClassDeleteResult {
 }
 
 const CLASS_LIST_KEY = ["class/list"];
+const CLASS_SCREEN_KEY = "class/screen-get";
 
 /**
  * Fetch the class rooms of the current teacher.
@@ -129,10 +130,34 @@ const CLASS_SCREEN_REFRESH_MS = 5000;
  */
 export function useServiceClassScreen(classroomCode: string): ClassScreenResult {
   const { data } = useQuery({
-    queryKey: ["class/screen-get", classroomCode],
+    queryKey: [CLASS_SCREEN_KEY, classroomCode],
     queryFn: () => API.class.screenGet({ classroomCode }),
     refetchInterval: CLASS_SCREEN_REFRESH_MS,
     enabled: classroomCode !== "",
   });
   return { data };
+}
+
+export interface ClassScreenStopResult {
+  isPending: boolean;
+  error: ApiError | null;
+  mutate(classroomCode: string): Promise<void>;
+}
+
+/**
+ * Tell the backend that the screen sharing of a class room is over.
+ * `useServiceClassScreen()` is refreshed on success.
+ * Beware: if the control tab is still sharing, its next heartbeat publishes the sharing again
+ * (use `requestScreenStop()` to stop it).
+ */
+export function useServiceClassScreenStop(): ClassScreenStopResult {
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending, error } = useMutation({
+    mutationFn: (classroomCode: string) => API.class.screenSet({ classroomCode, screen: null }),
+    onSuccess(_, classroomCode) {
+      return queryClient.invalidateQueries({ queryKey: [CLASS_SCREEN_KEY, classroomCode] });
+    },
+  });
+
+  return { isPending, error: useApiError(error), mutate: mutateAsync };
 }

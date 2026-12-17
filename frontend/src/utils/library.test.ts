@@ -1,6 +1,8 @@
 import {
+  canMoveInto,
   collectFolderFiles,
   compareNames,
+  countFolderContent,
   ensureSelection,
   getCodeLanguage,
   getFileKind,
@@ -30,6 +32,24 @@ const DATA: TreeData = {
 };
 
 describe("utils/library", () => {
+  it("should tell where an item can be moved", () => {
+    const index = indexTree(DATA);
+    // A folder: not into its parent, itself or its descendants.
+    expect(canMoveInto(index, { type: "folder", id: 3 }, 1)).toBe(false);
+    expect(canMoveInto(index, { type: "folder", id: 3 }, 3)).toBe(false);
+    expect(canMoveInto(index, { type: "folder", id: 3 }, 4)).toBe(false);
+    expect(canMoveInto(index, { type: "folder", id: 3 }, 2)).toBe(true);
+    expect(canMoveInto(index, { type: "folder", id: 3 }, null)).toBe(true);
+    expect(canMoveInto(index, { type: "folder", id: 1 }, null)).toBe(false);
+    // A file.
+    expect(canMoveInto(index, { type: "file", id: 10 }, 3)).toBe(false);
+    expect(canMoveInto(index, { type: "file", id: 10 }, 4)).toBe(true);
+    expect(canMoveInto(index, { type: "file", id: 10 }, null)).toBe(true);
+    // Missing item or target.
+    expect(canMoveInto(index, { type: "file", id: 404 }, 1)).toBe(false);
+    expect(canMoveInto(index, { type: "file", id: 10 }, 404)).toBe(false);
+  });
+
   it("should sort names naturally and case insensitively", () => {
     const names = ["chap 10", "Chap 2", "b", "A"];
     expect(names.sort(compareNames)).toEqual(["A", "b", "Chap 2", "chap 10"]);
@@ -41,6 +61,18 @@ describe("utils/library", () => {
     expect(index.subFolders.get(1)?.map((f) => f.name)).toEqual(["chap 2", "Chap 10"]);
     expect(index.folderFiles.get(3)?.map((f) => f.name)).toEqual(["A.pdf", "b.txt"]);
     expect(getFolderPath(index, 4).map((f) => f.id)).toEqual([1, 3, 4]);
+  });
+
+  it("should index the files at the root", () => {
+    const file = { id: 1, folder: null, name: "Intro", size: 0, mime: "" };
+    expect(indexTree({ folders: [], files: [file] }).folderFiles.get(null)).toEqual([file]);
+  });
+
+  it("should count the content of a folder at any depth", () => {
+    const index = indexTree(DATA);
+    expect(countFolderContent(index, 1)).toEqual({ folders: 3, files: 3 });
+    expect(countFolderContent(index, 4)).toEqual({ folders: 0, files: 1 });
+    expect(countFolderContent(index, 2)).toEqual({ folders: 0, files: 0 });
   });
 
   it("should collect the files of a folder for a ZIP", () => {

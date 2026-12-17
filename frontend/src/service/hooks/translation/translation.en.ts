@@ -321,6 +321,64 @@ const EN: typeof FR = {
   all70602: "This temporary access does not exist.",
   all70603: "This temporary access has expired.",
   all70604: "Wrong password.",
+
+  // presentation/add
+  all80201: "Invalid input.",
+  all80202: "This folder does not exist.",
+  all80203: "You are not the owner of this folder.",
+  all80204: "Database error while creating the presentation.",
+
+  // presentation/update
+  all80301: "Invalid input.",
+  all80302: "This presentation or folder does not exist.",
+  all80303: "You are not the owner of this presentation or folder.",
+  all80304: "Database error while updating the presentation.",
+
+  // presentation/delete
+  all80401: "Invalid input.",
+  all80402: "This presentation does not exist.",
+  all80403: "You are not the owner of this presentation.",
+  all80404: "Database error while deleting the presentation.",
+
+  // presentation/folder-add
+  all80501: "Invalid input.",
+  all80502: "The parent folder does not exist.",
+  all80503: "You are not the owner of the parent folder.",
+  all80504: "Database error while creating the folder.",
+
+  // presentation/folder-update
+  all80601: "Invalid input.",
+  all80602: "This folder does not exist.",
+  all80603: "You are not the owner of this folder.",
+  all80604: "A folder cannot be moved into itself or into one of its sub-folders.",
+  all80605: "Database error while updating the folder.",
+
+  // presentation/folder-delete
+  all80701: "Invalid input.",
+  all80702: "This folder does not exist.",
+  all80703: "You are not the owner of this folder.",
+  all80704: "Database error while deleting the folder.",
+
+  // presentation/slides
+  all80801: "Invalid input.",
+  all80802: "This presentation does not exist.",
+  all80803: "You are not the owner of this presentation.",
+
+  // presentation/slides-set
+  all80901: "Invalid input.",
+  all80902: "This presentation does not exist.",
+  all80903: "You are not the owner of this presentation.",
+  all80904: "The slides have been changed in another tab.",
+  all80905: "Database error while saving the slides.",
+
+  // presentation/image-add
+  all81001: "Invalid input.",
+  all81002: "This presentation does not exist.",
+  all81003: "You are not the owner of this presentation.",
+  all81004: "This image is too large.",
+  all81005: "This type of image is not supported.",
+  all81006: "Unable to store the image on the server.",
+  all81007: "Database error while adding the image.",
 };
 
 export default EN;

@@ -11,12 +11,17 @@ const $ = Theme.classNames;
 export interface ViewSlideProps {
   className?: string;
   /**
-   * URLs of the markdown files of all the slides of the deck, in order.
-   * Each one can be a single URL for all the languages, or one URL per language.
+   * All the slides of the deck, in order. Each one is the URL of a markdown file (a single one
+   * for all the languages, or one per language), or `{ markdown }`, or `null` to skip it.
    */
   value: SlideSource[];
   /** Index (starting at 0) of the slide to display. */
   index: number;
+  /**
+   * Custom resolution of the URLs of the images (even in `@background`) and links.
+   * Return `undefined` for the default one. The function must be stable between the renders.
+   */
+  resolveUrl?(this: void, url: string): string | undefined;
 }
 
 /**
@@ -26,10 +31,16 @@ export interface ViewSlideProps {
  * defines the background, `@float left {` … `@}` defines a floating zone, `@{` … `@}` a box
  * and `@class` the CSS rules of the slide (see `deck.ts`).
  */
-export function ViewSlide({ className, value, index }: ViewSlideProps) {
+export function ViewSlide({
+  className,
+  value,
+  index,
+  resolveUrl: customResolveUrl,
+}: ViewSlideProps) {
   const { tr, slide, isError, background, scope, styles, resolveUrl, refContent } = useViewSlide(
     value,
     index,
+    customResolveUrl,
   );
   return (
     <div

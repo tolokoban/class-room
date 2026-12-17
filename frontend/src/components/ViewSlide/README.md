@@ -14,12 +14,16 @@ const SLIDES = ["slides/intro/slide1.md", { fr: "slides/intro/slide2.md", en: "s
 
 | Attribute   | Type            | Description                                                                 |
 | ----------- | --------------- | --------------------------------------------------------------------------- |
-| `value`     | `SlideSource[]` | URLs of the markdown files of **all** the slides of the deck, in order.      |
+| `value`     | `SlideSource[]` | **All** the slides of the deck, in order (see below).                        |
 | `index`     | `number`        | Index (starting at 0) of the slide to display. Clamped to the deck's range. |
+| `resolveUrl` | `(url) => string?` | Custom resolution of the URLs of the images and links (`image:12`).      |
 | `className` | `string?`       | Extra CSS class for the root element.                                       |
 
 A `SlideSource` is either:
 
+- the markdown itself (`{ markdown: "# Hello" }`): nothing is loaded;
+- `null`, for something that is not a slide (an exercise): it is skipped, so it does not change
+  the numbers of the titles, nor the background of the next slides;
 - a single URL, used for all the languages (`"slides/intro/slide1.md"`);
 - or one URL per language (`{ fr: "…/slide1.md", en: "…/slide1.en.md" }`).
   If the current language is missing, the first URL of the record is used.
@@ -75,6 +79,8 @@ Space separated layers, the first one at the bottom. Each layer is either:
 
 - a color: `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`;
 - or an image path, relative to the markdown file (displayed with `cover`).
+
+An image can also be written in markdown: `@background ![description](background.webp)`.
 
 The background applies to this slide **and the next ones**, until it is redefined.
 

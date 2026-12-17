@@ -1,9 +1,7 @@
 import React from "react";
 
-import { Notif } from "@/components/Notification";
 import { ClassItem } from "@/service/calls/class";
 import { useServiceClassList } from "@/service/hooks/class";
-import { useApiErrorTranslator } from "@/service/hooks/apiError";
 import { useFilesVersionWatcher, useServiceFileTree } from "@/service/hooks/file";
 import {
   AssignableFolder,
@@ -52,21 +50,4 @@ export function useLibrary() {
   };
 
   return { isLoading: tree.isLoading, error: tree.error ?? classes.error, library };
-}
-
-/**
- * @returns A function running an action of the library: errors are notified (translated),
- * and the result says if it succeeded.
- */
-export function useLibraryAction() {
-  const translateError = useApiErrorTranslator();
-  return async (action: () => Promise<unknown>): Promise<boolean> => {
-    try {
-      await action();
-      return true;
-    } catch (error) {
-      Notif.error(translateError(error).message);
-      return false;
-    }
-  };
 }

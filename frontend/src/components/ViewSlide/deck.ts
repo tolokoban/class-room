@@ -22,8 +22,18 @@
  * background, they apply to this slide and the next ones.
  */
 
-/** URL of a markdown file, for all the languages or per language. */
-export type SlideSource = string | Record<string, string>;
+/** A slide whose markdown is already known. */
+export interface SlideContent {
+  markdown: string;
+}
+
+/**
+ * - the URL of a markdown file, for all the languages or per language;
+ * - or the markdown itself (caveat: no language can be called "markdown");
+ * - or `null` for something that is not a markdown slide (an exercise, for instance):
+ *   it is skipped, and has no effect on the numbers of the titles of the next slides.
+ */
+export type SlideSource = string | Record<string, string> | SlideContent | null;
 
 export interface BackgroundLayer {
   kind: "color" | "image";
@@ -330,20 +340,27 @@ function numberTitle(
   return { label: `${number} ${text}`, repeated };
 }
 
+/** An image in markdown: `![description](path)`, with an optional title after the path. */
+const RX_MARKDOWN_IMAGE = /!\[[^\]]*\]\(\s*([^\s)]+)[^)]*\)/g;
+
 /**
- * @param args Space separated colors (`#fff`, `#ff6277`, `#326598ee`…) and image paths,
- * relative to `baseUrl`.
+ * @param args Space separated colors (`#fff`, `#ff6277`, `#326598ee`…) and images: their paths,
+ * relative to `baseUrl`, or their markdown (`![description](path)`).
+ * The invalid URLs are ignored (`https://`, while the user is typing).
  */
 function parseBackground(args: string, baseUrl: string): BackgroundLayer[] {
   return args
+    .replace(RX_MARKDOWN_IMAGE, " $1 ")
     .trim()
     .split(/\s+/)
     .filter((item) => item.length > 0)
-    .map((item): BackgroundLayer =>
-      RX_COLOR.test(item)
-        ? { kind: "color", value: item }
-        : { kind: "image", value: new URL(item, baseUrl).href },
-    );
+    .flatMap((item): BackgroundLayer[] => {
+      if (RX_COLOR.test(item)) return [{ kind: "color", value: item }];
+
+      return URL.canParse(item, baseUrl)
+        ? [{ kind: "image", value: new URL(item, baseUrl).href }]
+        : [];
+    });
 }
 
 /**
@@ -363,8 +380,17 @@ export function backgroundToCss(layers: BackgroundLayer[]): string | undefined {
     .join(", ");
 }
 
-/** @returns The URL of `source` for the language `lang` (or the first one available). */
-export function getSlideUrl(source: SlideSource, lang: string): string {
+/** @returns `true` if `source` is the markdown itself, not a URL. */
+export function isSlideContent(source: SlideSource): source is SlideContent {
+  return typeof source === "object" && source !== null && "markdown" in source;
+}
+
+/**
+ * @returns The URL of `source` for the language `lang` (or the first one available).
+ * It is `null` if there is no file to load.
+ */
+export function getSlideUrl(source: SlideSource, lang: string): string | null {
+  if (source === null || isSlideContent(source)) return null;
   if (typeof source === "string") return source;
 
   return source[lang] ?? Object.values(source)[0] ?? "";

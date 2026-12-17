@@ -1,7 +1,8 @@
+import { useApiAction } from "@/service/hooks/apiAction";
 import { useServiceFileDelete, useServiceFileUpdate } from "@/service/hooks/file";
 import { getFolderLabel } from "@/utils/library";
 
-import { Library, useLibraryAction } from "../../hooks";
+import { Library } from "../../hooks";
 import { useFileUploader } from "../UploadProgress";
 import { useTranslation } from "./translation";
 
@@ -11,15 +12,17 @@ import { useTranslation } from "./translation";
  */
 export function useFileEditor(library: Library, fileId: number) {
   const tr = useTranslation();
-  const run = useLibraryAction();
+  const run = useApiAction();
   const update = useServiceFileUpdate();
   const deletion = useServiceFileDelete();
   const uploader = useFileUploader();
   const file = library.index.files.get(fileId);
+  // There is no file at the root of the library: `folder` is only `null` without file.
+  const folder = file?.folder ?? null;
 
   return {
     file,
-    label: file ? `${getFolderLabel(library.index, file.folder)} / ${file.name}` : "",
+    label: file && folder !== null ? `${getFolderLabel(library.index, folder)} / ${file.name}` : "",
     rename: (name: string) => run(() => update.mutate({ fileId, name })),
     progress: uploader.progress,
     replace: (files: File[]) => {
@@ -30,7 +33,7 @@ export function useFileEditor(library: Library, fileId: number) {
     remove: () =>
       void run(async () => {
         await deletion.mutate({ fileId });
-        library.setSelection(file ? { type: "folder", id: file.folder } : null);
+        library.setSelection(folder === null ? null : { type: "folder", id: folder });
       }),
   };
 }

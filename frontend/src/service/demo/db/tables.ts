@@ -184,6 +184,46 @@ export interface AccessRow {
   expiration: number;
 }
 
+/** A folder of the slides presentations of a teacher. */
+export interface PresentationFolderRow {
+  id: number;
+  user: number;
+  /** Parent folder, or `null` for a root folder. */
+  parent: number | null;
+  name: string;
+}
+
+/** A slides presentation of a teacher. */
+export interface PresentationRow {
+  id: number;
+  user: number;
+  /** Folder of the presentation, or `null` if it is at the root. */
+  folder: number | null;
+  name: string;
+  /** Undefined (like 0) in the rows created before this column. */
+  revision?: number;
+}
+
+/** A slide of a presentation: exactly one of `markdown` and `activity` is not `null`. */
+export interface PresentationSlideRow {
+  id: number;
+  presentation: number;
+  position: number;
+  markdown: string | null;
+  /** Code of an activity, e.g. `AI/RAG` or `written/12`, or "" if it is not chosen yet. */
+  activity: string | null;
+}
+
+/** An image of the slides. The content is stored in `contents` under the key `presentation_image/{id}`. */
+export interface PresentationImageRow {
+  id: number;
+  presentation: number;
+  mime: string;
+  size: number;
+  /** UNIX timestamp since when no slide uses this image, or `null` if it is used. */
+  unused_since: number | null;
+}
+
 export interface Tables {
   access: AccessRow;
   class: ClassRow;
@@ -196,6 +236,10 @@ export interface Tables {
   folder_assignment: FolderAssignmentRow;
   folder_upload: FolderUploadRow;
   notes: NotesRow;
+  presentation: PresentationRow;
+  presentation_folder: PresentationFolderRow;
+  presentation_image: PresentationImageRow;
+  presentation_slide: PresentationSlideRow;
   seat: SeatRow;
   written: WrittenRow;
   written_assignment: WrittenAssignmentRow;
@@ -218,6 +262,10 @@ export const PRIMARY_KEYS: { [T in TableName]: Array<keyof Tables[T]> } = {
   folder_assignment: ["folder", "classroom"],
   folder_upload: ["id"],
   notes: ["classroom"],
+  presentation: ["id"],
+  presentation_folder: ["id"],
+  presentation_image: ["id"],
+  presentation_slide: ["id"],
   seat: ["classroom", "computer"],
   written: ["id"],
   written_assignment: ["id"],
@@ -249,6 +297,10 @@ export const FOREIGN_KEYS: ForeignKey[] = [
   { table: "folder_upload", column: "folder", references: "folder" },
   { table: "folder_upload", column: "file", references: "folder_file" },
   { table: "notes", column: "classroom", references: "class" },
+  { table: "presentation_folder", column: "parent", references: "presentation_folder" },
+  { table: "presentation", column: "folder", references: "presentation_folder" },
+  { table: "presentation_image", column: "presentation", references: "presentation" },
+  { table: "presentation_slide", column: "presentation", references: "presentation" },
   { table: "seat", column: "classroom", references: "class" },
   { table: "written_assignment", column: "written", references: "written" },
   { table: "written_assignment", column: "classroom", references: "class" },
@@ -263,6 +315,7 @@ export const FOREIGN_KEYS: ForeignKey[] = [
 export const TABLES_WITH_CONTENT: TableName[] = [
   "folder_file",
   "folder_upload",
+  "presentation_image",
   "written_attachment",
   "written_upload",
 ];

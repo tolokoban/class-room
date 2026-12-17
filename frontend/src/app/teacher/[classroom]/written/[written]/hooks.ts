@@ -20,7 +20,7 @@ export function useWrittenResultsPage() {
     ...query,
     writtenRef,
     resolveUrl,
-    backUrl: `#/teacher/${classroom}/home`,
+    backUrl: `#/teacher/classes/${classroom}/productions`,
     editUrl: `#/teacher/written/${writtenId}`,
   };
 }

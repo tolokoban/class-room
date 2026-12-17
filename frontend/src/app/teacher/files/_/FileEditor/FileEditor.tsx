@@ -1,11 +1,11 @@
 import { IconEdit, IconRefresh, Theme, ViewInputFile } from "@tolokoban/ui";
 
 import { FilePreview } from "@/components/FilePreview";
+import { NameForm } from "@/components/NameForm";
 import { UiActionDelete } from "@/components/UiActionDelete";
 
 import { Library } from "../../hooks";
 import { MoveTo } from "../MoveTo";
-import { NameForm } from "../NameForm";
 import { UploadProgress } from "../UploadProgress";
 import { useFileEditor } from "./hooks";
 import { useTranslation } from "./translation";

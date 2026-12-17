@@ -53,7 +53,7 @@ async function withRetry<T>(action: () => Promise<T>): Promise<T> {
 /**
  * @returns The content of a blob encoded in base64 (without the `data:` prefix).
  */
-function readAsBase64(blob: Blob): Promise<string> {
+export function readAsBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.addEventListener("load", () => {

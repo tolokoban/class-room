@@ -1,6 +1,7 @@
 import React from "react";
 
 import { useConfirm } from "@/components/Confirm";
+import { useApiAction } from "@/service/hooks/apiAction";
 import { useServiceFileUpdate, useServiceFolderUpdate } from "@/service/hooks/file";
 import {
   FolderVisibility,
@@ -10,7 +11,7 @@ import {
   isSameVisibility,
 } from "@/utils/library";
 
-import { Library, useLibraryAction } from "../../hooks";
+import { Library } from "../../hooks";
 import { useTranslation } from "./translation";
 
 import Styles from "./MoveTo.module.css";
@@ -29,7 +30,7 @@ export function useMoveTo(
 ) {
   const tr = useTranslation();
   const confirm = useConfirm();
-  const run = useLibraryAction();
+  const run = useApiAction();
   const updateFolder = useServiceFolderUpdate();
   const updateFile = useServiceFileUpdate();
   const { index } = library;

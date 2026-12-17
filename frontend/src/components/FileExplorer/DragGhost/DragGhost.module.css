@@ -1,0 +1,25 @@
+div.dragGhost {
+  position: fixed;
+  z-index: 1000;
+  transform: translate(0.75em, 0.75em);
+  /* The element under the mouse must be the target of the drop. */
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  max-width: 20em;
+  padding: 0.125em 0.5em;
+  border-radius: 0.25em;
+  background: var(--theme-color-primary-5);
+  color: var(--theme-color-on-primary-5);
+
+  &.forbidden {
+    opacity: 0.5;
+  }
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

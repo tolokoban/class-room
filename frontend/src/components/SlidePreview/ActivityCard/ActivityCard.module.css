@@ -1,0 +1,24 @@
+section.activityCard {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  padding: 0.5em;
+  overflow: hidden;
+  text-align: center;
+  background: var(--theme-color-secondary-3);
+  color: var(--theme-color-on-secondary-3);
+
+  &.missing {
+    background: var(--theme-color-error);
+    color: var(--theme-color-on-error);
+  }
+
+  > strong {
+    overflow-wrap: anywhere;
+  }
+}

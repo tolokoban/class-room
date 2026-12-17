@@ -18,6 +18,14 @@ li.folderNode {
       color: var(--theme-color-on-primary-5);
     }
 
+    &.dragged {
+      opacity: 0.5;
+    }
+
+    &.dropTarget {
+      outline: 2px dashed currentColor;
+    }
+
     &.private > button.name > span {
       font-style: italic;
       opacity: 0.75;

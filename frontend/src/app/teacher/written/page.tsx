@@ -1,9 +1,7 @@
+import { useRouteParamAsInt } from "@/app/routes";
 import { TeacherOnly } from "@/components/TeacherOnly";
+import { WrittenManager } from "@/components/WrittenManager";
 import { isTeacher, State } from "@/state";
-
-import { WrittenEditor } from "./_/WrittenEditor";
-import { WrittenList } from "./_/WrittenList";
-import { useWrittenPage } from "./hooks";
 
 import Styles from "./page.module.css";
 
@@ -12,27 +10,14 @@ import Styles from "./page.module.css";
  */
 export default function Page() {
   const user = State.user.useValue();
-  const page = useWrittenPage();
+  /** Given by the route `/teacher/written/[written]`, if any. */
+  const writtenId = useRouteParamAsInt("written") || null;
 
   if (!isTeacher(user)) return <TeacherOnly />;
 
   return (
     <div className={Styles.page}>
-      <WrittenList
-        items={page.data}
-        isLoading={page.isLoading}
-        error={page.error}
-        selected={page.selected}
-        onSelect={page.select}
-      />
-      {!page.isLoading && (
-        <WrittenEditor
-          key={page.editorKey}
-          item={page.item}
-          onSaved={page.select}
-          onDeleted={() => page.select(null)}
-        />
-      )}
+      <WrittenManager initial={writtenId} />
     </div>
   );
 }

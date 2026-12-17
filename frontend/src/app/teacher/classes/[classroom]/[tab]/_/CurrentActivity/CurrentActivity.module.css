@@ -1,0 +1,10 @@
+div.currentActivity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+
+  .error {
+    color: var(--theme-color-error);
+  }
+}

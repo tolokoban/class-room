@@ -39,6 +39,18 @@ import {
   fileUpload,
   fileVersion,
 } from "./file";
+import {
+  presentationAdd,
+  presentationDelete,
+  presentationFolderAdd,
+  presentationFolderDelete,
+  presentationFolderUpdate,
+  presentationImageAdd,
+  presentationSlides,
+  presentationSlidesSet,
+  presentationTree,
+  presentationUpdate,
+} from "./presentation";
 import { roomCheck, roomEnter, roomKick, roomSeats, roomStudents } from "./room";
 import { userLogin, userLogout } from "./user";
 import {
@@ -102,6 +114,18 @@ export const API = {
     update: fileUpdate,
     upload: fileUpload,
     version: fileVersion,
+  },
+  presentation: {
+    add: presentationAdd,
+    delete: presentationDelete,
+    folderAdd: presentationFolderAdd,
+    folderDelete: presentationFolderDelete,
+    folderUpdate: presentationFolderUpdate,
+    imageAdd: presentationImageAdd,
+    slides: presentationSlides,
+    slidesSet: presentationSlidesSet,
+    tree: presentationTree,
+    update: presentationUpdate,
   },
   room: {
     check: roomCheck,

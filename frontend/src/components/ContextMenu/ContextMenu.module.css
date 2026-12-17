@@ -1,0 +1,52 @@
+div.contextMenu {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  > menu {
+    position: fixed;
+    margin: 0;
+    padding: 0.25em;
+    list-style: none;
+    border-radius: 0.25em;
+    outline: none;
+    box-shadow: 0 0.25em 1em color-mix(in srgb, var(--theme-color-neutral-1) 50%, transparent);
+    background: var(--theme-color-neutral-9);
+    color: var(--theme-color-on-neutral-9);
+
+    > li[role="separator"] {
+      margin: 0.25em 0;
+      border-top: 1px solid var(--theme-color-neutral-7);
+    }
+
+    > li > button {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      width: 100%;
+      padding: 0.25em 0.75em 0.25em 0.5em;
+      border: none;
+      border-radius: 0.25em;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        outline: none;
+        background: var(--theme-color-primary-8);
+        color: var(--theme-color-on-primary-8);
+      }
+
+      /* Same size for all the icons, to align the labels. */
+      > svg {
+        flex: 0 0 auto;
+        width: 1.25em !important;
+        height: 1.25em !important;
+      }
+    }
+  }
+}

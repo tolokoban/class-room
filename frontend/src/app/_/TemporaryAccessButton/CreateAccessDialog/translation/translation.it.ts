@@ -10,7 +10,7 @@ const IT: typeof FR = {
   create: "Crea",
   createdTitle: "Accesso temporaneo creato",
   createdHint:
-    "Dai questo link e la password alle persone che devono vedere questa attività. Ritroverai questo link in «Gestisci i miei accessi temporanei».",
+    "Dai questo link e la password alle persone che devono vedere questa attività. Ritroverai questo link in «Accessi temporanei».",
   close: "Chiudi",
 };
 

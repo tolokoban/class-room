@@ -1,0 +1,14 @@
+div.tabPanels {
+  position: relative;
+  height: 100%;
+
+  > div {
+    position: absolute;
+    inset: 0;
+
+    /* Not `display: none`, which loses the scroll position. */
+    &.hidden {
+      visibility: hidden;
+    }
+  }
+}

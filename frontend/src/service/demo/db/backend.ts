@@ -32,7 +32,7 @@ const DB_NAME = "class-room-demo";
  * Increase it whenever a table is added or removed: `upgradeneeded` creates the missing
  * stores and deletes the obsolete ones (see `OBSOLETE_TABLES`).
  */
-const DB_VERSION = 4;
+const DB_VERSION = 6;
 const CONTENTS = "contents";
 /**
  * Stores of the previous versions that do not exist anymore. Their rows and contents

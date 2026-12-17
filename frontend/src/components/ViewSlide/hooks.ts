@@ -2,7 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useLangValue } from "@tolokoban/react-state";
 import React from "react";
 
-import { backgroundToCss, getSlideUrl, parseDeck, type SlideSource } from "./deck";
+import {
+  backgroundToCss,
+  getSlideUrl,
+  isSlideContent,
+  parseDeck,
+  type ParsedSlide,
+  type SlideFile,
+  type SlideSource,
+} from "./deck";
 import { useTranslation } from "./translation";
 
 /** Font size (in % of the default one) of a slide whose content fits. */
@@ -15,42 +23,122 @@ const FONT_SIZE_STEP = 5;
  * Load the slides from the first one to the one at `index` (the previous slides
  * give the numbers of the titles and the background), and parse them.
  * The markdown files are only loaded once.
+ * @param customResolveUrl Called first to resolve the URLs of the images and links. It should
+ * be stable: the slide is rendered again when it changes.
  */
-export function useViewSlide(value: SlideSource[], index: number) {
+export function useViewSlide(
+  value: SlideSource[],
+  index: number,
+  customResolveUrl?: (url: string) => string | undefined,
+) {
   const tr = useTranslation();
   const lang = useLangValue();
   const last = Math.max(0, Math.min(index, value.length - 1));
   const urls = value
     .slice(0, last + 1)
-    .map((source) => new URL(getSlideUrl(source, lang), document.baseURI).href);
+    .map((source) => getSlideUrl(source, lang))
+    .filter((url) => url !== null)
+    .map((url) => new URL(url, document.baseURI).href);
   const query = useQuery({
     queryKey: ["view-slide", ...urls],
     queryFn: () => Promise.all(urls.map(loadText)),
     staleTime: Infinity,
+    enabled: urls.length > 0,
   });
-  const contents = query.data;
-  const scope = React.useId();
-  const slide = React.useMemo(
-    () =>
-      contents
-        ? parseDeck(contents.map((content, i) => ({ url: urls[i], content })))[last]
-        : undefined,
+  const contents = urls.length > 0 ? query.data : NO_CONTENTS;
+  const parsed = React.useMemo(
+    () => (contents ? parseSources(value, last, urls, contents)[last] : undefined),
     // `urls` is a new array at each render, but it only depends on these values.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [contents, last],
+    [contents, value, last],
   );
+  const slide = useStableValue(parsed);
+  const source = value[last];
+  const sourceUrl = source === undefined ? null : getSlideUrl(source, lang);
+  const base = new URL(sourceUrl ?? "", document.baseURI).href;
+  /** Relative URLs of the content (images, links) are relative to the markdown file. */
+  const handleResolveUrl = React.useCallback(
+    (url: string) => customResolveUrl?.(url) ?? resolveUrl(url, base),
+    [customResolveUrl, base],
+  );
+  const scope = React.useId();
   return {
     tr,
     slide,
     isError: query.isError,
-    background: slide ? backgroundToCss(slide.background) : undefined,
+    background: slide
+      ? backgroundToCss(
+          slide.background.map((layer) => ({
+            ...layer,
+            value: customResolveUrl?.(layer.value) ?? layer.value,
+          })),
+        )
+      : undefined,
     /** Value of the attribute `data-slide-scope` of the root element. */
     scope,
     styles: slide ? scopeStyles(slide.styles, scope) : undefined,
-    /** Relative URLs of the content (images, links) are relative to the markdown file. */
-    resolveUrl: (url: string) => resolveUrl(url, urls[last]),
+    resolveUrl: handleResolveUrl,
     refContent: useFitFontSize(slide),
   };
+}
+
+const NO_CONTENTS: string[] = [];
+
+/**
+ * Decks without any file to load, already parsed. The previews of all the slides of a deck
+ * share the same array: it is only parsed once for all of them.
+ */
+const inlineDecks = new WeakMap<SlideSource[], Array<ParsedSlide | undefined>>();
+
+/**
+ * Parse the slides of `value` up to `last`.
+ * @param urls The URLs of the slides to load, up to `last`, and `contents` their markdown.
+ * @returns The slides at the same indexes as in `value` (`undefined` for the `null` ones).
+ */
+function parseSources(
+  value: SlideSource[],
+  last: number,
+  urls: string[],
+  contents: string[],
+): Array<ParsedSlide | undefined> {
+  const cached = urls.length === 0 ? inlineDecks.get(value) : undefined;
+  // The slides after `last` may have to be loaded: the cached deck stops before them.
+  if (cached && cached.length > last) return cached;
+
+  let loaded = 0;
+  const files = (
+    urls.length === 0 ? value.slice(0, getInlineLength(value)) : value.slice(0, last + 1)
+  ).map((source): SlideFile | null => {
+    if (source === null) return null;
+    if (isSlideContent(source)) return { url: document.baseURI, content: source.markdown };
+
+    const file = { url: urls[loaded], content: contents[loaded] };
+    loaded++;
+    return file;
+  });
+  const slides = parseDeck(files.filter((file) => file !== null));
+  let parsed = 0;
+  const deck = files.map((file) => (file ? slides[parsed++] : undefined));
+  if (urls.length === 0) inlineDecks.set(value, deck);
+  return deck;
+}
+
+/** @returns The number of slides before the first one that must be loaded. */
+function getInlineLength(value: SlideSource[]): number {
+  const index = value.findIndex((source) => source !== null && !isSlideContent(source));
+  return index < 0 ? value.length : index;
+}
+
+/**
+ * @returns The previous value as long as the new one has the same content: while a slide is edited,
+ * the other ones are parsed again, but they are not rendered again if nothing has changed.
+ */
+function useStableValue<T>(value: T): T {
+  const ref = React.useRef(value);
+  if (ref.current !== value && JSON.stringify(ref.current) !== JSON.stringify(value)) {
+    ref.current = value;
+  }
+  return ref.current;
 }
 
 /**

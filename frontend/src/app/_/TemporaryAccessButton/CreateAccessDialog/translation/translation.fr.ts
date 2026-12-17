@@ -8,7 +8,7 @@ const FR = {
   create: "Créer",
   createdTitle: "Accès temporaire créé",
   createdHint:
-    "Donnez ce lien et le mot de passe aux personnes qui doivent voir cette activité. Vous retrouverez ce lien dans « Gérer mes accès temporaires ».",
+    "Donnez ce lien et le mot de passe aux personnes qui doivent voir cette activité. Vous retrouverez ce lien dans « Accès temporaires ».",
   close: "Fermer",
 } satisfies Record<string, string>;
 

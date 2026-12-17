@@ -1,0 +1,132 @@
+<?php
+require_once __DIR__ . "/../../../db.php";
+require_once __DIR__ . "/../../../presentation.php";
+
+$ROLE = "teacher";
+
+/** Maximum number of slides of a presentation. */
+const PRESENTATION_MAX_SLIDES = 1000;
+
+/** Maximum size of the markdown of a slide, in bytes. */
+const PRESENTATION_MAX_MARKDOWN_SIZE = 1024 * 1024;
+
+/**
+ * Replace all the slides of a presentation of the current user.
+ *
+ * `revision` must be the current one: otherwise, the slides have been changed in another tab,
+ * and they would be lost. Sending twice the same slides is harmless (the answer to the first request
+ * may have been lost).
+ * The images that are not used anymore are deleted 24 hours later.
+ *
+ * @param mixed $input
+ * ```ts
+ * {
+ *   presentationId: number // Field `id` of table `presentation`.
+ *   revision: number // See `presentation/slides`.
+ *   // Exactly one of `markdown` and `activity` is not `null`.
+ *   // `activity` is empty if it has not been chosen yet.
+ *   slides: Array<{ markdown: string | null, activity: string | null }>
+ * }
+ * ```
+ * @return mixed In case of success: `{ revision: number }` (the new one). Otherwise:
+ * * -80901: Invalid input.
+ * * -80902: There is no presentation with this ID.
+ * * -80903: You are not the owner of this presentation.
+ * * -80904: The slides have been changed since this revision.
+ * * -80905: Database error (reported in the logs).
+ */
+function entrypoint($input)
+{
+    global $DB;
+
+    $presentationId = $input["presentationId"] ?? null;
+    $revision = $input["revision"] ?? null;
+    $slides = parsePresentationSlides($input["slides"] ?? null);
+    if (!is_int($presentationId) || !is_int($revision) || $slides === false) {
+        error_log("[presentation/slides-set] Invalid input.");
+        return -80901;
+    }
+    $presentation = resolvePresentation($presentationId, 80900, "presentation/slides-set");
+    if (is_int($presentation)) {
+        return $presentation;
+    }
+
+    $DB->begin();
+    try {
+        // Lock the presentation, in case of simultaneous requests.
+        $row = $DB->query(
+            "SELECT `revision` FROM `{$DB->table("presentation")}` WHERE `id` = ? FOR UPDATE",
+            $presentationId
+        )->fetch();
+        $current = $row === false ? null : (int) $row["revision"];
+        if ($current !== $revision) {
+            $isSame = $current !== null && listPresentationSlides($presentationId) === $slides;
+            $DB->rollback();
+            if ($isSame) {
+                return ["revision" => $current];
+            }
+            error_log("[presentation/slides-set] Presentation #$presentationId has been changed since revision $revision.");
+            return -80904;
+        }
+        replacePresentationSlides($presentationId, $slides);
+        markUnusedPresentationImages($presentationId, $slides);
+        $DB->query(
+            "UPDATE `{$DB->table("presentation")}` SET `revision` = ? WHERE `id` = ?",
+            $revision + 1,
+            $presentationId
+        );
+        $DB->commit();
+    } catch (Exception $exception) {
+        $DB->rollback();
+        error_log("[presentation/slides-set] Database error: " . $exception->getMessage());
+        return -80905;
+    }
+    collectPresentationGarbage();
+    return ["revision" => $revision + 1];
+}
+
+/**
+ * Check the slides sent by the browser.
+ *
+ * @return array|false The slides (see `listPresentationSlides()`), or `false` if they are invalid.
+ */
+function parsePresentationSlides($slides)
+{
+    if (!is_array($slides) || !array_is_list($slides) || count($slides) > PRESENTATION_MAX_SLIDES) {
+        return false;
+    }
+    $result = [];
+    foreach ($slides as $slide) {
+        $markdown = $slide["markdown"] ?? null;
+        $activity = $slide["activity"] ?? null;
+        $isValid = $activity === null
+            ? is_string($markdown) && strlen($markdown) <= PRESENTATION_MAX_MARKDOWN_SIZE
+            : $markdown === null && is_string($activity) && strlen($activity) <= 255
+                && preg_match('#^([\w-]+(/[\w-]+)*)?$#D', $activity) === 1;
+        if (!$isValid) {
+            return false;
+        }
+        $result[] = ["markdown" => $markdown, "activity" => $activity];
+    }
+    return $result;
+}
+
+/**
+ * Replace the rows of table `presentation_slide`. Call it inside a transaction.
+ */
+function replacePresentationSlides(int $presentation, array $slides): void
+{
+    global $DB;
+
+    $table = $DB->table("presentation_slide");
+    $DB->query("DELETE FROM `$table` WHERE `presentation` = ?", $presentation);
+    foreach ($slides as $position => $slide) {
+        $DB->query(
+            "INSERT INTO `$table` (`presentation`, `position`, `markdown`, `activity`) VALUES (?, ?, ?, ?)",
+            $presentation,
+            $position,
+            $slide["markdown"],
+            $slide["activity"]
+        );
+    }
+}

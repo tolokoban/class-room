@@ -15,11 +15,14 @@ export interface TreeFolder {
 
 export interface TreeFile {
   id: number;
-  folder: number;
+  /** `null` for a file at the root (impossible in the file library). */
+  folder: number | null;
   name: string;
   /** Size in bytes. */
   size: number;
   mime: string;
+  /** Force the icon, instead of guessing it from the name and the mime type. */
+  kind?: FileKind;
 }
 
 export interface TreeData<F extends TreeFolder = TreeFolder> {
@@ -33,8 +36,8 @@ export interface TreeIndex<F extends TreeFolder = TreeFolder> {
   files: Map<number, TreeFile>;
   /** Sorted sub-folders of each folder (`null` for the roots). */
   subFolders: Map<number | null, F[]>;
-  /** Sorted files of each folder. */
-  folderFiles: Map<number, TreeFile[]>;
+  /** Sorted files of each folder (`null` for the root). */
+  folderFiles: Map<number | null, TreeFile[]>;
 }
 
 /** What is selected in a file explorer. */
@@ -60,7 +63,7 @@ export function indexTree<F extends TreeFolder>(data: TreeData<F>): TreeIndex<F>
     const parent = folder.parent !== null && folders.has(folder.parent) ? folder.parent : null;
     subFolders.set(parent, [...(subFolders.get(parent) ?? []), folder]);
   }
-  const folderFiles = new Map<number, TreeFile[]>();
+  const folderFiles = new Map<number | null, TreeFile[]>();
   for (const file of data.files) {
     folderFiles.set(file.folder, [...(folderFiles.get(file.folder) ?? []), file]);
   }
@@ -104,6 +107,21 @@ export function collectFolderFiles(
   };
   visit(folderId, "", new Set());
   return result;
+}
+
+/**
+ * @returns The number of sub-folders and files of a folder, at any depth (without itself).
+ */
+export function countFolderContent(
+  index: TreeIndex,
+  folderId: number,
+): { folders: number; files: number } {
+  const isInside = (id: number | null) =>
+    id !== null && getFolderPath(index, id).some((folder) => folder.id === folderId);
+  return {
+    folders: [...index.folders.keys()].filter((id) => id !== folderId && isInside(id)).length,
+    files: [...index.files.values()].filter((file) => isInside(file.folder)).length,
+  };
 }
 
 /**
@@ -285,6 +303,25 @@ export function getMoveTargets<F extends TreeFolder>(
         folderId === null || !getFolderPath(index, folder.id).some((item) => item.id === folderId),
     )
     .sort((a, b) => compareNames(getFolderLabel(index, a.id), getFolderLabel(index, b.id)));
+}
+
+/**
+ * @returns `true` if `item` can be moved into `target` (`null` for the root): it is not
+ * already there, and a folder can't go inside itself or one of its descendants.
+ */
+export function canMoveInto(
+  index: TreeIndex,
+  item: NonNullable<TreeSelection>,
+  target: number | null,
+): boolean {
+  if (target !== null && !index.folders.has(target)) return false;
+  if (item.type === "file") {
+    const file = index.files.get(item.id);
+    return file !== undefined && file.folder !== target;
+  }
+  const folder = index.folders.get(item.id);
+  if (!folder || folder.parent === target) return false;
+  return target === null || !getFolderPath(index, target).some(({ id }) => id === item.id);
 }
 
 /**

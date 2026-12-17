@@ -295,3 +295,62 @@ CREATE TABLE `classroom_access` (
   `expiration` BIGINT NOT NULL
 );
 ALTER TABLE `classroom_access` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;
+
+-- Folders of the slides presentations of a teacher (see `#/teacher/presentations`).
+-- They are not related to the folders of the file library (table `folder`).
+-- The names do not need to be unique.
+CREATE TABLE `classroom_presentation_folder` (
+  `id` integer PRIMARY KEY AUTO_INCREMENT,
+  -- Owner (with role "teacher").
+  `user` integer NOT NULL,
+  -- Parent folder, or NULL for a root folder.
+  `parent` integer NULL,
+  `name` VARCHAR(255) NOT NULL
+);
+ALTER TABLE `classroom_presentation_folder` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_presentation_folder` ADD FOREIGN KEY (`parent`) REFERENCES `classroom_presentation_folder` (`id`) ON DELETE CASCADE;
+
+-- Slides presentations of a teacher, usable in any of their class rooms.
+CREATE TABLE `classroom_presentation` (
+  `id` integer PRIMARY KEY AUTO_INCREMENT,
+  -- Author (with role "teacher").
+  `user` integer NOT NULL,
+  -- Folder of the presentation, or NULL if it is at the root.
+  `folder` integer NULL,
+  -- The names do not need to be unique.
+  `name` VARCHAR(255) NOT NULL,
+  -- Incremented each time the slides are saved, to detect simultaneous editions.
+  `revision` integer NOT NULL DEFAULT 0
+);
+ALTER TABLE `classroom_presentation` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;
+ALTER TABLE `classroom_presentation` ADD FOREIGN KEY (`folder`) REFERENCES `classroom_presentation_folder` (`id`) ON DELETE CASCADE;
+
+-- Slides of a presentation: exactly one of `markdown` and `activity` is not NULL.
+-- All the rows of a presentation are replaced each time it is saved: do not reference them.
+CREATE TABLE `classroom_presentation_slide` (
+  `id` integer PRIMARY KEY AUTO_INCREMENT,
+  `presentation` integer NOT NULL,
+  -- Position of the slide in the presentation (ascending order).
+  `position` integer NOT NULL,
+  -- Content of a markdown slide, in the language of the teacher.
+  `markdown` MEDIUMTEXT DEFAULT NULL,
+  -- Code of the activity of an activity slide, e.g. `AI/RAG` or `written/12`.
+  -- Empty if the teacher has not chosen the activity yet.
+  `activity` VARCHAR(255) DEFAULT NULL,
+  INDEX (`presentation`, `position`)
+);
+ALTER TABLE `classroom_presentation_slide` ADD FOREIGN KEY (`presentation`) REFERENCES `classroom_presentation` (`id`) ON DELETE CASCADE;
+
+-- Images of the slides of a presentation. In the markdown, `image:12` is the URL of image 12.
+-- The content is stored in a file (see `getPresentationImagePath()` in `presentation.php`).
+CREATE TABLE `classroom_presentation_image` (
+  `id` integer PRIMARY KEY AUTO_INCREMENT,
+  `presentation` integer NOT NULL,
+  `mime` VARCHAR(127) NOT NULL,
+  -- Size in bytes.
+  `size` integer NOT NULL,
+  -- UNIX timestamp since when no slide uses this image (NULL if it is used).
+  -- The image is deleted 24 hours later.
+  `unused_since` integer DEFAULT NULL
+);
+ALTER TABLE `classroom_presentation_image` ADD FOREIGN KEY (`presentation`) REFERENCES `classroom_presentation` (`id`) ON DELETE CASCADE;

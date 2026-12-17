@@ -1,0 +1,9 @@
+span.logoutButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+
+  & span {
+    display: inline-flex;
+  }
+}

@@ -1,0 +1,18 @@
+div.slidePreview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.25em;
+  background: var(--theme-color-neutral-9);
+  user-select: none;
+
+  > div[style] {
+    /* Keep in sync with `STAGE_WIDTH`. */
+    width: 1280px;
+    height: 720px;
+    transform-origin: 0 0;
+    /* Same proportion as in fullscreen: the font size of the application is 2.2vmin. */
+    font-size: calc(0.022 * 720px);
+  }
+}

@@ -1,6 +1,8 @@
 import React from "react";
 
-import { TreeFolder, TreeIndex, TreeSelection } from "@/utils/library";
+import { TreeFile, TreeFolder, TreeIndex, TreeSelection } from "@/utils/library";
+
+import { DragController } from "./drag";
 
 /**
  * Shared by the nodes of a `FileExplorer`, to avoid passing the same props at each level.
@@ -13,6 +15,9 @@ export interface FileExplorerContextValue {
   toggle(folderId: number): void;
   expand(folderId: number): void;
   renderFolderExtra?(folder: TreeFolder): React.ReactNode;
+  onFolderContextMenu?(event: React.MouseEvent, folder: TreeFolder): void;
+  onFileContextMenu?(event: React.MouseEvent, file: TreeFile): void;
+  dragController: DragController;
 }
 
 export const FileExplorerContext = React.createContext<FileExplorerContextValue | null>(null);

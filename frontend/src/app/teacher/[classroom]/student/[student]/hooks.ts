@@ -17,7 +17,7 @@ export function useStudentPage() {
     isLoading: current.isLoading,
     error: current.error,
     writtenId: parseWrittenActivityCode(current.data),
-    backUrl: `#/teacher/${classroom}/students`,
+    backUrl: `#/teacher/classes/${classroom}/students`,
   };
 }
 

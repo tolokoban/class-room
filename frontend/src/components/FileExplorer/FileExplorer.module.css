@@ -3,4 +3,14 @@ ul.fileExplorer {
   padding: 0;
   list-style: none;
   user-select: none;
+
+  /* Some room to drop an item at the root, even if there are only folders. */
+  &.movable {
+    padding-bottom: 1.5em;
+  }
+
+  &.dropTarget {
+    border-radius: 0.25em;
+    outline: 2px dashed currentColor;
+  }
 }

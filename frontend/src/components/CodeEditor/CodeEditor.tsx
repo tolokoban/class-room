@@ -13,12 +13,20 @@ export interface CodeEditorProps {
   onChange(value: string): void;
   ref?: React.Ref<HTMLTextAreaElement>;
   onScroll?: React.UIEventHandler<HTMLTextAreaElement>;
+  onPaste?: React.ClipboardEventHandler<HTMLTextAreaElement>;
 }
 
 /**
  * Text area where the `Tab` key inserts spaces instead of moving the focus.
  */
-export function CodeEditor({ className, value, onChange, ref, onScroll }: CodeEditorProps) {
+export function CodeEditor({
+  className,
+  value,
+  onChange,
+  ref,
+  onScroll,
+  onPaste,
+}: CodeEditorProps) {
   const { handleChange, handleKeyDown } = useEditorHandlers(onChange);
   return (
     <textarea
@@ -28,6 +36,7 @@ export function CodeEditor({ className, value, onChange, ref, onScroll }: CodeEd
       onChange={handleChange}
       onKeyDown={handleKeyDown}
       onScroll={onScroll}
+      onPaste={onPaste}
       spellCheck={false}
       autoFocus
     />

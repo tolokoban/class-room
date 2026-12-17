@@ -19,6 +19,7 @@ export * from "./types"
 
 import Layout0 from "./layout"
 import Layout8 from "./student/[classroom]/layout"
+import Layout80 from "./teacher/classes/layout"
 import Loading0 from "./loading"
 import NotFound0 from "./404"
 const Page0 = React.lazy(() => import("./page"))
@@ -59,17 +60,20 @@ const Page59 = React.lazy(() => import("./teacher/[classroom]/activity/office/fi
 const Page60 = React.lazy(() => import("./teacher/[classroom]/activity/office/markdown/page"))
 const Page61 = React.lazy(() => import("./teacher/[classroom]/activity/office/selection/page"))
 const Page64 = React.lazy(() => import("./teacher/[classroom]/activity/security/office-day/day-1/page"))
-const Page65 = React.lazy(() => import("./teacher/[classroom]/home/page"))
-const Page67 = React.lazy(() => import("./teacher/[classroom]/results/page"))
-const Page69 = React.lazy(() => import("./teacher/[classroom]/screen/page"))
-const Page72 = React.lazy(() => import("./teacher/[classroom]/student/[student]/page"))
-const Page74 = React.lazy(() => import("./teacher/[classroom]/students/page"))
-const Page77 = React.lazy(() => import("./teacher/[classroom]/written/[written]/page"))
-const Page80 = React.lazy(() => import("./teacher/[classroom]/written/[written]/view/[upload]/page"))
-const Page82 = React.lazy(() => import("./teacher/access/page"))
-const Page84 = React.lazy(() => import("./teacher/files/page"))
-const Page86 = React.lazy(() => import("./teacher/written/page"))
-const Page87 = React.lazy(() => import("./teacher/written/[written]/page"))
+const Page65 = React.lazy(() => import("./teacher/[classroom]/results/page"))
+const Page67 = React.lazy(() => import("./teacher/[classroom]/screen/page"))
+const Page70 = React.lazy(() => import("./teacher/[classroom]/student/[student]/page"))
+const Page73 = React.lazy(() => import("./teacher/[classroom]/written/[written]/page"))
+const Page76 = React.lazy(() => import("./teacher/[classroom]/written/[written]/view/[upload]/page"))
+const Page78 = React.lazy(() => import("./teacher/access/page"))
+const Page80 = React.lazy(() => import("./teacher/classes/page"))
+const Page81 = React.lazy(() => import("./teacher/classes/[classroom]/page"))
+const Page82 = React.lazy(() => import("./teacher/classes/[classroom]/[tab]/page"))
+const Page85 = React.lazy(() => import("./teacher/files/page"))
+const Page87 = React.lazy(() => import("./teacher/presentations/page"))
+const Page88 = React.lazy(() => import("./teacher/presentations/[presentation]/page"))
+const Page90 = React.lazy(() => import("./teacher/written/page"))
+const Page91 = React.lazy(() => import("./teacher/written/[written]/page"))
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function App({ lang }: { lang?: string }) {
@@ -117,15 +121,19 @@ export default function App({ lang }: { lang?: string }) {
     const pg64 = Page64
     const pg65 = Page65
     const pg67 = Page67
-    const pg69 = Page69
-    const pg72 = Page72
-    const pg74 = Page74
-    const pg77 = Page77
+    const pg70 = Page70
+    const pg73 = Page73
+    const pg76 = Page76
+    const pg78 = Page78
+    const ly80 = Layout80
     const pg80 = Page80
+    const pg81 = Page81
     const pg82 = Page82
-    const pg84 = Page84
-    const pg86 = Page86
+    const pg85 = Page85
     const pg87 = Page87
+    const pg88 = Page88
+    const pg90 = Page90
+    const pg91 = Page91
     return (
         <Route path="/" def={[pg0, ly0, fb0, , NotFound0]} context={context}>
             <Route path="/access" def={[, , fb0, , NotFound0]} context={context}>
@@ -218,42 +226,48 @@ export default function App({ lang }: { lang?: string }) {
                             </Route>
                         </Route>
                     </Route>
-                    <Route path="/teacher/[classroom]/home" def={[pg65, , fb0, , NotFound0]} context={context}>
-                        <Route path="/teacher/[classroom]/home/translation" def={[, , fb0, , NotFound0]} context={context}/>
-                    </Route>
-                    <Route path="/teacher/[classroom]/results" def={[pg67, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/[classroom]/results" def={[pg65, , fb0, , NotFound0]} context={context}>
                         <Route path="/teacher/[classroom]/results/translation" def={[, , fb0, , NotFound0]} context={context}/>
                     </Route>
-                    <Route path="/teacher/[classroom]/screen" def={[pg69, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/[classroom]/screen" def={[pg67, , fb0, , NotFound0]} context={context}>
                         <Route path="/teacher/[classroom]/screen/translation" def={[, , fb0, , NotFound0]} context={context}/>
                     </Route>
                     <Route path="/teacher/[classroom]/student" def={[, , fb0, , NotFound0]} context={context}>
-                        <Route path="/teacher/[classroom]/student/[student]" def={[pg72, , fb0, , NotFound0]} context={context}>
+                        <Route path="/teacher/[classroom]/student/[student]" def={[pg70, , fb0, , NotFound0]} context={context}>
                             <Route path="/teacher/[classroom]/student/[student]/translation" def={[, , fb0, , NotFound0]} context={context}/>
                         </Route>
                     </Route>
-                    <Route path="/teacher/[classroom]/students" def={[pg74, , fb0, , NotFound0]} context={context}>
-                        <Route path="/teacher/[classroom]/students/translation" def={[, , fb0, , NotFound0]} context={context}/>
-                    </Route>
                     <Route path="/teacher/[classroom]/written" def={[, , fb0, , NotFound0]} context={context}>
-                        <Route path="/teacher/[classroom]/written/[written]" def={[pg77, , fb0, , NotFound0]} context={context}>
+                        <Route path="/teacher/[classroom]/written/[written]" def={[pg73, , fb0, , NotFound0]} context={context}>
                             <Route path="/teacher/[classroom]/written/[written]/translation" def={[, , fb0, , NotFound0]} context={context}/>
                             <Route path="/teacher/[classroom]/written/[written]/view" def={[, , fb0, , NotFound0]} context={context}>
-                                <Route path="/teacher/[classroom]/written/[written]/view/[upload]" def={[pg80, , fb0, , NotFound0]} context={context}>
+                                <Route path="/teacher/[classroom]/written/[written]/view/[upload]" def={[pg76, , fb0, , NotFound0]} context={context}>
                                     <Route path="/teacher/[classroom]/written/[written]/view/[upload]/translation" def={[, , fb0, , NotFound0]} context={context}/>
                                 </Route>
                             </Route>
                         </Route>
                     </Route>
                 </Route>
-                <Route path="/teacher/access" def={[pg82, , fb0, , NotFound0]} context={context}>
+                <Route path="/teacher/access" def={[pg78, , fb0, , NotFound0]} context={context}>
                     <Route path="/teacher/access/translation" def={[, , fb0, , NotFound0]} context={context}/>
                 </Route>
-                <Route path="/teacher/files" def={[pg84, , fb0, , NotFound0]} context={context}>
+                <Route path="/teacher/classes" def={[pg80, ly80, fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/classes/[classroom]" def={[pg81, , fb0, , NotFound0]} context={context}>
+                        <Route path="/teacher/classes/[classroom]/[tab]" def={[pg82, , fb0, , NotFound0]} context={context}>
+                            <Route path="/teacher/classes/[classroom]/[tab]/translation" def={[, , fb0, , NotFound0]} context={context}/>
+                        </Route>
+                    </Route>
+                    <Route path="/teacher/classes/translation" def={[, , fb0, , NotFound0]} context={context}/>
+                </Route>
+                <Route path="/teacher/files" def={[pg85, , fb0, , NotFound0]} context={context}>
                     <Route path="/teacher/files/translation" def={[, , fb0, , NotFound0]} context={context}/>
                 </Route>
-                <Route path="/teacher/written" def={[pg86, , fb0, , NotFound0]} context={context}>
-                    <Route path="/teacher/written/[written]" def={[pg87, , fb0, , NotFound0]} context={context}/>
+                <Route path="/teacher/presentations" def={[pg87, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/presentations/[presentation]" def={[pg88, , fb0, , NotFound0]} context={context}/>
+                    <Route path="/teacher/presentations/translation" def={[, , fb0, , NotFound0]} context={context}/>
+                </Route>
+                <Route path="/teacher/written" def={[pg90, , fb0, , NotFound0]} context={context}>
+                    <Route path="/teacher/written/[written]" def={[pg91, , fb0, , NotFound0]} context={context}/>
                 </Route>
             </Route>
         </Route>
@@ -338,7 +352,7 @@ function Route(props: RouteProps) {
   const [match, routeChild] = best;
   if (!match.full) {
     let full = routeChild
-    if (Layout) full = <Layout params={match.params}>{full}</Layout>
+    if (Layout) full = <Layout params={context.params}>{full}</Layout>
     return full;
   }
 
@@ -347,11 +361,11 @@ function Route(props: RouteProps) {
   const [PageChild, LayoutChild, LoadingChild, AccessChild] = routeChild.props.def;
   if (!PageChild) return notFound;
 
-  let element = <PageChild params={match.params} />;
+  let element = <PageChild params={context.params} />;
   if (LoadingChild) element = <React.Suspense fallback={<LoadingChild />}>{element}</React.Suspense>;
-  if (LayoutChild) element = <LayoutChild params={match.params}>{element}</LayoutChild>;
+  if (LayoutChild) element = <LayoutChild params={context.params}>{element}</LayoutChild>;
   if (AccessChild) element = <AccessChild>{element}</AccessChild>;
-  if (Layout) element = <Layout params={match.params}>{element}</Layout>;
+  if (Layout) element = <Layout params={context.params}>{element}</Layout>;
   return element;
 }
 

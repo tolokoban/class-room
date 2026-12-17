@@ -239,7 +239,10 @@ export function getClassroomFolders(
  * The length is limited to the number of folders, to prevent an infinite loop
  * on a corrupted hierarchy.
  */
-export function getFolderAncestors(folders: Map<number, Folder>, id: number): number[] {
+export function getFolderAncestors(
+  folders: Map<number, Pick<Folder, "parent">>,
+  id: number,
+): number[] {
   const chain: number[] = [];
   let current: number | null = id;
   while (current !== null && chain.length <= folders.size) {
@@ -255,7 +258,10 @@ export function getFolderAncestors(folders: Map<number, Folder>, id: number): nu
 /**
  * Translation of `getFolderSubtree()`: the IDs of a folder and all its descendants.
  */
-export function getFolderSubtree(folders: Map<number, Folder>, id: number): Set<number> {
+export function getFolderSubtree(
+  folders: Map<number, Pick<Folder, "parent">>,
+  id: number,
+): Set<number> {
   const subtree = new Set<number>();
   for (const folderId of folders.keys()) {
     if (getFolderAncestors(folders, folderId).includes(id)) subtree.add(folderId);

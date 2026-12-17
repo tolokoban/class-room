@@ -1,0 +1,23 @@
+div.slideList {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--theme-color-primary-2);
+  color: var(--theme-color-on-primary-2);
+
+  > ul {
+    margin: 0;
+    /* The previews are as wide as the column, minus 2em. */
+    padding: 0.5em 1em;
+    overflow: hidden auto;
+    list-style: none;
+    user-select: none;
+  }
+
+  > footer {
+    display: flex;
+    justify-content: center;
+    padding: 0.5em;
+    background: var(--theme-color-primary-3);
+  }
+}

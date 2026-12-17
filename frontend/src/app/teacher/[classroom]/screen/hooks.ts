@@ -3,7 +3,11 @@ import React from "react";
 import { Notif } from "@/components/Notification";
 import { API } from "@/service/calls";
 import { useApiErrorTranslator } from "@/service/hooks/apiError";
-import { HEARTBEAT_INTERVAL_MS, ScreenBroadcaster } from "@/service/screen-share";
+import {
+  HEARTBEAT_INTERVAL_MS,
+  listenToScreenStop,
+  ScreenBroadcaster,
+} from "@/service/screen-share";
 
 import { useTranslation } from "./translation";
 
@@ -38,6 +42,8 @@ export function useScreenControl(classroom: string) {
   }, [classroom, translateError]);
 
   useStopOnLeave(session, classroom);
+  // The overview of the class room (another tab) also has a "stop" button.
+  React.useEffect(() => listenToScreenStop(classroom, stop), [classroom, stop]);
 
   const start = async () => {
     if (session.current) return;

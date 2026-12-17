@@ -11,7 +11,7 @@ import { useTranslation } from "./translation";
 import Styles from "./page.module.css";
 
 /**
- * Control tab of the screen sharing of a class room, opened from its home page.
+ * Control tab of the screen sharing of a class room, opened from its overview.
  * The sharing lasts as long as this tab is open.
  */
 export default function Page() {

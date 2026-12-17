@@ -1,0 +1,19 @@
+div.slideShow {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  visibility: hidden;
+  pointer-events: none;
+  outline: none;
+  font-size: 1rem;
+  background: var(--theme-color-neutral-9);
+
+  &.open {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  > .activity {
+    font-size: 3em;
+  }
+}

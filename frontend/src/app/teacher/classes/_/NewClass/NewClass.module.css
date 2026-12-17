@@ -1,0 +1,17 @@
+/*
+ * +------------------+
+ * | name             |
+ * +--------------+---+
+ * | max students | + |
+ * +--------------+---+
+ */
+div.newClass {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.5em 1em;
+
+  > *:first-child {
+    grid-column: 1 / 3;
+  }
+}

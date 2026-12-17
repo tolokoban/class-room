@@ -2,11 +2,11 @@ import { IconAdd, IconEdit, Theme, ViewSwitch } from "@tolokoban/ui";
 
 import { FileIcon } from "@/components/FileIcon";
 import { FilePreview } from "@/components/FilePreview";
+import { NameForm } from "@/components/NameForm";
 import { UiActionDelete } from "@/components/UiActionDelete";
 
 import { Library } from "../../hooks";
 import { MoveTo } from "../MoveTo";
-import { NameForm } from "../NameForm";
 import { FolderAssign } from "./FolderAssign";
 import { FolderUpload } from "./FolderUpload";
 import { useFolderEditor } from "./hooks";

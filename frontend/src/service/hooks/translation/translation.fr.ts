@@ -319,6 +319,64 @@ const FR = {
   all70602: "Cet accès temporaire n'existe pas.",
   all70603: "Cet accès temporaire a expiré.",
   all70604: "Mot de passe erroné.",
+
+  // presentation/add
+  all80201: "Données invalides.",
+  all80202: "Ce dossier n'existe pas.",
+  all80203: "Vous n'êtes pas le propriétaire de ce dossier.",
+  all80204: "Erreur de base de données lors de la création de la présentation.",
+
+  // presentation/update
+  all80301: "Données invalides.",
+  all80302: "Cette présentation ou ce dossier n'existe pas.",
+  all80303: "Vous n'êtes pas le propriétaire de cette présentation ou de ce dossier.",
+  all80304: "Erreur de base de données lors de la modification de la présentation.",
+
+  // presentation/delete
+  all80401: "Données invalides.",
+  all80402: "Cette présentation n'existe pas.",
+  all80403: "Vous n'êtes pas le propriétaire de cette présentation.",
+  all80404: "Erreur de base de données lors de la suppression de la présentation.",
+
+  // presentation/folder-add
+  all80501: "Données invalides.",
+  all80502: "Le dossier parent n'existe pas.",
+  all80503: "Vous n'êtes pas le propriétaire du dossier parent.",
+  all80504: "Erreur de base de données lors de la création du dossier.",
+
+  // presentation/folder-update
+  all80601: "Données invalides.",
+  all80602: "Ce dossier n'existe pas.",
+  all80603: "Vous n'êtes pas le propriétaire de ce dossier.",
+  all80604: "Un dossier ne peut pas être déplacé dans lui-même ni dans l'un de ses sous-dossiers.",
+  all80605: "Erreur de base de données lors de la modification du dossier.",
+
+  // presentation/folder-delete
+  all80701: "Données invalides.",
+  all80702: "Ce dossier n'existe pas.",
+  all80703: "Vous n'êtes pas le propriétaire de ce dossier.",
+  all80704: "Erreur de base de données lors de la suppression du dossier.",
+
+  // presentation/slides
+  all80801: "Données invalides.",
+  all80802: "Cette présentation n'existe pas.",
+  all80803: "Vous n'êtes pas le propriétaire de cette présentation.",
+
+  // presentation/slides-set
+  all80901: "Données invalides.",
+  all80902: "Cette présentation n'existe pas.",
+  all80903: "Vous n'êtes pas le propriétaire de cette présentation.",
+  all80904: "Les diapositives ont été modifiées dans un autre onglet.",
+  all80905: "Erreur de base de données lors de l'enregistrement des diapositives.",
+
+  // presentation/image-add
+  all81001: "Données invalides.",
+  all81002: "Cette présentation n'existe pas.",
+  all81003: "Vous n'êtes pas le propriétaire de cette présentation.",
+  all81004: "Cette image est trop volumineuse.",
+  all81005: "Ce type d'image n'est pas pris en charge.",
+  all81006: "Impossible d'enregistrer l'image sur le serveur.",
+  all81007: "Erreur de base de données lors de l'ajout de l'image.",
 } satisfies Record<string, string>;
 
 export default FR;

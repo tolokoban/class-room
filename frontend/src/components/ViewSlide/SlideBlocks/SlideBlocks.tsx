@@ -1,4 +1,5 @@
 import { Theme } from "@tolokoban/ui";
+import React from "react";
 
 import { type SlideBlock as SlideBlockValue } from "../deck";
 import { SlideBlock } from "./SlideBlock";
@@ -18,8 +19,13 @@ export interface SlideBlocksProps {
  * Display the blocks of a slide: a floating block (pragma `@float`) floats on the left
  * or the right of the content that follows it, the top-level elements of a grid block
  * (pragma `@columns`) are the cells of a CSS grid, and a box (pragma `@{`) is a `<div>`.
+ * Memoized: rendering the markdown is slow, and the editor displays many slides at once.
  */
-export function SlideBlocks({ className, value, resolveUrl }: SlideBlocksProps) {
+export const SlideBlocks = React.memo(function SlideBlocks({
+  className,
+  value,
+  resolveUrl,
+}: SlideBlocksProps) {
   return (
     <section className={$.join(className, Styles.slideBlocks)}>
       {value.map((block, index) => (
@@ -27,4 +33,4 @@ export function SlideBlocks({ className, value, resolveUrl }: SlideBlocksProps) 
       ))}
     </section>
   );
-}
+});

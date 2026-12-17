@@ -1,0 +1,27 @@
+ol.slidesPreview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16em, 100%), 1fr));
+  gap: 1em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    min-width: 0;
+
+    > button {
+      position: absolute;
+      inset: 0;
+      border: none;
+      border-radius: 0.25em;
+      background: none;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        outline: 0.25em solid var(--theme-color-secondary-5);
+      }
+    }
+  }
+}

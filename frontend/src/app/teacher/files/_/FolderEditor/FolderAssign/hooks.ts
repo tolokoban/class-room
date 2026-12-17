@@ -1,14 +1,15 @@
+import { useApiAction } from "@/service/hooks/apiAction";
 import { useServiceFolderAssign } from "@/service/hooks/file";
 import { AssignableFolder, getFolderVisibility } from "@/utils/library";
 
-import { Library, useLibraryAction } from "../../../hooks";
+import { Library } from "../../../hooks";
 
 /**
  * The class rooms of a folder (as strings, for `ViewOptionsMultiple`), saved on each change,
  * and the names of the class rooms it inherits from its parents.
  */
 export function useFolderAssign(library: Library, folder: AssignableFolder) {
-  const run = useLibraryAction();
+  const run = useApiAction();
   const assign = useServiceFolderAssign();
   const inheritedIds = getFolderVisibility(library.index, folder.parent, null).classrooms;
 

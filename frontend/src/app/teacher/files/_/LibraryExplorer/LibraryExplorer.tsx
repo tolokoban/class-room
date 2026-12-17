@@ -1,9 +1,9 @@
 import { IconAdd, Theme } from "@tolokoban/ui";
 
 import { FileExplorer } from "@/components/FileExplorer";
+import { NameForm } from "@/components/NameForm";
 
 import { Library } from "../../hooks";
-import { NameForm } from "../NameForm";
 import { FolderBadges } from "./FolderBadges";
 import { useCreateRootFolder } from "./hooks";
 import { useTranslation } from "./translation";

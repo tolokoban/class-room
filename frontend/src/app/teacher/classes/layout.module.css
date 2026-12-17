@@ -1,0 +1,35 @@
+div.layout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 100%;
+  overflow: hidden;
+
+  /* Left column: only the list of the classes scrolls. */
+  > section {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+
+    > header {
+      background: var(--theme-color-primary-5);
+      color: var(--theme-color-on-primary-5);
+      padding: 0.5em;
+      font-weight: bold;
+    }
+
+    > footer {
+      background: var(--theme-color-primary-2);
+      color: var(--theme-color-on-primary-2);
+      padding: 0.5em;
+    }
+  }
+
+  /* Right column: details of the selected class. */
+  > div {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+}

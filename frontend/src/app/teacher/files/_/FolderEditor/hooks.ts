@@ -1,3 +1,4 @@
+import { useApiAction } from "@/service/hooks/apiAction";
 import {
   useServiceFolderCreate,
   useServiceFolderDelete,
@@ -5,7 +6,7 @@ import {
 } from "@/service/hooks/file";
 import { collectFolderFiles, getFolderLabel, getFolderVisibility } from "@/utils/library";
 
-import { Library, useLibraryAction } from "../../hooks";
+import { Library } from "../../hooks";
 import { useTranslation } from "./translation";
 
 /**
@@ -13,7 +14,7 @@ import { useTranslation } from "./translation";
  */
 export function useFolderEditor(library: Library, folderId: number) {
   const tr = useTranslation();
-  const run = useLibraryAction();
+  const run = useApiAction();
   const update = useServiceFolderUpdate();
   const create = useServiceFolderCreate();
   const deletion = useServiceFolderDelete();

@@ -4,7 +4,8 @@ import { FileIcon } from "@/components/FileIcon";
 import { TreeFolder } from "@/utils/library";
 
 import { useFileExplorerContext } from "../context";
-import { FileNode } from "./FileNode";
+import { DROP_ATTRIBUTE } from "../drag";
+import { FileNode } from "../FileNode";
 import { useTranslation } from "./translation";
 
 import Styles from "./FolderNode.module.css";
@@ -21,8 +22,19 @@ export interface FolderNodeProps {
  */
 export function FolderNode({ className, folder }: FolderNodeProps) {
   const tr = useTranslation();
-  const { index, selection, onSelect, isExpanded, toggle, expand, renderFolderExtra } =
-    useFileExplorerContext();
+  const {
+    index,
+    selection,
+    onSelect,
+    isExpanded,
+    toggle,
+    expand,
+    renderFolderExtra,
+    onFolderContextMenu,
+    dragController,
+  } = useFileExplorerContext();
+  const { drag, start } = dragController;
+  const dragged = drag?.item.type === "folder" && drag.item.id === folder.id;
   const expanded = isExpanded(folder.id);
   const selected = selection?.type === "folder" && selection.id === folder.id;
   const subFolders = index.subFolders.get(folder.id) ?? [];
@@ -35,8 +47,22 @@ export function FolderNode({ className, folder }: FolderNodeProps) {
   };
 
   return (
-    <li className={$.join(className, Styles.folderNode)} role="treeitem" aria-expanded={expanded}>
-      <div className={$.join(selected && Styles.selected, folder.private && Styles.private)}>
+    <li
+      className={$.join(className, Styles.folderNode)}
+      role="treeitem"
+      aria-expanded={expanded}
+      {...{ [DROP_ATTRIBUTE]: folder.id }}
+    >
+      <div
+        className={$.join(
+          selected && Styles.selected,
+          folder.private && Styles.private,
+          dragged && Styles.dragged,
+          drag?.target === folder.id && Styles.dropTarget,
+        )}
+        onPointerDown={(event) => start(event, { type: "folder", id: folder.id })}
+        onContextMenu={(event) => onFolderContextMenu?.(event, folder)}
+      >
         <button type="button" className={Styles.chevron} onClick={() => toggle(folder.id)}>
           <Chevron />
         </button>

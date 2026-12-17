@@ -10,7 +10,7 @@ const DE: typeof FR = {
   create: "Erstellen",
   createdTitle: "Temporärer Zugang erstellt",
   createdHint:
-    "Geben Sie diesen Link und das Passwort an die Personen weiter, die diese Aktivität sehen sollen. Sie finden diesen Link unter „Meine temporären Zugänge verwalten“.",
+    "Geben Sie diesen Link und das Passwort an die Personen weiter, die diese Aktivität sehen sollen. Sie finden diesen Link unter „Temporäre Zugänge“.",
   close: "Schließen",
 };
 

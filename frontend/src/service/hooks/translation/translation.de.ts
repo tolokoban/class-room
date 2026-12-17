@@ -326,6 +326,65 @@ const DE: typeof FR = {
   all70602: "Dieser temporäre Zugang existiert nicht.",
   all70603: "Dieser temporäre Zugang ist abgelaufen.",
   all70604: "Falsches Passwort.",
+
+  // presentation/add
+  all80201: "Ungültige Daten.",
+  all80202: "Dieser Ordner existiert nicht.",
+  all80203: "Sie sind nicht der Eigentümer dieses Ordners.",
+  all80204: "Datenbankfehler beim Erstellen der Präsentation.",
+
+  // presentation/update
+  all80301: "Ungültige Daten.",
+  all80302: "Diese Präsentation oder dieser Ordner existiert nicht.",
+  all80303: "Sie sind nicht der Eigentümer dieser Präsentation oder dieses Ordners.",
+  all80304: "Datenbankfehler beim Ändern der Präsentation.",
+
+  // presentation/delete
+  all80401: "Ungültige Daten.",
+  all80402: "Diese Präsentation existiert nicht.",
+  all80403: "Sie sind nicht der Eigentümer dieser Präsentation.",
+  all80404: "Datenbankfehler beim Löschen der Präsentation.",
+
+  // presentation/folder-add
+  all80501: "Ungültige Daten.",
+  all80502: "Der übergeordnete Ordner existiert nicht.",
+  all80503: "Sie sind nicht der Eigentümer des übergeordneten Ordners.",
+  all80504: "Datenbankfehler beim Erstellen des Ordners.",
+
+  // presentation/folder-update
+  all80601: "Ungültige Daten.",
+  all80602: "Dieser Ordner existiert nicht.",
+  all80603: "Sie sind nicht der Eigentümer dieses Ordners.",
+  all80604:
+    "Ein Ordner kann nicht in sich selbst oder in einen seiner Unterordner verschoben werden.",
+  all80605: "Datenbankfehler beim Ändern des Ordners.",
+
+  // presentation/folder-delete
+  all80701: "Ungültige Daten.",
+  all80702: "Dieser Ordner existiert nicht.",
+  all80703: "Sie sind nicht der Eigentümer dieses Ordners.",
+  all80704: "Datenbankfehler beim Löschen des Ordners.",
+
+  // presentation/slides
+  all80801: "Ungültige Daten.",
+  all80802: "Diese Präsentation existiert nicht.",
+  all80803: "Sie sind nicht der Eigentümer dieser Präsentation.",
+
+  // presentation/slides-set
+  all80901: "Ungültige Daten.",
+  all80902: "Diese Präsentation existiert nicht.",
+  all80903: "Sie sind nicht der Eigentümer dieser Präsentation.",
+  all80904: "Die Folien wurden in einem anderen Tab geändert.",
+  all80905: "Datenbankfehler beim Speichern der Folien.",
+
+  // presentation/image-add
+  all81001: "Ungültige Daten.",
+  all81002: "Diese Präsentation existiert nicht.",
+  all81003: "Sie sind nicht der Eigentümer dieser Präsentation.",
+  all81004: "Dieses Bild ist zu gross.",
+  all81005: "Dieser Bildtyp wird nicht unterstützt.",
+  all81006: "Das Bild kann nicht auf dem Server gespeichert werden.",
+  all81007: "Datenbankfehler beim Hinzufügen des Bildes.",
 };
 
 export default DE;

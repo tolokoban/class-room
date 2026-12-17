@@ -1,12 +1,13 @@
+import { useApiAction } from "@/service/hooks/apiAction";
 import { useServiceFolderCreate } from "@/service/hooks/file";
 
-import { Library, useLibraryAction } from "../../hooks";
+import { Library } from "../../hooks";
 
 /**
  * @returns A function creating a root folder and selecting it. It resolves to `true` on success.
  */
 export function useCreateRootFolder(library: Library) {
-  const run = useLibraryAction();
+  const run = useApiAction();
   const create = useServiceFolderCreate();
   return (name: string) =>
     run(async () => {
