@@ -1,6 +1,8 @@
 import React from "react";
 import { flushSync } from "react-dom";
 
+import { useDeck } from "@/components/SlidePreview";
+import { PresentationSlide } from "@/service/calls/presentation";
 import { enterFullscreen, isFullscreen } from "@/utils/fullscreen";
 import { useKeyboardNavigation } from "@/utils/keyboard-navigation";
 
@@ -8,15 +10,28 @@ import { useKeyboardNavigation } from "@/utils/keyboard-navigation";
  * Display of the slides in fullscreen: the arrows and space change the slide, `Escape` closes.
  * If the browser refuses the fullscreen (iPhone), the slide covers the window instead,
  * and a click also closes it.
+ * Only the enabled slides are shown: the show is made of them only, as if the disabled
+ * ones did not exist (they do not count in the numbers of the titles, for instance).
  * When it is closed, the focus goes back to the first button of the item of `refList`
- * (the list of the previews) whose index is the one of the last displayed slide.
- * @param count Number of slides.
+ * (the list of the previews, one item per slide) of the last displayed slide.
+ * @param slides All the slides, the disabled ones included.
  * @param refListOverride A ref the list already has, used instead of a new one.
  */
 export function useSlideShow<List extends HTMLElement = HTMLElement>(
-  count: number,
+  slides: PresentationSlide[],
   refListOverride?: React.RefObject<List | null>,
 ) {
+  /** Index in `slides` of each slide of the show. */
+  const positions = React.useMemo(
+    () => slides.flatMap(({ enabled }, position) => (enabled ? [position] : [])),
+    [slides],
+  );
+  const played = React.useMemo(
+    () => positions.map((position) => slides[position]),
+    [slides, positions],
+  );
+  const count = played.length;
+  const deck = useDeck(played);
   const refOwnList = React.useRef<List | null>(null);
   const refList = refListOverride ?? refOwnList;
   const refStage = React.useRef<HTMLDivElement | null>(null);
@@ -27,7 +42,7 @@ export function useSlideShow<List extends HTMLElement = HTMLElement>(
 
     setIndex(null);
     // Back to the preview of the last displayed slide.
-    const button = refList.current?.children[index]?.querySelector("button");
+    const button = refList.current?.children[positions[index]]?.querySelector("button");
     button?.focus();
     button?.scrollIntoView({ block: "nearest" });
   };
@@ -41,12 +56,20 @@ export function useSlideShow<List extends HTMLElement = HTMLElement>(
   return {
     refList,
     refStage,
-    /** Index of the slide in fullscreen, or `null`. */
-    index,
-    /** Must be called in a click handler (see `enterFullscreen()`). */
-    open: (slide: number) => {
+    /** The enabled slides, for `<SlideShow>`. */
+    deck,
+    /** Index in `deck` of the slide in fullscreen, or `null`. */
+    index: index === null || index >= count ? null : index,
+    /** Code of the activity of the slide in fullscreen, `null` for a markdown slide. */
+    activity: index === null ? null : (played[index]?.activity ?? null),
+    /**
+     * Show the slide at this index of `slides`. Nothing happens if it is disabled.
+     * Must be called in a click handler (see `enterFullscreen()`).
+     */
+    open: (position: number) => {
       const stage = refStage.current;
-      if (!stage) return;
+      const slide = positions.indexOf(position);
+      if (!stage || slide < 0) return;
 
       // The stage must be visible to get the focus.
       flushSync(() => setIndex(slide));

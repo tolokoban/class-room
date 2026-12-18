@@ -1,0 +1,129 @@
+div.broadcastStage {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-size: 1rem;
+  background: var(--theme-color-neutral-9);
+  color: var(--theme-color-on-neutral-9);
+
+  /* The slide (or the activity), and what covers it. */
+  > div.stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+
+    /* The card of an activity that does not exist, or its frame (see `ActivityFrame`). */
+    > .activity {
+      height: 100%;
+      font-size: 3em;
+    }
+
+    /* Covers the slide: waiting for the broadcast, end of the broadcast, errors… */
+    > div.message {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1em;
+      padding: 1em;
+      text-align: center;
+      font-size: 1.5em;
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-on-neutral-9);
+    }
+  }
+
+  /* Toolbar `floating`: over the bottom right corner of the slide. */
+  > footer {
+    position: absolute;
+    right: 0.5em;
+    bottom: 0.5em;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.25em 0.5em;
+    border-radius: 0.25em;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+    background: var(--theme-color-neutral-7);
+    color: var(--theme-color-on-neutral-7);
+
+    &:hover,
+    &:focus-within {
+      opacity: 1;
+    }
+  }
+
+  /* Toolbar `sidebar`: a thin vertical bar at the right of the slide. */
+  > nav {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.25em;
+    background: var(--theme-color-neutral-7);
+    color: var(--theme-color-on-neutral-7);
+
+    /* Text written from top to bottom: the items after it are grouped at the bottom. */
+    > span {
+      margin-bottom: auto;
+      writing-mode: vertical-rl;
+      white-space: nowrap;
+    }
+
+    /*
+     * The tooltips (see `ViewTooltip`) go to the left of the buttons, instead of below.
+     * `ViewTooltip` has no `attach` for that, so its bubble (`div[id]`) is moved here.
+     */
+    > div[aria-details] > div[id] {
+      top: 50%;
+      bottom: auto;
+      left: auto;
+      right: 100%;
+      transform: translate(-1em, -50%);
+
+      /* The arrow, pointing to the right. */
+      &::after {
+        border: 1em solid transparent;
+        border-left: 1em solid var(--custom-back);
+        top: 50%;
+        bottom: auto;
+        left: 100%;
+        right: auto;
+        margin: -1em 0 0 0;
+        transform: scale(1, 0.5);
+      }
+    }
+  }
+
+  /*
+   * In fullscreen, the sidebar is over the slide, at the right, and hidden:
+   * only a strip of 2px stays, and hovering it shows the whole sidebar.
+   */
+  &:fullscreen > nav {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    height: 100%;
+    z-index: 1;
+    box-shadow: -0.25em 0 0.5em #0009;
+    opacity: 0;
+    transform: translateX(calc(100% - 2px));
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+
+    &:hover {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

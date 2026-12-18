@@ -341,6 +341,8 @@ CREATE TABLE `classroom_presentation_slide` (
   -- Code of the activity of an activity slide, e.g. `AI/RAG` or `written/12`.
   -- Empty if the teacher has not chosen the activity yet.
   `activity` VARCHAR(255) DEFAULT NULL,
+  -- A disabled slide stays in the presentation, but is grayed out in the editor.
+  `enabled` TINYINT NOT NULL DEFAULT 1,
   INDEX (`presentation`, `position`)
 );
 ALTER TABLE `classroom_presentation_slide` ADD FOREIGN KEY (`presentation`) REFERENCES `classroom_presentation` (`id`) ON DELETE CASCADE;

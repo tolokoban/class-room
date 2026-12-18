@@ -11,11 +11,7 @@ div.slidePreview {
     /* Keep in sync with `STAGE_WIDTH`. */
     width: 1280px;
     height: 720px;
+    /* The font size of the slide is relative to this size (see `ViewSlide`). */
     transform-origin: 0 0;
-    /*
-     * Same proportion as in fullscreen (see `SlideShow`, font size 1rem) and in the exported
-     * images: the root font size of the application is 3vmin (see `index.css`).
-     */
-    font-size: calc(0.03 * 720px);
   }
 }

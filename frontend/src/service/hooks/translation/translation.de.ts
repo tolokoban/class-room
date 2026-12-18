@@ -402,6 +402,11 @@ const DE: typeof FR = {
   all81403: "Sie sind nicht der Eigentümer dieses Bildes.",
   all81404: "Dieses Bild wird von einer Folie verwendet.",
   all81405: "Datenbankfehler beim Löschen des Bildes.",
+
+  // presentation/broadcast
+  all81501: "Ungültige Daten.",
+  all81502: "Dieses Klassenzimmer existiert nicht.",
+  all81503: "In diesem Klassenzimmer wird keine Präsentation übertragen.",
 };
 
 export default DE;

@@ -19,7 +19,7 @@ $ROLE = "teacher";
  *   name: string
  *   revision: number // To give to `presentation/slides-set`.
  *   // Exactly one of `markdown` and `activity` is not `null`.
- *   slides: Array<{ markdown: string | null, activity: string | null }>
+ *   slides: Array<{ markdown: string | null, activity: string | null, enabled: boolean }>
  *   // Styles of the whole presentation (see `SlideStyle` in the frontend), `{}` by default.
  *   style: object
  * }

@@ -1,5 +1,6 @@
 import { DemoHandler } from "../../context";
 import add from "./add";
+import broadcast from "./broadcast";
 import remove from "./delete";
 import folderAdd from "./folder-add";
 import folderDelete from "./folder-delete";
@@ -16,6 +17,7 @@ import update from "./update";
 
 export const PRESENTATION: Record<string, DemoHandler> = {
   add,
+  broadcast,
   delete: remove,
   "folder-add": folderAdd,
   "folder-delete": folderDelete,

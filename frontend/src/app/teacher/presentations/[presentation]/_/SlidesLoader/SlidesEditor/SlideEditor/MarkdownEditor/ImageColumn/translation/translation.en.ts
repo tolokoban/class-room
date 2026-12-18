@@ -1,7 +1,7 @@
 import FR from "./translation.fr";
 
 const EN: typeof FR = {
-  add: "Add",
+  add: "Add images",
   empty: "No image yet.",
   insert: "Insert in the slide",
   update: "Update",

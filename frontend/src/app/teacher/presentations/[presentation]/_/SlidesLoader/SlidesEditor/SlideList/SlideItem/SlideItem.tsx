@@ -1,4 +1,4 @@
-import { IconDelete, Theme, ViewFloatingButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
 
 import { SlidePreview, useOwnImageUrlResolver } from "@/components/SlidePreview";
 import { SlideSource, SlideStyle } from "@/components/ViewSlide";
@@ -18,34 +18,35 @@ export interface SlideItemProps {
   activity: string | null;
   /** Styles of the whole presentation. */
   slideStyle: SlideStyle;
+  /** A disabled slide is grayed out. */
+  enabled: boolean;
   selected: boolean;
   /** This slide is being moved. */
   dragged: boolean;
   /** Display a line where the dragged slide will be dropped. */
   drop?: "before" | "after";
   onSelect(this: void): void;
-  onDelete(this: void): void;
   onPointerDown(this: void, event: React.PointerEvent): void;
   onContextMenu(this: void, event: React.MouseEvent): void;
 }
 
-/** Preview of a slide, with a floating button to delete it, and a context menu. */
+/** Preview of a slide, with a context menu. */
 export function SlideItem({
   className,
   deck,
   index,
   activity,
   slideStyle,
+  enabled,
   selected,
   dragged,
   drop,
   onSelect,
-  onDelete,
   onPointerDown,
   onContextMenu,
 }: SlideItemProps) {
   const tr = useTranslation();
-  const { ref, askDelete } = useSlideItem(index, selected, onDelete);
+  const ref = useSlideItem(selected);
   const resolveUrl = useOwnImageUrlResolver();
 
   return (
@@ -55,6 +56,7 @@ export function SlideItem({
         className,
         Styles.slideItem,
         selected && Styles.selected,
+        !enabled && Styles.disabled,
         dragged && Styles.dragged,
       )}
       data-drop={drop}
@@ -74,13 +76,6 @@ export function SlideItem({
         aria-current={selected}
         onClick={onSelect}
         onPointerDown={onPointerDown}
-      />
-      <ViewFloatingButton
-        className={Styles.delete}
-        size="S"
-        color="error"
-        icon={IconDelete}
-        onClick={() => void askDelete()}
       />
     </li>
   );

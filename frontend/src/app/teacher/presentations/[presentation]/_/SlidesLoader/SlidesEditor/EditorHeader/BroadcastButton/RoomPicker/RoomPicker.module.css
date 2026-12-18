@@ -1,0 +1,43 @@
+div.roomPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  max-width: 24em;
+
+  > p {
+    margin: 0;
+  }
+
+  > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    max-height: 50vh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+      width: 100%;
+      padding: 0.5em;
+      border: none;
+      border-radius: 0.25em;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      background: var(--theme-color-primary-7);
+      color: var(--theme-color-on-primary-7);
+
+      &:hover,
+      &:focus-visible {
+        background: var(--theme-color-primary-5);
+        color: var(--theme-color-on-primary-5);
+      }
+    }
+  }
+}

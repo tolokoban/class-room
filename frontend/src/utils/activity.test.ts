@@ -12,6 +12,11 @@ describe("getStudentActivityPath()", () => {
   it("should reject a route param that has not been replaced", () => {
     expect(getStudentActivityPath("3A", "written/[written]")).toBeNull();
   });
+  it("should accept the page of a broadcast presentation", () => {
+    expect(getStudentActivityPath("3A", "presentation/12/3")).toBe(
+      "/student/3A/activity/presentation/12/3",
+    );
+  });
   it("should reject an unknown activity", () => {
     expect(getStudentActivityPath("3A", "does-not-exist")).toBeNull();
   });

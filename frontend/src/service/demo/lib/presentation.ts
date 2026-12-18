@@ -49,6 +49,7 @@ export function decodePresentationStyle(json: string | null | undefined): object
 export interface DemoSlide {
   markdown: string | null;
   activity: string | null;
+  enabled: boolean;
 }
 
 /**
@@ -132,7 +133,7 @@ export async function listPresentationSlides(
   const rows = await ctx.db.where("presentation_slide", (row) => row.presentation === presentation);
   return rows
     .sort((a, b) => a.position - b.position || a.id - b.id)
-    .map(({ markdown, activity }) => ({ markdown, activity }));
+    .map(({ markdown, activity, enabled }) => ({ markdown, activity, enabled: enabled ?? true }));
 }
 
 /**
@@ -267,6 +268,17 @@ export function isCurrentPresentation(presentation: number, activity: string | n
  * Make the URL of an image (see `getPresentationImageUrl()`) point to its content,
  * and the URL of its preview to the preview (or to the content if it has none).
  */
+/**
+ * Translation of `getBroadcastPresentationId()` of `backend/www/api/presentation.php`.
+ * @returns The ID of the presentation broadcast to a class room whose current activity
+ * is `activity` (`presentation/{id}/{page}`), or `null` if it is not a presentation.
+ * Caveat: the presentation may not exist, nor belong to the owner of the class room.
+ */
+export function getBroadcastPresentationId(activity: string | null): number | null {
+  const match = activity === null ? null : /^presentation\/(\d+)(\/\d+)?$/.exec(activity);
+  return match ? Number(match[1]) : null;
+}
+
 export async function registerImageUrl(ctx: DemoContext, row: PresentationImageRow): Promise<void> {
   const content = await ctx.db.getContent("presentation_image", row.id);
   if (!content) return;

@@ -1,5 +1,5 @@
 div.slideExporter {
-  /* Out of sight, but laid out: the fitting of the font and the capture need it. */
+  /* Out of sight, but laid out: the capture needs it. */
   position: fixed;
   left: 0;
   top: 0;

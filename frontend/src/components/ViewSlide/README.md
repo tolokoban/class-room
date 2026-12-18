@@ -41,9 +41,9 @@ The component fills its parent (`width` and `height` 100%).
 The breadcrumb and the titles at the top of the slide (before any other content, and not inside
 a `@float`, `@columns` or `@{` container) stay at the top; the rest of the content takes the
 remaining space and is centered vertically.
-When the content is too big, the font is shrunk in steps of 5%, down to 60% of the normal size.
-If the content still doesn't fit, the slide scrolls.
-The size is computed again when the component is resized and when an image is loaded.
+The font size is relative to the size of the slide (4.725% of its smallest side), never to its
+content: the sizes of the titles, of the deck style and of the classes are in `em` of it.
+If the content doesn't fit, the slide scrolls.
 
 ## Markdown syntax
 
@@ -68,6 +68,19 @@ The titles are only recognized in the ATX form (`# Title`, not underlined).
 - The other titles at the top of a slide (before any paragraph, image, list, code block or
   container; pragmas like `@background` don't count) are its header: they are displayed at
   the top of the slide, above the vertically centered content.
+
+### Emphasis and quotes
+
+Only the titles can be in italic. The emphasis (`_word_` or `*word*`) stays straight and is
+highlighted, as if with a fluorescent marker (`--theme-color-highlight`, see `src/index.css`).
+The quotes (`> …`) are not in italic either: they use a serif font.
+
+### Disabled slides
+
+A slide given as `{ markdown, disabled: true }` gets the titles, numbers, background and
+styles of the slides before it, but has no effect on the next slides: with `# First`,
+`# Second` (disabled) and `# Third`, the titles are `1. First`, `2. Second` and `2. Third`.
+The slides of a presentation that are disabled are given this way (see `useDeck()`).
 
 ### Style of the deck
 
@@ -184,7 +197,7 @@ fit on a single line (`@class .red { color: red }`).
 ## Files
 
 - [`ViewSlide.tsx`](./ViewSlide.tsx): the component.
-- [`hooks.ts`](./hooks.ts): loading of the files and fitting of the font size.
+- [`hooks.ts`](./hooks.ts): loading and parsing of the files.
 - [`deck.ts`](./deck.ts): parsing of the markdown (titles, pragmas), tested in [`deck.test.ts`](./deck.test.ts).
 - [`style.ts`](./style.ts): style of the deck (titles), its CSS and the numbering of the titles,
   tested in [`style.test.ts`](./style.test.ts).

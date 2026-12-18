@@ -1,4 +1,4 @@
-import { IconAdd, Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconAdd, Theme, ViewFloatingButton, ViewSpinner, ViewTooltip } from "@tolokoban/ui";
 
 import { getPresentationImageUrl } from "@/service/calls/presentation";
 
@@ -25,7 +25,8 @@ export interface ImageColumnProps {
 }
 
 /**
- * The previews of the images stored for a presentation, with the button "Add" below.
+ * The previews of the images stored for a presentation, with a floating button "Add"
+ * in the bottom right corner.
  * A double-click inserts an image in the slide, a right-click opens a menu
  * (insert, update, preview in fullscreen, delete). The unused images can be deleted.
  */
@@ -61,11 +62,11 @@ export function ImageColumn({
           ))}
         </ul>
       </div>
-      <footer>
-        <ViewButton icon={IconAdd} onClick={onAdd}>
-          {tr.add}
-        </ViewButton>
-      </footer>
+      <div className={Styles.add}>
+        <ViewTooltip content={tr.add}>
+          <ViewFloatingButton icon={IconAdd} onClick={onAdd} />
+        </ViewTooltip>
+      </div>
       <input
         ref={column.refFile}
         type="file"

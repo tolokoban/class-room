@@ -24,16 +24,19 @@ export interface SlideListProps {
   selected: number | null;
   onSelect(this: void, key: number): void;
   onAdd(this: void, type: "markdown" | "activity"): void;
+  /** Insert a copy of the slide just after it. */
+  onDuplicate(this: void, key: number): void;
   /** Called once the user has confirmed. */
   onDelete(this: void, key: number): void;
   /** @param gap The slide must be moved before the one currently at this index. */
   onMove(this: void, key: number, gap: number): void;
+  onEnable(this: void, key: number, enabled: boolean): void;
 }
 
 /**
  * Previews of all the slides, reordered with drag & drop, with floating buttons to add one
  * and to export the presentation as PDF. The context menu of a preview shows it in
- * fullscreen, or exports it as WEBP.
+ * fullscreen, exports it as WEBP, duplicates it, enables or disables it, or deletes it.
  */
 export function SlideList({
   className,
@@ -44,7 +47,7 @@ export function SlideList({
   ...handlers
 }: SlideListProps) {
   const tr = useTranslation();
-  const list = useSlideList(name, slides, handlers.onAdd, handlers.onMove);
+  const list = useSlideList(name, slides, handlers);
   const { displayed, deck, drag, show, exporter } = list;
 
   return (
@@ -57,13 +60,13 @@ export function SlideList({
             index={index}
             activity={slide.activity}
             slideStyle={slideStyle}
+            enabled={slide.enabled}
             selected={slide.key === selected}
             dragged={slide.key === drag?.key}
             drop={drag?.gap === index ? "before" : drag?.gap === index + 1 ? "after" : undefined}
             onSelect={() => handlers.onSelect(slide.key)}
-            onDelete={() => handlers.onDelete(slide.key)}
             onPointerDown={(event) => list.startDrag(event, slide.key)}
-            onContextMenu={(event) => list.slideMenu.open(event, index)}
+            onContextMenu={(event) => list.slideMenu.open(event, index, slide)}
           />
         ))}
       </ul>
@@ -94,9 +97,9 @@ export function SlideList({
       )}
       <SlideShow
         ref={show.refStage}
-        deck={deck}
+        deck={show.deck}
         index={show.index}
-        activity={show.index === null ? null : (displayed[show.index]?.activity ?? null)}
+        activity={show.activity}
         slideStyle={slideStyle}
         onClick={show.handleClick}
       />

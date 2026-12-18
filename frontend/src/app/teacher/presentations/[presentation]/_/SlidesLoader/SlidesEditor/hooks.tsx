@@ -59,16 +59,32 @@ export function useSlidesEditor(presentationId: number, initial: PresentationSli
     /** Insert a slide after the selected one, and select it. */
     add: (type: "markdown" | "activity") => {
       const slide = makeEditorSlide(
-        type === "markdown" ? { markdown: "", activity: null } : { markdown: null, activity: "" },
+        type === "markdown"
+          ? { markdown: "", activity: null, enabled: true }
+          : { markdown: null, activity: "", enabled: true },
       );
       change((current) => insertSlide(current, slide, selectedKey));
       select(slide.key);
+    },
+    /** Insert a copy of a slide just after it, and select the copy. */
+    duplicate: (key: number) => {
+      const original = slides.find((slide) => slide.key === key);
+      if (!original) return;
+
+      const copy = makeEditorSlide(original);
+      change((current) => insertSlide(current, copy, key));
+      select(copy.key);
     },
     remove: (key: number) => {
       if (key === selectedKey) select(getNeighbour(slides, key));
       change((current) => current.filter((slide) => slide.key !== key));
     },
     move: (key: number, gap: number) => change((current) => moveSlide(current, key, gap)),
+    /** Enable or disable a slide. */
+    enable: (key: number, enabled: boolean) =>
+      change((current) =>
+        current.map((slide) => (slide.key === key ? { ...slide, enabled } : slide)),
+      ),
     /** Change the content of a slide. Nothing happens if it has been deleted. */
     change: (key: number, update: (slide: EditorSlide) => Partial<EditorSlide>) =>
       change((current) =>

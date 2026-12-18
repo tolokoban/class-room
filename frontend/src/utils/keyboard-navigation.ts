@@ -42,7 +42,7 @@ function getPageDelta(key: string): number {
  * @returns `true` if `target` is a text field or an editable element,
  * where the arrows and space must keep their usual behaviour.
  */
-function isEditable(target: EventTarget | null): boolean {
+export function isEditable(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
 

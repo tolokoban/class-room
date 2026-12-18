@@ -41,6 +41,7 @@ import {
 } from "./file";
 import {
   presentationAdd,
+  presentationBroadcast,
   presentationDelete,
   presentationFolderAdd,
   presentationFolderDelete,
@@ -120,6 +121,7 @@ export const API = {
   },
   presentation: {
     add: presentationAdd,
+    broadcast: presentationBroadcast,
     delete: presentationDelete,
     folderAdd: presentationFolderAdd,
     folderDelete: presentationFolderDelete,

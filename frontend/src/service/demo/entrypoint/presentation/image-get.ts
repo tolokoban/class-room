@@ -29,7 +29,14 @@ export default async function presentationImageGet(
 
   if (presentation.user !== ctx.user.id) {
     const found = isNonEmptyString(classroomCode) && (await findClassByCode(ctx, classroomCode));
-    if (!found || !isCurrentPresentation(presentation.id, found.activity)) return -81103;
+    // The presentation must belong to the owner of the class room (see the PHP code).
+    if (
+      !found ||
+      found.user !== presentation.user ||
+      !isCurrentPresentation(presentation.id, found.activity)
+    ) {
+      return -81103;
+    }
   }
 
   const previewContent =

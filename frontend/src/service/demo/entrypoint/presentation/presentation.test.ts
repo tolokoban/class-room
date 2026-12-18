@@ -113,16 +113,16 @@ describe("demo/presentation", () => {
   it("should save the slides, and detect simultaneous editions", async () => {
     const { call } = await makeTree();
     const slides = [
-      { markdown: "# A", activity: null },
-      { markdown: null, activity: "AI/RAG" },
-      { markdown: null, activity: "" },
+      { markdown: "# A", activity: null, enabled: true },
+      { markdown: null, activity: "AI/RAG", enabled: false },
+      { markdown: null, activity: "", enabled: true },
     ];
     const save = (revision: number, value: unknown) =>
       call("presentation/slides-set", { presentationId: 1, revision, slides: value });
     expect(await call("presentation/slides", { presentationId: 1 })).toEqual({
       name: "TCP/IP",
       revision: 0,
-      slides: [{ markdown: "# Hello", activity: null }],
+      slides: [{ markdown: "# Hello", activity: null, enabled: true }],
       style: {},
     });
     expect(await save(0, slides)).toEqual({ revision: 1 });
@@ -133,6 +133,12 @@ describe("demo/presentation", () => {
     expect(await save(1, [{ markdown: null, activity: null }])).toBe(-80901);
     expect(await save(1, [{ markdown: "a", activity: "b" }])).toBe(-80901);
     expect(await save(1, [{ markdown: null, activity: "../x" }])).toBe(-80901);
+    expect(await save(1, [{ markdown: "a", activity: null, enabled: "no" }])).toBe(-80901);
+    // `enabled` is optional: `true` by default.
+    expect(await save(1, [{ markdown: "a", activity: null }])).toEqual({ revision: 2 });
+    expect(await call("presentation/slides", { presentationId: 1 })).toMatchObject({
+      slides: [{ markdown: "a", activity: null, enabled: true }],
+    });
   });
 
   it("should save the styles with the slides", async () => {
@@ -261,5 +267,59 @@ describe("demo/presentation", () => {
     expect(await ctx.db.getContent("presentation_image", 2, "preview")).toBeDefined();
     await ctx.db.delete("presentation_image", 2);
     expect(await ctx.db.getContent("presentation_image", 2, "preview")).toBeUndefined();
+  });
+
+  it("should give the slides of the presentation broadcast to a class room", async () => {
+    const test = await makeTree();
+    const { ctx, call } = test;
+    await addClass(test, "A", "presentation/1/3");
+    await addClass(test, "B", "AI/RAG");
+    await addClass(test, "C", "presentation/9/1");
+    expect(await call("presentation/broadcast", { classroomCode: "A" })).toEqual({
+      presentationId: 1,
+      name: "TCP/IP",
+      slides: [{ markdown: "# Hello", activity: null, enabled: true }],
+      style: {},
+    });
+    expect(await call("presentation/broadcast", { classroomCode: "" })).toBe(-81501);
+    expect(await call("presentation/broadcast", { classroomCode: "Z" })).toBe(-81502);
+    expect(await call("presentation/broadcast", { classroomCode: "B" })).toBe(-81503);
+    expect(await call("presentation/broadcast", { classroomCode: "C" })).toBe(-81503);
+    // A class room of another teacher can't broadcast this presentation.
+    ctx.user = { ...ctx.user, id: ctx.user.id + 1 };
+    await addClass(test, "D", "presentation/1/1");
+    expect(await call("presentation/broadcast", { classroomCode: "D" })).toBe(-81503);
+  });
+
+  it("should not broadcast the disabled slides", async () => {
+    const test = await makeTree();
+    const { call } = test;
+    const slides = [
+      { markdown: "# A", activity: null, enabled: true },
+      { markdown: "# B", activity: null, enabled: false },
+      { markdown: null, activity: "AI/RAG", enabled: true },
+    ];
+    expect(
+      await call("presentation/slides-set", { presentationId: 1, revision: 0, slides }),
+    ).toEqual({ revision: 1 });
+    await addClass(test, "A", "presentation/1/2");
+    expect(await call("presentation/broadcast", { classroomCode: "A" })).toMatchObject({
+      slides: [slides[0], slides[2]],
+    });
+  });
+
+  it("should only give the images to the class rooms of the owner", async () => {
+    const test = await makeTree();
+    const { ctx, call } = test;
+    expect(
+      await call("presentation/image-add", { presentationId: 1, data: btoa("\x89PNG\r\n\x1a\n") }),
+    ).toEqual({ imageId: 1 });
+    await addClass(test, "A", "presentation/1/1");
+    const owner = ctx.user;
+    ctx.user = { ...owner, id: owner.id + 1 };
+    await addClass(test, "B", "presentation/1/1");
+    const get = (classroomCode: string) => presentationImageGet({ imageId: 1, classroomCode }, ctx);
+    expect(await get("A")).toBeInstanceOf(Blob);
+    expect(await get("B")).toBe(-81103);
   });
 });

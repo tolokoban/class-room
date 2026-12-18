@@ -4,6 +4,7 @@ import { sanitizeSlideStyle, type SlideStyle } from "@/components/ViewSlide";
 import { resolveApiUrl } from "@/service/demo/links";
 
 import { readAsBase64 } from "./chunks";
+export * from "./presentation-activity";
 import { api, ApiError, ApiErrorTypeAssertion, throwIfError } from "./service";
 
 /** A slides presentation of the current teacher (table `presentation`). */
@@ -184,6 +185,8 @@ export interface PresentationSlide {
   markdown: string | null;
   /** Code of an activity (`AI/RAG`, `written/12`…), or "" if it has not been chosen yet. */
   activity: string | null;
+  /** A disabled slide stays in the presentation, but is grayed out in the editor. */
+  enabled: boolean;
 }
 
 export interface PresentationSlides {
@@ -214,7 +217,14 @@ export async function presentationSlides(
     !isType$<Omit<PresentationSlides, "style">>(result, {
       name: "string",
       revision: "number",
-      slides: ["array", { markdown: ["|", "null", "string"], activity: ["|", "null", "string"] }],
+      slides: [
+        "array",
+        {
+          markdown: ["|", "null", "string"],
+          activity: ["|", "null", "string"],
+          enabled: "boolean",
+        },
+      ],
     })
   ) {
     throw new ApiErrorTypeAssertion('Invalid response for "presentation/slides"');
@@ -223,6 +233,56 @@ export async function presentationSlides(
   // The styles end up in CSS rules: anything unexpected is dropped.
   const style = sanitizeSlideStyle((result as { style?: unknown }).style);
   return { name, revision, slides, style };
+}
+
+export interface PresentationBroadcast {
+  presentationId: number;
+  /** Name of the presentation. */
+  name: string;
+  slides: PresentationSlide[];
+  /** Styles of the whole presentation (titles…), already sanitized. `{}` for the default ones. */
+  style: SlideStyle;
+}
+
+export interface PresentationBroadcastInput {
+  /** Field `code` of table `class`. */
+  classroomCode: string;
+}
+
+/**
+ * The slides of the presentation broadcast to the students of a class room
+ * (its current activity is `presentation/{id}/{page}`, see `makePresentationActivityCode()`).
+ * Anybody can call it: the students use it.
+ */
+export async function presentationBroadcast(
+  input: PresentationBroadcastInput,
+): Promise<PresentationBroadcast> {
+  const result = await api("presentation/broadcast", input);
+  throwIfError(result, {
+    [ApiError.PRESENTATION_BROADCAST_INVALID_INPUT]: "Invalid input.",
+    [ApiError.PRESENTATION_BROADCAST_CLASS_NOT_FOUND]: "This class room does not exist.",
+    [ApiError.PRESENTATION_BROADCAST_NONE]: "No presentation is broadcast in this class room.",
+  });
+  if (
+    !isType$<Omit<PresentationBroadcast, "style">>(result, {
+      presentationId: "number",
+      name: "string",
+      slides: [
+        "array",
+        {
+          markdown: ["|", "null", "string"],
+          activity: ["|", "null", "string"],
+          enabled: "boolean",
+        },
+      ],
+    })
+  ) {
+    throw new ApiErrorTypeAssertion('Invalid response for "presentation/broadcast"');
+  }
+  const { presentationId, name, slides } = result;
+  // The styles end up in CSS rules: anything unexpected is dropped.
+  const style = sanitizeSlideStyle((result as { style?: unknown }).style);
+  return { presentationId, name, slides, style };
 }
 
 export interface PresentationSlidesSetInput {

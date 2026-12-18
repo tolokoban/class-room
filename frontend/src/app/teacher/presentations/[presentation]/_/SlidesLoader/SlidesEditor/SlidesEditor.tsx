@@ -33,6 +33,7 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
   return (
     <div className={$.join(className, Styles.slidesEditor)}>
       <EditorHeader
+        presentationId={presentationId}
         name={initial.name}
         saveState={editor.saveState}
         onRetry={editor.saveNow}
@@ -49,8 +50,10 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
           selected={editor.selected?.key ?? null}
           onSelect={editor.select}
           onAdd={editor.add}
+          onDuplicate={editor.duplicate}
           onDelete={editor.remove}
           onMove={editor.move}
+          onEnable={editor.enable}
         />
         <SlideEditor
           presentationId={presentationId}

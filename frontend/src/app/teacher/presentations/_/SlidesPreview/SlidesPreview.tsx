@@ -18,13 +18,16 @@ export interface SlidesPreviewProps {
   presentationId: number;
 }
 
-/** Previews of all the slides of a presentation, in a grid. A click displays one in fullscreen. */
+/**
+ * Previews of all the slides of a presentation, in a grid. A click displays one in fullscreen.
+ * The disabled slides are grayed out, and are not part of the fullscreen show.
+ */
 export function SlidesPreview({ className, presentationId }: SlidesPreviewProps) {
   const tr = useTranslation();
   const { isLoading, error, data } = useServicePresentationSlides(presentationId);
   const slides = data?.slides ?? NO_SLIDES;
   const deck = useDeck(slides);
-  const show = useSlideShow<HTMLOListElement>(slides.length);
+  const show = useSlideShow<HTMLOListElement>(slides);
   const resolveUrl = useOwnImageUrlResolver();
   if (isLoading) return <ViewSpinner />;
   if (error) return <p>{error.message}</p>;
@@ -33,10 +36,10 @@ export function SlidesPreview({ className, presentationId }: SlidesPreviewProps)
   return (
     <>
       <ol ref={show.refList} className={$.join(className, Styles.slidesPreview)}>
-        {slides.map(({ activity }, index) => (
+        {slides.map(({ activity, enabled }, index) => (
           // The slides have no identifier, and this list is never edited.
           // oxlint-disable-next-line react/no-array-index-key
-          <li key={index}>
+          <li key={index} className={$.join(!enabled && Styles.disabled)}>
             <SlidePreview
               deck={deck}
               index={index}
@@ -48,6 +51,7 @@ export function SlidesPreview({ className, presentationId }: SlidesPreviewProps)
             <button
               type="button"
               aria-label={tr.fullscreen$(String(index + 1))}
+              disabled={!enabled}
               onClick={() => show.open(index)}
             />
           </li>
@@ -55,9 +59,9 @@ export function SlidesPreview({ className, presentationId }: SlidesPreviewProps)
       </ol>
       <SlideShow
         ref={show.refStage}
-        deck={deck}
+        deck={show.deck}
         index={show.index}
-        activity={show.index === null ? null : slides[show.index].activity}
+        activity={show.activity}
         slideStyle={data?.style}
         onClick={show.handleClick}
       />

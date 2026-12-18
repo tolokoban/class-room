@@ -6,7 +6,7 @@ export const EXPORT_HEIGHT = 1080;
 
 /**
  * Wait until a slide can be captured: fonts and images loaded (backgrounds included),
- * and the font fitted by `ViewSlide` after the last loaded image.
+ * and laid out.
  * Caveat: an image that fails to load is not waited for: it is missing from the capture.
  */
 export async function waitUntilReady(element: HTMLElement): Promise<void> {
@@ -22,7 +22,7 @@ export async function waitUntilReady(element: HTMLElement): Promise<void> {
       return waitForLoad(image);
     });
   await Promise.all([...images, ...backgrounds]);
-  // `ViewSlide` fits its font on the event "load" and in a `ResizeObserver`.
+  // Let the browser lay out the slide with the loaded images.
   await nextFrame();
   await nextFrame();
 }

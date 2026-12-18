@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { API } from "@/service/calls";
 import {
+  PresentationBroadcast,
   PresentationImage,
   PresentationSlides,
   PresentationTree,
@@ -127,6 +128,31 @@ export function useServicePresentationSlides(presentationId: number): Presentati
     data: isFetching ? undefined : data,
     reload: () => void refetch(),
   };
+}
+
+export interface PresentationBroadcastResult {
+  isLoading: boolean;
+  error: ApiError | null;
+  data: PresentationBroadcast | undefined;
+}
+
+/**
+ * Fetch the slides of the presentation broadcast to the students of a class room.
+ * @param presentationId The presentation expected by the caller (from the current activity):
+ * when it changes, the slides are fetched again.
+ * Caveat: the slides are not fetched again if the teacher edits them during the broadcast.
+ */
+export function useServicePresentationBroadcast(
+  classroomCode: string,
+  presentationId: number,
+): PresentationBroadcastResult {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["presentation/broadcast", classroomCode, presentationId],
+    queryFn: () => API.presentation.broadcast({ classroomCode }),
+    staleTime: Infinity,
+  });
+
+  return { isLoading, error: useApiError(error), data };
 }
 
 /**

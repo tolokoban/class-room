@@ -14,12 +14,6 @@ import {
 import { getNumberings, type Numbering, type SlideStyle, slideStyleToCss } from "./style";
 import { useTranslation } from "./translation";
 
-/** Font size (in % of the default one) of a slide whose content fits. */
-const MAX_FONT_SIZE = 100;
-/** The font is never smaller than this: if the content is still too big, it scrolls. */
-const MIN_FONT_SIZE = 60;
-const FONT_SIZE_STEP = 5;
-
 /**
  * Load the slides from the first one to the one at `index` (the previous slides
  * give the numbers of the titles and the background), and parse them.
@@ -86,7 +80,6 @@ export function useViewSlide(
       slide ? scopeStyles(slide.styles, scope) : undefined,
     ),
     resolveUrl: handleResolveUrl,
-    refContent: useFitFontSize(slide),
   };
 }
 
@@ -126,7 +119,9 @@ function parseSources(
     urls.length === 0 ? value.slice(0, getInlineLength(value)) : value.slice(0, last + 1)
   ).map((source): SlideFile | null => {
     if (source === null) return null;
-    if (isSlideContent(source)) return { url: document.baseURI, content: source.markdown };
+    if (isSlideContent(source)) {
+      return { url: document.baseURI, content: source.markdown, disabled: source.disabled };
+    }
 
     const file = { url: urls[loaded], content: contents[loaded] };
     loaded++;
@@ -188,48 +183,4 @@ function resolveUrl(url: string, base: string | undefined): string | undefined {
   if (!base || /^[a-z][a-z\d+.-]*:/i.test(url) || url.startsWith("#")) return undefined;
 
   return new URL(url, base).href;
-}
-
-/**
- * Shrink the font of the element until its content fits without scrolling.
- * Caveat: the font is never smaller than `MIN_FONT_SIZE`: the content can still overflow,
- * and the element must then be scrollable (`overflow: auto`).
- * The size is computed again when the element is resized, when an image of the content
- * is loaded, and when `content` changes.
- * @returns The ref to give to the element.
- */
-function useFitFontSize(content: unknown) {
-  const ref = React.useRef<HTMLDivElement | null>(null);
-  React.useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const fit = () => {
-      let size = MAX_FONT_SIZE;
-      element.style.fontSize = `${size}%`;
-      while (size > MIN_FONT_SIZE && overflows(element)) {
-        size -= FONT_SIZE_STEP;
-        element.style.fontSize = `${size}%`;
-      }
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    // Observe the border box: the padding is in `em`, so the content box changes with
-    // the font size set by `fit()`, which would trigger the observer again in a loop
-    // ("ResizeObserver loop completed with undelivered notifications").
-    observer.observe(element, { box: "border-box" });
-    // The event "load" does not bubble: it must be captured.
-    element.addEventListener("load", fit, true);
-    return () => {
-      observer.disconnect();
-      element.removeEventListener("load", fit, true);
-    };
-  }, [content]);
-  return ref;
-}
-
-function overflows(element: HTMLElement): boolean {
-  return (
-    element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1
-  );
 }

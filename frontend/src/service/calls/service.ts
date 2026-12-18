@@ -542,6 +542,11 @@ export class ApiError extends Error {
   static PRESENTATION_IMAGE_DELETE_USED = -81404;
   static PRESENTATION_IMAGE_DELETE_DATABASE_ERROR = -81405;
 
+  // presentation/broadcast (08-15)
+  static PRESENTATION_BROADCAST_INVALID_INPUT = -81501;
+  static PRESENTATION_BROADCAST_CLASS_NOT_FOUND = -81502;
+  static PRESENTATION_BROADCAST_NONE = -81503;
+
   // presentation/tree (08-01): no error code.
   // written/list (06-01): no error code.
   // written/download (06-11), written/zip (06-12) and written/attachment-get (06-23): only used as links.

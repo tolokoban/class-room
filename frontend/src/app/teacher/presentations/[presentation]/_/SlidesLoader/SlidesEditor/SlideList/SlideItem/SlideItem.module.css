@@ -4,7 +4,7 @@ li.slideItem {
   scroll-margin: 0.5em;
   border-radius: 0.25em;
 
-  > button:not(.delete) {
+  > button {
     position: absolute;
     inset: 0;
     border: none;
@@ -13,25 +13,14 @@ li.slideItem {
     cursor: pointer;
   }
 
-  > .delete {
-    position: absolute;
-    right: 0.25em;
-    top: 0.25em;
-    opacity: 0.5;
-  }
-
-  &:hover > .delete,
-  > .delete:focus-visible {
-    opacity: 1;
-  }
-
   &.selected {
     outline: 0.25em solid var(--theme-color-secondary-5);
+  }
 
-    /* The floating button inherits the outline of its parent. */
-    > .delete:not(:focus-visible) {
-      outline: none;
-    }
+  /* Only the preview: the outline of the selection keeps its color. */
+  &.disabled > :first-child {
+    filter: grayscale(1);
+    opacity: 0.5;
   }
 
   &.dragged {

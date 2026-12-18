@@ -1,13 +1,15 @@
 div.imageColumn {
+  position: relative;
   height: 100%;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
   background: var(--theme-color-neutral-8);
   color: var(--theme-color-on-neutral-8);
 
-  > div {
+  > div:first-child {
+    box-sizing: border-box;
+    height: 100%;
     overflow: auto;
-    padding: 0.5em;
+    /* Room below the last preview, so the floating button doesn't hide it. */
+    padding: 1em 2px 4em;
 
     > p {
       margin: 0;
@@ -17,18 +19,21 @@ div.imageColumn {
     > ul {
       display: flex;
       flex-direction: column;
-      gap: 0.5em;
+      gap: 1em;
+      min-width: 0;
       margin: 0;
       padding: 0;
       list-style: none;
+
+      > li {
+        min-width: 0;
+      }
     }
   }
 
-  > footer {
-    display: flex;
-    justify-content: center;
-    padding: 0.25em 0.5em;
-    background: var(--theme-color-primary-2);
-    color: var(--theme-color-on-primary-2);
+  > .add {
+    position: absolute;
+    right: 0.5em;
+    bottom: 0.5em;
   }
 }

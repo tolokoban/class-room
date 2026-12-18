@@ -3,6 +3,7 @@ import { IconBack, Theme, ViewButton } from "@tolokoban/ui";
 import { makeGoto } from "@/app/routes";
 
 import { SaveState } from "../saver";
+import { BroadcastButton } from "./BroadcastButton";
 import { useTranslation } from "./translation";
 
 import Styles from "./EditorHeader.module.css";
@@ -11,6 +12,7 @@ const $ = Theme.classNames;
 
 export interface EditorHeaderProps {
   className?: string;
+  presentationId: number;
   /** Name of the presentation. */
   name: string;
   saveState: SaveState;
@@ -20,8 +22,15 @@ export interface EditorHeaderProps {
   onReload(this: void): void;
 }
 
-/** Name of the presentation, and state of the automatic save. */
-export function EditorHeader({ className, name, saveState, onRetry, onReload }: EditorHeaderProps) {
+/** Name of the presentation, state of the automatic save, and broadcast to the students. */
+export function EditorHeader({
+  className,
+  presentationId,
+  name,
+  saveState,
+  onRetry,
+  onReload,
+}: EditorHeaderProps) {
   const tr = useTranslation();
 
   return (
@@ -33,6 +42,7 @@ export function EditorHeader({ className, name, saveState, onRetry, onReload }: 
       <div data-state={saveState} role="status">
         {tr[saveState]}
       </div>
+      <BroadcastButton presentationId={presentationId} />
       {saveState === "error" && <ViewButton onClick={onRetry}>{tr.retry}</ViewButton>}
       {saveState === "conflict" && <ViewButton onClick={onReload}>{tr.reload}</ViewButton>}
     </header>

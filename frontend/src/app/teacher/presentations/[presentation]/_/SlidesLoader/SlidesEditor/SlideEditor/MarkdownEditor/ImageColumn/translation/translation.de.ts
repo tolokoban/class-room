@@ -1,7 +1,7 @@
 import FR from "./translation.fr";
 
 const DE: typeof FR = {
-  add: "Hinzufügen",
+  add: "Bilder hinzufügen",
   empty: "Noch keine Bilder.",
   insert: "In die Folie einfügen",
   update: "Aktualisieren",

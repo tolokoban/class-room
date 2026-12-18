@@ -31,6 +31,11 @@ import { formatTitleNumber, getNumberings, type HeadingLevel, type Numbering } f
 /** A slide whose markdown is already known. */
 export interface SlideContent {
   markdown: string;
+  /**
+   * A disabled slide gets the titles, numbers, background and styles of the slides before it,
+   * but it has no effect on the next slides, as if it was not in the deck.
+   */
+  disabled?: boolean;
 }
 
 /**
@@ -99,6 +104,8 @@ export interface SlideFile {
   /** Absolute URL of the markdown file: relative paths are resolved against it. */
   url: string;
   content: string;
+  /** See `SlideContent.disabled`. */
+  disabled?: boolean;
 }
 
 const RX_FENCE = /^\s*(```|~~~)/;
@@ -139,7 +146,18 @@ export function parseDeck(
     background: [],
     styles: [],
   };
-  return files.map((file) => parseSlide(file, context));
+  return files.map((file) =>
+    // A disabled slide works on a copy: the next slides do not see its changes.
+    parseSlide(file, file.disabled ? copyContext(context) : context),
+  );
+}
+
+/**
+ * @returns A copy of `context` that can be changed without changing it.
+ * Only `titles` and `counts` are changed in place: the other arrays are always replaced.
+ */
+function copyContext(context: DeckContext): DeckContext {
+  return { ...context, titles: [...context.titles], counts: [...context.counts] };
 }
 
 /** Parse one slide and update `context` for the next ones. */

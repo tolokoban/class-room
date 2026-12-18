@@ -9,6 +9,7 @@ li.imageThumb {
     border-radius: 0.25em;
     overflow: hidden;
     background: var(--theme-color-neutral-7);
+    box-shadow: 0 0.25em 0.5em #0009;
     cursor: pointer;
 
     &:focus-visible {

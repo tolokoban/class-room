@@ -1,6 +1,11 @@
 const FR = {
   add: "Ajouter",
   exportPdf: "Exporter en PDF",
+  delete: "Supprimer",
+  deleteConfirm: "Supprimer la diapositive $1 ?",
+  duplicate: "Dupliquer",
+  enable: "Activer",
+  disable: "Désactiver",
   exportWebp: "Exporter en WEBP",
   preview: "Aperçu",
   exportPdfTitle: "Exporter la présentation en PDF",

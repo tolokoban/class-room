@@ -60,6 +60,9 @@ body>canvas#canvas {
     /* Folders of the file explorers (see `FileIcon`). */
     --theme-color-folder: #eb3;
     --theme-color-folder-dark: #a71;
+    /* Fluorescent marker of the emphasis in the slides (see `ViewSlide`). */
+    --theme-color-highlight: #fff200;
+    --theme-color-on-highlight: #000;
 }
 
 progress[value] {

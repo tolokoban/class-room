@@ -394,6 +394,11 @@ const FR = {
   all81403: "Vous n'êtes pas le propriétaire de cette image.",
   all81404: "Cette image est utilisée par une diapositive.",
   all81405: "Erreur de base de données lors de la suppression de l'image.",
+
+  // presentation/broadcast
+  all81501: "Données invalides.",
+  all81502: "Cette salle de classe n'existe pas.",
+  all81503: "Aucune présentation n'est diffusée dans cette salle de classe.",
 } satisfies Record<string, string>;
 
 export default FR;

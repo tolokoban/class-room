@@ -58,16 +58,19 @@ function parseSlides(value: unknown): DemoSlide[] | false {
   for (const item of value) {
     const markdown = field(item, "markdown");
     const activity = field(item, "activity");
+    const enabled = field(item, "enabled") ?? true;
+    if (typeof enabled !== "boolean") return false;
+
     if (activity === null) {
       if (typeof markdown !== "string") return false;
       if (new Blob([markdown]).size > PRESENTATION_MAX_MARKDOWN_SIZE) return false;
 
-      slides.push({ markdown, activity });
+      slides.push({ markdown, activity, enabled });
     } else {
       if (markdown !== null || typeof activity !== "string" || activity.length > 255) return false;
       if (!/^([\w-]+(\/[\w-]+)*)?$/.test(activity)) return false;
 
-      slides.push({ markdown, activity });
+      slides.push({ markdown, activity, enabled });
     }
   }
   return slides;

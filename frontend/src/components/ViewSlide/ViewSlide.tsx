@@ -52,7 +52,7 @@ export function ViewSlide({
   resolvePreviewUrl,
   slideStyle,
 }: ViewSlideProps) {
-  const { tr, slide, isError, background, scope, styles, resolveUrl, refContent } = useViewSlide(
+  const { tr, slide, isError, background, scope, styles, resolveUrl } = useViewSlide(
     value,
     index,
     customResolveUrl,
@@ -65,7 +65,7 @@ export function ViewSlide({
       data-slide-scope={scope}
     >
       {styles && <style>{styles}</style>}
-      <div ref={refContent}>
+      <div>
         {isError && <p className={Styles.error}>{tr.error}</p>}
         {slide && (
           <SlideHeader

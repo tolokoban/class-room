@@ -20,6 +20,23 @@ function md(slide: ParsedSlide): string {
 }
 
 describe("parseDeck", () => {
+  it("should ignore the disabled slides in the numbers of the next titles", () => {
+    const slides = parseDeck(
+      ["# First", "# Second\n\n@background #f00", "# Third"].map((content, index) => ({
+        url: `${BASE}${index}.md`,
+        content,
+        disabled: index === 1,
+      })),
+    );
+    expect(md(slides[0])).toBe("# 1. First");
+    // A disabled slide is numbered after the slides before it...
+    expect(md(slides[1])).toBe("# 2. Second");
+    expect(slides[1].background).toEqual([{ kind: "color", value: "#f00" }]);
+    // ...but the next slides do not see it.
+    expect(md(slides[2])).toBe("# 2. Third");
+    expect(slides[2].background).toEqual([]);
+  });
+
   it("should number the titles across the slides", () => {
     const slides = deck("# Cat", "# Dog\n\n## Head\n\n## Tail");
     expect(md(slides[0])).toBe("# 1. Cat");

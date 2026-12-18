@@ -15,5 +15,6 @@ export default async function classList(_input: unknown, ctx: DemoContext): Prom
       name: row.name,
       description: row.description,
       maxStudents: row.max_students,
+      activity: row.activity ?? null,
     }));
 }

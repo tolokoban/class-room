@@ -5,8 +5,10 @@ import { Login } from "@/components/Login";
 import SelectLanguage from "@/components/SelectLanguage";
 import { isDemoUser } from "@/service/demo/user";
 import { isTeacher, State } from "@/state";
+import { isEmbedded } from "@/utils/embedded";
 import { ActivateActivity } from "./_/ActivateActivity";
 import { DemoBanner } from "./_/DemoBanner";
+import { EmbeddedLayout } from "./_/EmbeddedLayout";
 import { FilesButton } from "./_/FilesButton";
 import { LogoutButton } from "./_/LogoutButton";
 import { TemporaryAccessButton } from "./_/TemporaryAccessButton";
@@ -23,8 +25,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // The page of a temporary access is displayed even if nobody is connected.
   const isPublicPage = route === "/access/[access]";
 
+  // An activity slide of a broadcast presentation (see `BroadcastStage`): no header.
+  if (isEmbedded()) return <EmbeddedLayout>{children}</EmbeddedLayout>;
   // The screen sharing seen by a student fills the whole tab: no header, no login.
   if (route === "/screen/[room]") return <>{children}</>;
+  // So does the slideshow broadcast by a teacher (the page checks that they are connected).
+  if (route === "/teacher/presentations/[presentation]/broadcast/[classroom]") {
+    return <>{children}</>;
+  }
 
   return (
     <div className={Styles.layout}>

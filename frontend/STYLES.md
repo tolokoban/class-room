@@ -92,7 +92,8 @@ Every background color has a matching foreground `on-` variable.
 - Pair them: `background: var(--theme-color-primary-5); color: var(--theme-color-on-primary-5);`
 - App-specific extras (in `src/index.css`): `--theme-color-screen`,
   `--theme-color-primary`, `--theme-color-primary-light`, `--theme-color-primary-dark`,
-  `--theme-color-folder`, `--theme-color-folder-dark` (yellow folders of the file explorers, see `FileIcon`).
+  `--theme-color-folder`, `--theme-color-folder-dark` (yellow folders of the file explorers, see `FileIcon`),
+  `--theme-color-highlight`, `--theme-color-on-highlight` (fluorescent marker of the emphasis in the slides, see `ViewSlide`).
 - Page background: `neutral-1`.
 
 Typical usage (see `LayoutSection`):

@@ -93,13 +93,18 @@ export function useServiceActivityResultGet(
 
 /**
  * Fetch the code of the activity the students of a class room must display.
+ * @param refetchInterval If defined, the code is fetched again every `refetchInterval` ms.
  */
-export function useServiceActivityCurrent(classroomCode: string): ActivityCurrentResult {
+export function useServiceActivityCurrent(
+  classroomCode: string,
+  refetchInterval?: number,
+): ActivityCurrentResult {
   const queryClient = useQueryClient();
   const queryKey = ["activity/current", classroomCode];
   const { data, isLoading, error } = useQuery({
     queryKey,
     queryFn: () => API.activity.current({ classroomCode }),
+    refetchInterval,
   });
 
   return {
@@ -114,7 +119,8 @@ export function useServiceActivityCurrent(classroomCode: string): ActivityCurren
 
 /**
  * Set the code of the activity the students of a class room must display.
- * The matching `useServiceActivityCurrent()` is refreshed on success.
+ * The matching `useServiceActivityCurrent()` and `useServiceClassList()` (that holds
+ * the current activities) are refreshed on success.
  */
 export function useServiceActivityCurrentSet(): ActivityMutationResult<ActivityCurrentSetInput> {
   const queryClient = useQueryClient();
@@ -122,6 +128,7 @@ export function useServiceActivityCurrentSet(): ActivityMutationResult<ActivityC
     mutationFn: API.activity.currentSet,
     onSuccess(_, { classroomCode }) {
       void queryClient.invalidateQueries({ queryKey: ["activity/current", classroomCode] });
+      void queryClient.invalidateQueries({ queryKey: ["class/list"] });
     },
   });
 

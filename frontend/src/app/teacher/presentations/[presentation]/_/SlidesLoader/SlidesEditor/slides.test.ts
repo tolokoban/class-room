@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { EditorSlide, getNeighbour, insertSlide, moveSlide, toPayload } from "./slides";
+import { PresentationSlide } from "@/service/calls/presentation";
 
-const slide = (key: number, markdown = ""): EditorSlide => ({ key, markdown, activity: null });
+import {
+  EditorSlide,
+  getNeighbour,
+  insertSlide,
+  makeEditorSlide,
+  moveSlide,
+  toPayload,
+} from "./slides";
+
+const slide = (key: number, markdown = ""): EditorSlide => ({
+  key,
+  markdown,
+  activity: null,
+  enabled: true,
+});
 const SLIDES = [1, 2, 3, 4].map((key) => slide(key));
 const keys = (slides: EditorSlide[]) => slides.map(({ key }) => key).join("");
 
@@ -28,7 +42,13 @@ describe("slides", () => {
 
   it("should not save the placeholders of the uploads", () => {
     expect(toPayload([slide(1, "a <wait 1> b")], new Set(["<wait 1>"]))).toEqual([
-      { markdown: "a  b", activity: null },
+      { markdown: "a  b", activity: null, enabled: true },
     ]);
+  });
+
+  it("should enable the slides of the drafts stored before `enabled` existed", () => {
+    const legacy = { markdown: "", activity: null } as unknown as PresentationSlide;
+    expect(makeEditorSlide(legacy).enabled).toBe(true);
+    expect(makeEditorSlide({ ...legacy, enabled: false }).enabled).toBe(false);
   });
 });

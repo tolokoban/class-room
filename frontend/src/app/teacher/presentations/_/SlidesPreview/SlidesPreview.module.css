@@ -18,10 +18,20 @@ ol.slidesPreview {
       background: none;
       cursor: pointer;
 
-      &:hover,
+      &:hover:enabled,
       &:focus-visible {
         outline: 0.25em solid var(--theme-color-secondary-5);
       }
+
+      &:disabled {
+        cursor: default;
+      }
+    }
+
+    /* A disabled slide is not part of the fullscreen show. */
+    &.disabled > :first-child {
+      filter: grayscale(1);
+      opacity: 0.5;
     }
   }
 }

@@ -11,6 +11,11 @@ export interface ClassItem {
   description: string;
   /** Maximum number of students that can join the class room at the same time. */
   maxStudents: number;
+  /**
+   * Code of the current activity (`presentation/12/3` while presentation 12 is broadcast),
+   * or `null`.
+   */
+  activity: string | null;
 }
 
 /**
@@ -145,6 +150,13 @@ export async function classScreenGet(input: ClassScreenGetInput): Promise<string
 function isClassItemArray(data: unknown): data is ClassItem[] {
   return isType(data, [
     "array",
-    { id: "number", code: "string", name: "string", description: "string", maxStudents: "number" },
+    {
+      id: "number",
+      code: "string",
+      name: "string",
+      description: "string",
+      maxStudents: "number",
+      activity: ["|", "null", "string"],
+    },
   ]);
 }

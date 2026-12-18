@@ -24,7 +24,8 @@ const PRESENTATION_MAX_MARKDOWN_SIZE = 1024 * 1024;
  *   revision: number // See `presentation/slides`.
  *   // Exactly one of `markdown` and `activity` is not `null`.
  *   // `activity` is empty if it has not been chosen yet.
- *   slides: Array<{ markdown: string | null, activity: string | null }>
+ *   // `enabled` is optional: `true` by default.
+ *   slides: Array<{ markdown: string | null, activity: string | null, enabled?: boolean }>
  *   // Optional: styles of the whole presentation (see `SlideStyle` in the frontend), `{}` for
  *   // the default ones. Without it, they do not change.
  *   style?: object
@@ -111,14 +112,15 @@ function parsePresentationSlides($slides)
     foreach ($slides as $slide) {
         $markdown = $slide["markdown"] ?? null;
         $activity = $slide["activity"] ?? null;
+        $enabled = $slide["enabled"] ?? true;
         $isValid = $activity === null
             ? is_string($markdown) && strlen($markdown) <= PRESENTATION_MAX_MARKDOWN_SIZE
             : $markdown === null && is_string($activity) && strlen($activity) <= 255
                 && preg_match('#^([\w-]+(/[\w-]+)*)?$#D', $activity) === 1;
-        if (!$isValid) {
+        if (!$isValid || !is_bool($enabled)) {
             return false;
         }
-        $result[] = ["markdown" => $markdown, "activity" => $activity];
+        $result[] = ["markdown" => $markdown, "activity" => $activity, "enabled" => $enabled];
     }
     return $result;
 }
@@ -134,11 +136,13 @@ function replacePresentationSlides(int $presentation, array $slides): void
     $DB->query("DELETE FROM `$table` WHERE `presentation` = ?", $presentation);
     foreach ($slides as $position => $slide) {
         $DB->query(
-            "INSERT INTO `$table` (`presentation`, `position`, `markdown`, `activity`) VALUES (?, ?, ?, ?)",
+            "INSERT INTO `$table` (`presentation`, `position`, `markdown`, `activity`, `enabled`)
+             VALUES (?, ?, ?, ?, ?)",
             $presentation,
             $position,
             $slide["markdown"],
-            $slide["activity"]
+            $slide["activity"],
+            $slide["enabled"] ? 1 : 0
         );
     }
 }

@@ -13,7 +13,7 @@ $ROLE = "";
  *
  * The owner of the presentation can always read it (`classroomCode` is not needed).
  * Anybody else can only read it while the presentation is the current activity
- * of the class room `classroomCode`.
+ * of the class room `classroomCode`, and if both belong to the same teacher.
  *
  * @param mixed $input
  * ```ts
@@ -85,7 +85,9 @@ function entrypoint($input)
 
 /**
  * The owner can always get the image. The students only while the presentation
- * is the current activity of the class room.
+ * is the current activity of the class room. A teacher can set any code as current
+ * activity: the presentation must belong to them, otherwise they could read the images
+ * of the other teachers.
  */
 function canGetPresentationImage(array $image, ?string $classroomCode): bool
 {
@@ -97,5 +99,7 @@ function canGetPresentationImage(array $image, ?string $classroomCode): bool
         return false;
     }
     $class = findClassByCode($classroomCode);
-    return $class !== false && isCurrentPresentation((int) $image["presentation"], $class["activity"]);
+    return $class !== false
+        && $class["user"] === (int) $image["user"]
+        && isCurrentPresentation((int) $image["presentation"], $class["activity"]);
 }

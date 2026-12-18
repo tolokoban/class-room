@@ -1,4 +1,11 @@
-import { IconExport, IconFullscreen } from "@tolokoban/ui";
+import {
+  IconCopy,
+  IconDelete,
+  IconExport,
+  IconFullscreen,
+  IconHide,
+  IconShow,
+} from "@tolokoban/ui";
 import React from "react";
 
 import { EditorSlide } from "../slides";
@@ -6,6 +13,7 @@ import { ExportDialog } from "./ExportDialog";
 import { ExportJob } from "./SlideExporter";
 import { useTranslation } from "./translation";
 import { useSlideShow } from "@/app/teacher/presentations/_/SlideShow";
+import { useConfirm } from "@/components/Confirm";
 import { useContextMenu } from "@/components/ContextMenu";
 import { FileIcon } from "@/components/FileIcon";
 import { useModalDialog } from "@/components/ModalDialog";
@@ -25,12 +33,24 @@ const SCROLL_STEP = 10;
 export function useSlideList(
   name: string,
   slides: EditorSlide[],
-  onAdd: (type: "markdown" | "activity") => void,
-  onMove: (key: number, gap: number) => void,
+  {
+    onAdd,
+    onDuplicate,
+    onDelete,
+    onMove,
+    onEnable,
+  }: {
+    onAdd: (type: "markdown" | "activity") => void;
+    onDuplicate: (key: number) => void;
+    /** Called once the user has confirmed. */
+    onDelete: (key: number) => void;
+    onMove: (key: number, gap: number) => void;
+    onEnable: (key: number, enabled: boolean) => void;
+  },
 ) {
   const displayed = useDeferredSlides(slides);
   const reorder = useReorder(displayed.length, onMove);
-  const show = useSlideShow(displayed.length, reorder.refList);
+  const show = useSlideShow(displayed, reorder.refList);
   const exporter = useExport(name, displayed.length);
   return {
     ...reorder,
@@ -41,7 +61,7 @@ export function useSlideList(
     show,
     exporter,
     addMenu: useAddMenu(onAdd),
-    slideMenu: useSlideMenu(show.open, exporter.exportWebp),
+    slideMenu: useSlideMenu(show.open, exporter.exportWebp, { onDuplicate, onDelete, onEnable }),
   };
 }
 
@@ -93,26 +113,57 @@ export function useAddMenu(onAdd: (type: "markdown" | "activity") => void) {
 /**
  * Context menu of the previews of the slides.
  * @param onPreview Must be called in the click handler (it enters the fullscreen).
+ * It is not offered for a disabled slide: it is not part of the show.
+ * @param actions Called with the key of the slide (`onDelete` once the user has confirmed).
  */
 export function useSlideMenu(
   onPreview: (index: number) => void,
   onExportWebp: (index: number) => void,
+  {
+    onDuplicate,
+    onDelete,
+    onEnable,
+  }: {
+    onDuplicate: (key: number) => void;
+    onDelete: (key: number) => void;
+    onEnable: (key: number, enabled: boolean) => void;
+  },
 ) {
   const tr = useTranslation();
+  const confirm = useConfirm();
   const menu = useContextMenu();
+  const askDelete = async (index: number, key: number) => {
+    const confirmed = await confirm({
+      content: tr.deleteConfirm$(String(index + 1)),
+      labelOK: tr.delete,
+      accent: true,
+    });
+    if (confirmed) onDelete(key);
+  };
 
   return {
-    open: (event: React.MouseEvent, index: number) =>
+    open: (event: React.MouseEvent, index: number, { key, enabled }: EditorSlide) =>
       menu.open(event, [
-        {
-          label: tr.preview,
-          icon: <IconFullscreen />,
-          onClick: () => onPreview(index),
-        },
+        ...(enabled
+          ? [{ label: tr.preview, icon: <IconFullscreen />, onClick: () => onPreview(index) }]
+          : []),
         {
           label: tr.exportWebp,
           icon: <IconExport />,
           onClick: () => onExportWebp(index),
+        },
+        {
+          label: tr.duplicate,
+          icon: <IconCopy />,
+          onClick: () => onDuplicate(key),
+        },
+        enabled
+          ? { label: tr.disable, icon: <IconHide />, onClick: () => onEnable(key, false) }
+          : { label: tr.enable, icon: <IconShow />, onClick: () => onEnable(key, true) },
+        {
+          label: tr.delete,
+          icon: <IconDelete />,
+          onClick: () => void askDelete(index, key),
         },
       ]),
     element: menu.element,

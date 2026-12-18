@@ -396,6 +396,11 @@ const IT: typeof FR = {
   all81403: "Non sei il proprietario di questa immagine.",
   all81404: "Questa immagine è usata da una diapositiva.",
   all81405: "Errore del database durante l'eliminazione dell'immagine.",
+
+  // presentation/broadcast
+  all81501: "Dati non validi.",
+  all81502: "Questa aula non esiste.",
+  all81503: "Nessuna presentazione è trasmessa in quest'aula.",
 };
 
 export default IT;

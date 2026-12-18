@@ -3,6 +3,11 @@ import FR from "./translation.fr";
 const IT: typeof FR = {
   add: "Aggiungi",
   exportPdf: "Esporta in PDF",
+  delete: "Elimina",
+  deleteConfirm: "Eliminare la diapositiva $1?",
+  duplicate: "Duplica",
+  enable: "Attiva",
+  disable: "Disattiva",
   exportWebp: "Esporta in WEBP",
   preview: "Anteprima",
   exportPdfTitle: "Esporta la presentazione in PDF",

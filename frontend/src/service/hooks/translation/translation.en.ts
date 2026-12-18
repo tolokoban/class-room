@@ -396,6 +396,11 @@ const EN: typeof FR = {
   all81403: "You are not the owner of this image.",
   all81404: "This image is used by a slide.",
   all81405: "Database error while deleting the image.",
+
+  // presentation/broadcast
+  all81501: "Invalid input.",
+  all81502: "This class room does not exist.",
+  all81503: "No presentation is broadcast in this class room.",
 };
 
 export default EN;

@@ -217,6 +217,8 @@ export interface PresentationSlideRow {
   markdown: string | null;
   /** Code of an activity, e.g. `AI/RAG` or `written/12`, or "" if it is not chosen yet. */
   activity: string | null;
+  /** Missing in the rows saved before this column existed: `true` then. */
+  enabled?: boolean;
 }
 
 /**

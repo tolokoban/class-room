@@ -217,18 +217,29 @@ function deletePresentation(int $id): array
 /**
  * The slides of a presentation, in order. Exactly one of `markdown` and `activity` is not `null`.
  *
- * @return array `Array<{ markdown: string | null, activity: string | null }>`
+ * @return array `Array<{ markdown: string | null, activity: string | null, enabled: bool }>`
  */
 function listPresentationSlides(int $presentation): array
 {
     global $DB;
 
     $stmt = $DB->query(
-        "SELECT `markdown`, `activity` FROM `{$DB->table("presentation_slide")}`
+        "SELECT `markdown`, `activity`, `enabled` FROM `{$DB->table("presentation_slide")}`
          WHERE `presentation` = ? ORDER BY `position`, `id`",
         $presentation
     );
-    return $stmt === false ? [] : $stmt->fetchAll();
+    if ($stmt === false) {
+        return [];
+    }
+    // Same types as `parsePresentationSlides()`: the result is compared with its output.
+    return array_map(
+        fn($row) => [
+            "markdown" => $row["markdown"],
+            "activity" => $row["activity"],
+            "enabled" => (int) $row["enabled"] !== 0,
+        ],
+        $stmt->fetchAll()
+    );
 }
 
 /**
@@ -412,4 +423,21 @@ function isCurrentPresentation(int $presentation, ?string $activity): bool
 {
     $code = PRESENTATION_ACTIVITY_PREFIX . $presentation;
     return $activity !== null && ($activity === $code || str_starts_with($activity, "$code/"));
+}
+
+/**
+ * The presentation broadcast to the students of a class room: its current activity
+ * is `presentation/{id}/{page}` (or `presentation/{id}`).
+ *
+ * @param string|null $activity Field `activity` of table `class`.
+ * @return int|null The ID of the presentation, or `null` if the activity is not a presentation.
+ * Caveat: the presentation may not exist, nor belong to the owner of the class room.
+ */
+function getBroadcastPresentationId(?string $activity): ?int
+{
+    if ($activity === null) {
+        return null;
+    }
+    $prefix = preg_quote(PRESENTATION_ACTIVITY_PREFIX, "#");
+    return preg_match("#^$prefix(\d+)(/\d+)?$#", $activity, $matches) ? (int) $matches[1] : null;
 }

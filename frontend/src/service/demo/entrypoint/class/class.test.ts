@@ -9,8 +9,8 @@ describe("demo/class", () => {
     expect(await call("class/add", { code: "a", name: "Other" })).toBe(-20102);
     expect(await call("class/add", { code: " ", name: "Other" })).toBe(-20101);
     expect(await call("class/list")).toEqual([
-      { id: 2, code: "A", name: "Alpha", description: "", maxStudents: 12 },
-      { id: 1, code: "B", name: "beta", description: "", maxStudents: 24 },
+      { id: 2, code: "A", name: "Alpha", description: "", maxStudents: 12, activity: null },
+      { id: 1, code: "B", name: "beta", description: "", maxStudents: 24, activity: null },
     ]);
     expect(await call("class/update", { id: 1, code: "A" })).toBe(-20304);
     expect(await call("class/update", { id: 9, name: "X" })).toBe(-20302);
@@ -18,7 +18,7 @@ describe("demo/class", () => {
     expect(await call("class/delete", { id: 2 })).toBe(0);
     expect(await call("class/delete", { id: 2 })).toBe(-20402);
     expect(await call("class/list")).toEqual([
-      { id: 1, code: "B", name: "Gamma", description: "", maxStudents: 5 },
+      { id: 1, code: "B", name: "Gamma", description: "", maxStudents: 5, activity: null },
     ]);
   });
 

@@ -1,5 +1,5 @@
 const FR = {
-  add: "Ajouter",
+  add: "Ajouter des images",
   empty: "Aucune image pour l'instant.",
   insert: "Insérer dans la diapositive",
   update: "Mettre à jour",

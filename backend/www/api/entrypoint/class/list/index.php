@@ -15,6 +15,9 @@ $ROLE = "teacher";
  *   name: string
  *   description: string
  *   maxStudents: number
+ *   // Code of the current activity (`presentation/12/3` while presentation 12 is broadcast),
+ *   // or `null`.
+ *   activity: string | null
  * }>
  * ```
  */
@@ -24,7 +27,7 @@ function entrypoint($input)
 
     $user = $_SESSION["USER"];
     $stmt = $DB->query(
-        "SELECT `id`, `code`, `name`, `description`, `max_students` FROM `{$DB->table("class")}`
+        "SELECT `id`, `code`, `name`, `description`, `max_students`, `activity` FROM `{$DB->table("class")}`
          WHERE `user` = ? ORDER BY `name`",
         $user["id"]
     );
@@ -36,5 +39,6 @@ function entrypoint($input)
         "name" => $row["name"],
         "description" => $row["description"],
         "maxStudents" => (int) $row["max_students"],
+        "activity" => $row["activity"],
     ], $rows);
 }

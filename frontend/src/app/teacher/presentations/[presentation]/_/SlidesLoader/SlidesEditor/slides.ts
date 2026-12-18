@@ -14,8 +14,9 @@ export interface EditorSlide extends PresentationSlide {
 
 let nextKey = 1;
 
-export function makeEditorSlide({ markdown, activity }: PresentationSlide): EditorSlide {
-  return { key: nextKey++, markdown, activity };
+/** `enabled` is missing in the drafts stored before it existed: the slide is enabled then. */
+export function makeEditorSlide({ markdown, activity, enabled }: PresentationSlide): EditorSlide {
+  return { key: nextKey++, markdown, activity, enabled: enabled ?? true };
 }
 
 /** @returns The slides with `slide` just after the one called `after` (or at the end). */
@@ -59,9 +60,9 @@ export function toPayload(
   slides: EditorSlide[],
   placeholders: ReadonlySet<string>,
 ): PresentationSlide[] {
-  return slides.map(({ markdown, activity }) => {
+  return slides.map(({ markdown, activity, enabled }) => {
     let text = markdown;
     for (const placeholder of placeholders) text = text?.replace(placeholder, () => "") ?? null;
-    return { markdown: text, activity };
+    return { markdown: text, activity, enabled };
   });
 }
