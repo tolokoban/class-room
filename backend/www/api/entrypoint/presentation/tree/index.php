@@ -21,7 +21,6 @@ function entrypoint($input)
 {
     global $DB;
 
-    collectPresentationGarbage();
     $user = $_SESSION["USER"]["id"];
     $stmt = $DB->query(
         "SELECT `p`.*, (

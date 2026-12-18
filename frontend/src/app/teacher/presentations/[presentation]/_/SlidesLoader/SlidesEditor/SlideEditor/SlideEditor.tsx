@@ -1,10 +1,12 @@
 import { Theme, ViewTab, ViewTabs } from "@tolokoban/ui";
 
 import { ActivityPicker } from "@/components/ActivitiesList";
+import { SlideStyle } from "@/components/ViewSlide";
 
 import { EditorSlide } from "../slides";
 import { MarkdownEditor } from "./MarkdownEditor";
 import { MarkdownHelp } from "./MarkdownHelp";
+import { StylesEditor } from "./StylesEditor";
 import { TabPanels } from "./TabPanels";
 import { useTranslation } from "./translation";
 
@@ -20,11 +22,18 @@ export interface SlideEditorProps {
   onChange(this: void, key: number, update: (slide: EditorSlide) => Partial<EditorSlide>): void;
   /** To fill with the texts displayed during the upload of the images. */
   placeholders: Set<string>;
+  /** IDs of the images used by the slides (even the ones that are not saved yet). */
+  usedImages: ReadonlySet<number>;
+  /** Save the slides now. It never rejects. */
+  onSaveNow(this: void): Promise<void>;
+  /** Styles of the whole presentation. */
+  slideStyle: SlideStyle;
+  onSlideStyleChange(this: void, update: (style: SlideStyle) => SlideStyle): void;
 }
 
 /**
- * Edition of the selected slide: the markdown and its online help in two tabs,
- * or the choice of the activity.
+ * Edition of the selected slide: the markdown, the styles of the whole presentation
+ * and the online help in three tabs, or the choice of the activity.
  */
 export function SlideEditor({
   className,
@@ -32,6 +41,10 @@ export function SlideEditor({
   slide,
   onChange,
   placeholders,
+  usedImages,
+  onSaveNow,
+  slideStyle,
+  onSlideStyleChange,
 }: SlideEditorProps) {
   const tr = useTranslation();
   if (!slide) return <p className={$.join(className, Styles.empty)}>{tr.empty}</p>;
@@ -58,14 +71,20 @@ export function SlideEditor({
           onChange(key, ({ markdown }) => ({ markdown: update(markdown ?? "") }))
         }
         placeholders={placeholders}
+        usedImages={usedImages}
+        onSaveNow={onSaveNow}
       />
     ),
+    styles: <StylesEditor value={slideStyle} onChange={onSlideStyleChange} />,
     help: <MarkdownHelp />,
   };
   return (
     <ViewTabs className={$.join(className, Styles.tabs)} color="primary-3">
       <ViewTab key="slide" label={tr.slide}>
         <TabPanels panels={panels} active="slide" />
+      </ViewTab>
+      <ViewTab key="styles" label={tr.styles}>
+        <TabPanels panels={panels} active="styles" />
       </ViewTab>
       <ViewTab key="help" label={tr.help}>
         <TabPanels panels={panels} active="help" />

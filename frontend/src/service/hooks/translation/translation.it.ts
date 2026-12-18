@@ -379,6 +379,23 @@ const IT: typeof FR = {
   all81005: "Questo tipo di immagine non è supportato.",
   all81006: "Impossibile salvare l'immagine sul server.",
   all81007: "Errore del database durante l'aggiunta dell'immagine.",
+  all81008: "L'anteprima dell'immagine non è valida.",
+  all81201: "Dati non validi.",
+  all81202: "Questa presentazione non esiste.",
+  all81203: "Non sei il proprietario di questa presentazione.",
+  all81301: "Dati non validi.",
+  all81302: "Questa immagine non esiste.",
+  all81303: "Non sei il proprietario di questa immagine.",
+  all81304: "Questa immagine è troppo grande.",
+  all81305: "Questo tipo di immagine non è supportato.",
+  all81306: "Impossibile salvare l'immagine sul server.",
+  all81307: "Errore del database durante la sostituzione dell'immagine.",
+  all81308: "L'anteprima dell'immagine non è valida.",
+  all81401: "Dati non validi.",
+  all81402: "Questa immagine non esiste.",
+  all81403: "Non sei il proprietario di questa immagine.",
+  all81404: "Questa immagine è usata da una diapositiva.",
+  all81405: "Errore del database durante l'eliminazione dell'immagine.",
 };
 
 export default IT;

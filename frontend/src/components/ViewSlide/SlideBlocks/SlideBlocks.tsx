@@ -13,6 +13,8 @@ export interface SlideBlocksProps {
   value: SlideBlockValue[];
   /** Resolution of the relative URLs of the content (images, links). */
   resolveUrl(this: void, url: string): string | undefined;
+  /** URL of the preview of an image, displayed until it is loaded (see `<Md>`). */
+  resolvePreviewUrl?(this: void, src: string): string | undefined;
 }
 
 /**
@@ -25,11 +27,17 @@ export const SlideBlocks = React.memo(function SlideBlocks({
   className,
   value,
   resolveUrl,
+  resolvePreviewUrl,
 }: SlideBlocksProps) {
   return (
     <section className={$.join(className, Styles.slideBlocks)}>
       {value.map((block, index) => (
-        <SlideBlock key={index} value={block} resolveUrl={resolveUrl} />
+        <SlideBlock
+          key={index}
+          value={block}
+          resolveUrl={resolveUrl}
+          resolvePreviewUrl={resolvePreviewUrl}
+        />
       ))}
     </section>
   );

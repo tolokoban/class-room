@@ -1,7 +1,13 @@
 import React from "react";
 
 import { SlideContent } from "@/components/ViewSlide";
-import { makePresentationUrlResolver, PresentationSlide } from "@/service/calls/presentation";
+import {
+  getPresentationImageVersionsRevision,
+  getPresentationPreviewUrl,
+  makePresentationUrlResolver,
+  PresentationSlide,
+  subscribePresentationImageVersions,
+} from "@/service/calls/presentation";
 
 /** Width (in pixels) at which the slides are rendered. Keep in sync with the CSS. */
 const STAGE_WIDTH = 1280;
@@ -35,5 +41,19 @@ export function useDeck(slides: PresentationSlide[]): Array<SlideContent | null>
   );
 }
 
-/** Resolution of the images of the presentations of the current teacher, for `<ViewSlide>`. */
-export const resolveOwnImageUrl = makePresentationUrlResolver();
+/**
+ * Resolution of the images of the presentations of the current teacher, for `<ViewSlide>`.
+ * A new function is returned when an image is replaced (its URL changes), so that
+ * the slides are displayed again.
+ */
+export function useOwnImageUrlResolver() {
+  const revision = React.useSyncExternalStore(
+    subscribePresentationImageVersions,
+    getPresentationImageVersionsRevision,
+  );
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  return React.useMemo(() => makePresentationUrlResolver(), [revision]);
+}
+
+/** Previews of the images resolved by `useOwnImageUrlResolver()`, for `<ViewSlide>`. */
+export const resolveImagePreviewUrl = getPresentationPreviewUrl;

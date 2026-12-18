@@ -11,6 +11,7 @@ import {
   type SlideFile,
   type SlideSource,
 } from "./deck";
+import { getNumberings, type Numbering, type SlideStyle, slideStyleToCss } from "./style";
 import { useTranslation } from "./translation";
 
 /** Font size (in % of the default one) of a slide whose content fits. */
@@ -25,11 +26,13 @@ const FONT_SIZE_STEP = 5;
  * The markdown files are only loaded once.
  * @param customResolveUrl Called first to resolve the URLs of the images and links. It should
  * be stable: the slide is rendered again when it changes.
+ * @param slideStyle Style of the titles of the deck (numbering, fonts…).
  */
 export function useViewSlide(
   value: SlideSource[],
   index: number,
   customResolveUrl?: (url: string) => string | undefined,
+  slideStyle?: SlideStyle,
 ) {
   const tr = useTranslation();
   const lang = useLangValue();
@@ -46,11 +49,13 @@ export function useViewSlide(
     enabled: urls.length > 0,
   });
   const contents = urls.length > 0 ? query.data : NO_CONTENTS;
+  const numberings = getNumberings(slideStyle);
+  const numberingsKey = numberings.join(",");
   const parsed = React.useMemo(
-    () => (contents ? parseSources(value, last, urls, contents)[last] : undefined),
-    // `urls` is a new array at each render, but it only depends on these values.
+    () => (contents ? parseSources(value, last, urls, contents, numberings)[last] : undefined),
+    // `urls` and `numberings` are new arrays at each render, but they only depend on these values.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [contents, value, last],
+    [contents, value, last, numberingsKey],
   );
   const slide = useStableValue(parsed);
   const source = value[last];
@@ -76,7 +81,10 @@ export function useViewSlide(
       : undefined,
     /** Value of the attribute `data-slide-scope` of the root element. */
     scope,
-    styles: slide ? scopeStyles(slide.styles, scope) : undefined,
+    styles: joinStyles(
+      slideStyleToCss(slideStyle, scope),
+      slide ? scopeStyles(slide.styles, scope) : undefined,
+    ),
     resolveUrl: handleResolveUrl,
     refContent: useFitFontSize(slide),
   };
@@ -85,14 +93,19 @@ export function useViewSlide(
 const NO_CONTENTS: string[] = [];
 
 /**
- * Decks without any file to load, already parsed. The previews of all the slides of a deck
- * share the same array: it is only parsed once for all of them.
+ * Decks without any file to load, already parsed, with the numberings of their titles
+ * (joined by commas). The previews of all the slides of a deck share the same array:
+ * it is only parsed once for all of them.
  */
-const inlineDecks = new WeakMap<SlideSource[], Array<ParsedSlide | undefined>>();
+const inlineDecks = new WeakMap<
+  SlideSource[],
+  { numberings: string; deck: Array<ParsedSlide | undefined> }
+>();
 
 /**
  * Parse the slides of `value` up to `last`.
  * @param urls The URLs of the slides to load, up to `last`, and `contents` their markdown.
+ * @param numberings Numbering of each level of title (see `getNumberings()`).
  * @returns The slides at the same indexes as in `value` (`undefined` for the `null` ones).
  */
 function parseSources(
@@ -100,8 +113,11 @@ function parseSources(
   last: number,
   urls: string[],
   contents: string[],
+  numberings: Numbering[],
 ): Array<ParsedSlide | undefined> {
-  const cached = urls.length === 0 ? inlineDecks.get(value) : undefined;
+  const key = numberings.join(",");
+  const entry = urls.length === 0 ? inlineDecks.get(value) : undefined;
+  const cached = entry?.numberings === key ? entry.deck : undefined;
   // The slides after `last` may have to be loaded: the cached deck stops before them.
   if (cached && cached.length > last) return cached;
 
@@ -116,10 +132,13 @@ function parseSources(
     loaded++;
     return file;
   });
-  const slides = parseDeck(files.filter((file) => file !== null));
+  const slides = parseDeck(
+    files.filter((file) => file !== null),
+    numberings,
+  );
   let parsed = 0;
   const deck = files.map((file) => (file ? slides[parsed++] : undefined));
-  if (urls.length === 0) inlineDecks.set(value, deck);
+  if (urls.length === 0) inlineDecks.set(value, { numberings: key, deck });
   return deck;
 }
 
@@ -150,6 +169,12 @@ function scopeStyles(styles: string[], scope: string): string | undefined {
   if (styles.length === 0) return undefined;
 
   return `[data-slide-scope=${JSON.stringify(scope)}] {\n${styles.join("\n")}\n}`;
+}
+
+/** @returns The non-empty CSS texts, joined, or `undefined` if there is none. */
+function joinStyles(...styles: Array<string | undefined>): string | undefined {
+  const defined = styles.filter((style) => style !== undefined);
+  return defined.length > 0 ? defined.join("\n") : undefined;
 }
 
 async function loadText(url: string): Promise<string> {

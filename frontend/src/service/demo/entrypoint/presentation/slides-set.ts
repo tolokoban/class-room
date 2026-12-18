@@ -1,9 +1,8 @@
-import { DemoContext, field, isInt } from "../../context";
+import { DemoContext, field, hasField, isInt } from "../../context";
 import {
-  collectPresentationGarbage,
   DemoSlide,
+  encodePresentationStyle,
   listPresentationSlides,
-  markUnusedPresentationImages,
   resolvePresentation,
 } from "../../lib/presentation";
 
@@ -12,7 +11,8 @@ const PRESENTATION_MAX_MARKDOWN_SIZE = 1024 * 1024;
 
 /**
  * Translation of `backend/www/api/entrypoint/presentation/slides-set/index.php`:
- * replace all the slides, if they have not been changed since `revision`.
+ * replace all the slides (and the styles, if they are given), if they have not been changed
+ * since `revision`.
  */
 export default async function presentationSlidesSet(
   input: unknown,
@@ -21,7 +21,11 @@ export default async function presentationSlidesSet(
   const presentationId = field(input, "presentationId");
   const revision = field(input, "revision");
   const slides = parseSlides(field(input, "slides"));
-  if (!isInt(presentationId) || !isInt(revision) || slides === false) return -80901;
+  const hasStyle = hasField(input, "style");
+  const style = hasStyle ? encodePresentationStyle(field(input, "style")) : null;
+  if (!isInt(presentationId) || !isInt(revision) || slides === false || style === false) {
+    return -80901;
+  }
 
   const presentation = await resolvePresentation(ctx, presentationId, 80900);
   if (isInt(presentation)) return presentation;
@@ -29,16 +33,20 @@ export default async function presentationSlidesSet(
   const current = presentation.revision ?? 0;
   if (current !== revision) {
     const saved = await listPresentationSlides(ctx, presentationId);
-    return JSON.stringify(saved) === JSON.stringify(slides) ? { revision: current } : -80904;
+    const isSame =
+      JSON.stringify(saved) === JSON.stringify(slides) &&
+      (!hasStyle || (presentation.style ?? null) === style);
+    return isSame ? { revision: current } : -80904;
   }
 
   await ctx.db.deleteWhere("presentation_slide", (row) => row.presentation === presentationId);
   for (const [position, slide] of slides.entries()) {
     await ctx.db.insert("presentation_slide", { presentation: presentationId, position, ...slide });
   }
-  await markUnusedPresentationImages(ctx, presentationId, slides);
-  await ctx.db.update("presentation", presentationId, { revision: revision + 1 });
-  await collectPresentationGarbage(ctx);
+  await ctx.db.update("presentation", presentationId, {
+    revision: revision + 1,
+    ...(hasStyle ? { style } : {}),
+  });
   return { revision: revision + 1 };
 }
 

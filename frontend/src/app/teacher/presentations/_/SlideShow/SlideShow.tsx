@@ -1,7 +1,11 @@
 import { Theme } from "@tolokoban/ui";
 
-import { ActivityCard, resolveOwnImageUrl } from "@/components/SlidePreview";
-import { SlideSource, ViewSlide } from "@/components/ViewSlide";
+import {
+  ActivityCard,
+  resolveImagePreviewUrl,
+  useOwnImageUrlResolver,
+} from "@/components/SlidePreview";
+import { SlideSource, SlideStyle, ViewSlide } from "@/components/ViewSlide";
 
 import Styles from "./SlideShow.module.css";
 
@@ -16,11 +20,22 @@ export interface SlideShowProps {
   index: number | null;
   /** Code of the activity if this slide is an activity, `null` if it is a markdown slide. */
   activity: string | null;
+  /** Styles of the whole presentation (see `ViewSlide`). */
+  slideStyle?: SlideStyle;
   onClick(this: void): void;
 }
 
 /** A slide that covers the whole screen. Only the card of the activities is displayed. */
-export function SlideShow({ className, ref, deck, index, activity, onClick }: SlideShowProps) {
+export function SlideShow({
+  className,
+  ref,
+  deck,
+  index,
+  activity,
+  slideStyle,
+  onClick,
+}: SlideShowProps) {
+  const resolveUrl = useOwnImageUrlResolver();
   return (
     // The keyboard is handled by `useSlideShow()`.
     <div
@@ -31,7 +46,13 @@ export function SlideShow({ className, ref, deck, index, activity, onClick }: Sl
     >
       {index !== null &&
         (activity === null ? (
-          <ViewSlide value={deck} index={index} resolveUrl={resolveOwnImageUrl} />
+          <ViewSlide
+            value={deck}
+            index={index}
+            resolveUrl={resolveUrl}
+            resolvePreviewUrl={resolveImagePreviewUrl}
+            slideStyle={slideStyle}
+          />
         ) : (
           <ActivityCard className={Styles.activity} code={activity} />
         ))}

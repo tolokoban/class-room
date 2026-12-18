@@ -20,6 +20,8 @@ $ROLE = "teacher";
  *   revision: number // To give to `presentation/slides-set`.
  *   // Exactly one of `markdown` and `activity` is not `null`.
  *   slides: Array<{ markdown: string | null, activity: string | null }>
+ *   // Styles of the whole presentation (see `SlideStyle` in the frontend), `{}` by default.
+ *   style: object
  * }
  * ```
  * Otherwise:
@@ -42,5 +44,6 @@ function entrypoint($input)
         "name" => $presentation["name"],
         "revision" => $presentation["revision"],
         "slides" => listPresentationSlides($presentationId),
+        "style" => decodePresentationStyle($presentation["style"]),
     ];
 }

@@ -9,6 +9,7 @@ $ROLE = "";
  * Send the content of an image of a presentation. It is the source of an `<img>`,
  * so the input is in the query string:
  * `api/presentation/image-get?imageId=12&classroomCode=ABC`.
+ * With `preview=1`, its preview is sent instead (or the image itself if it has none).
  *
  * The owner of the presentation can always read it (`classroomCode` is not needed).
  * Anybody else can only read it while the presentation is the current activity
@@ -19,6 +20,7 @@ $ROLE = "";
  * {
  *   imageId: number // Field `id` of table `presentation_image`.
  *   classroomCode?: string // Field `code` of table `class`.
+ *   preview?: "1" // To get the preview (WebP, at most 240 pixels wide).
  * }
  * ```
  * @return mixed In case of success, the content of the image is sent
@@ -37,7 +39,12 @@ function entrypoint($input)
         $imageId = (int) $imageId;
     }
     $classroomCode = $input["classroomCode"] ?? $_GET["classroomCode"] ?? null;
-    if (!is_int($imageId) || ($classroomCode !== null && !is_string($classroomCode))) {
+    $preview = $input["preview"] ?? $_GET["preview"] ?? null;
+    if (
+        !is_int($imageId) ||
+        ($classroomCode !== null && !is_string($classroomCode)) ||
+        ($preview !== null && $preview !== "1" && $preview !== true)
+    ) {
         error_log("[presentation/image-get] Invalid input.");
         http_response_code(400);
         return -81101;
@@ -62,6 +69,11 @@ function entrypoint($input)
         return -81103;
     }
 
+    $previewPath = getPresentationPreviewPath($imageId);
+    if ($preview !== null && is_file($previewPath)) {
+        sendFileContent($previewPath, basename($previewPath), "image/webp");
+        return;
+    }
     $path = getPresentationImagePath($imageId, $image["mime"]);
     if (!is_file($path)) {
         error_log("[presentation/image-get] Missing content for image #$imageId: \"$path\".");

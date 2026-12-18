@@ -1,10 +1,10 @@
 import React from "react";
 
 import { Notif } from "@/components/Notification";
-import { API } from "@/service/calls";
 import { ApiError } from "@/service/calls/service";
 import { useApiErrorTranslator } from "@/service/hooks/apiError";
-import { convertToWebp } from "@/utils/image";
+import { useServicePresentationImageAdd } from "@/service/hooks/presentation";
+import { convertToWebp, createWebpPreview } from "@/utils/image";
 
 import { useTranslation } from "./translation";
 
@@ -15,7 +15,10 @@ export interface ImageInputOptions {
   placeholders: Set<string>;
 }
 
-/** The images pasted, dropped, or chosen with the button of the editor. */
+/**
+ * The images pasted, dropped, or chosen with the button of the editor,
+ * and the insertion of the images already stored.
+ */
 export function useImageInput(options: ImageInputOptions) {
   const refText = React.useRef<HTMLTextAreaElement | null>(null);
   const refFiles = React.useRef<HTMLInputElement | null>(null);
@@ -27,6 +30,11 @@ export function useImageInput(options: ImageInputOptions) {
     refFiles,
     isDropping,
     openFiles: () => refFiles.current?.click(),
+    /** Insert an image already stored at the cursor. */
+    insertImage: (imageId: number) =>
+      insertText(refText.current, `![](image:${imageId})`, (update) =>
+        options.onChange(options.slideKey, update),
+      ),
     handleFiles: (event: React.ChangeEvent<HTMLInputElement>) => {
       upload(listImages(event.target.files));
       // The same file can be chosen again.
@@ -77,13 +85,12 @@ function useImageUpload(
 ) {
   const tr = useTranslation();
   const translateError = useApiErrorTranslator();
+  const imageAdd = useServicePresentationImageAdd(presentationId);
   const upload = async (image: File, placeholder: string) => {
     let markdown = "";
     try {
-      const id = await API.presentation.imageAdd({
-        presentationId,
-        image: await convertToWebp(image),
-      });
+      const [webp, preview] = await Promise.all([convertToWebp(image), createWebpPreview(image)]);
+      const id = await imageAdd.mutate({ presentationId, image: webp, preview });
       markdown = `![${getAltText(image.name)}](image:${id})`;
     } catch (error) {
       const reason = error instanceof ApiError ? ` ${translateError(error).message}` : "";

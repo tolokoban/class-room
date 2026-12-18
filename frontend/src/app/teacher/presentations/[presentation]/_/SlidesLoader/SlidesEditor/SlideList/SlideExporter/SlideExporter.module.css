@@ -1,0 +1,26 @@
+div.slideExporter {
+  /* Out of sight, but laid out: the fitting of the font and the capture need it. */
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  > div {
+    /* Keep in sync with `EXPORT_WIDTH` and `EXPORT_HEIGHT` (see `capture.ts`). */
+    width: 1920px;
+    height: 1080px;
+    /*
+     * Like the fullscreen `SlideShow` on a 1920×1080 screen: its font size is 1rem,
+     * and the root font size is 3vmin (see `index.css`).
+     */
+    font-size: calc(0.03 * 1080px);
+    background: var(--theme-color-neutral-9);
+
+    > .activity {
+      font-size: 3em;
+    }
+  }
+}

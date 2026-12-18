@@ -11,12 +11,11 @@ const PRESENTATION_MAX_SLIDES = 1000;
 const PRESENTATION_MAX_MARKDOWN_SIZE = 1024 * 1024;
 
 /**
- * Replace all the slides of a presentation of the current user.
+ * Replace all the slides of a presentation of the current user, and its styles.
  *
  * `revision` must be the current one: otherwise, the slides have been changed in another tab,
  * and they would be lost. Sending twice the same slides is harmless (the answer to the first request
  * may have been lost).
- * The images that are not used anymore are deleted 24 hours later.
  *
  * @param mixed $input
  * ```ts
@@ -26,6 +25,9 @@ const PRESENTATION_MAX_MARKDOWN_SIZE = 1024 * 1024;
  *   // Exactly one of `markdown` and `activity` is not `null`.
  *   // `activity` is empty if it has not been chosen yet.
  *   slides: Array<{ markdown: string | null, activity: string | null }>
+ *   // Optional: styles of the whole presentation (see `SlideStyle` in the frontend), `{}` for
+ *   // the default ones. Without it, they do not change.
+ *   style?: object
  * }
  * ```
  * @return mixed In case of success: `{ revision: number }` (the new one). Otherwise:
@@ -42,7 +44,9 @@ function entrypoint($input)
     $presentationId = $input["presentationId"] ?? null;
     $revision = $input["revision"] ?? null;
     $slides = parsePresentationSlides($input["slides"] ?? null);
-    if (!is_int($presentationId) || !is_int($revision) || $slides === false) {
+    $hasStyle = array_key_exists("style", $input);
+    $style = $hasStyle ? encodePresentationStyle($input["style"]) : null;
+    if (!is_int($presentationId) || !is_int($revision) || $slides === false || $style === false) {
         error_log("[presentation/slides-set] Invalid input.");
         return -80901;
     }
@@ -55,12 +59,13 @@ function entrypoint($input)
     try {
         // Lock the presentation, in case of simultaneous requests.
         $row = $DB->query(
-            "SELECT `revision` FROM `{$DB->table("presentation")}` WHERE `id` = ? FOR UPDATE",
+            "SELECT `revision`, `style` FROM `{$DB->table("presentation")}` WHERE `id` = ? FOR UPDATE",
             $presentationId
         )->fetch();
         $current = $row === false ? null : (int) $row["revision"];
         if ($current !== $revision) {
-            $isSame = $current !== null && listPresentationSlides($presentationId) === $slides;
+            $isSame = $current !== null && listPresentationSlides($presentationId) === $slides
+                && (!$hasStyle || $row["style"] === $style);
             $DB->rollback();
             if ($isSame) {
                 return ["revision" => $current];
@@ -69,19 +74,26 @@ function entrypoint($input)
             return -80904;
         }
         replacePresentationSlides($presentationId, $slides);
-        markUnusedPresentationImages($presentationId, $slides);
-        $DB->query(
-            "UPDATE `{$DB->table("presentation")}` SET `revision` = ? WHERE `id` = ?",
-            $revision + 1,
-            $presentationId
-        );
+        if ($hasStyle) {
+            $DB->query(
+                "UPDATE `{$DB->table("presentation")}` SET `revision` = ?, `style` = ? WHERE `id` = ?",
+                $revision + 1,
+                $style,
+                $presentationId
+            );
+        } else {
+            $DB->query(
+                "UPDATE `{$DB->table("presentation")}` SET `revision` = ? WHERE `id` = ?",
+                $revision + 1,
+                $presentationId
+            );
+        }
         $DB->commit();
     } catch (Exception $exception) {
         $DB->rollback();
         error_log("[presentation/slides-set] Database error: " . $exception->getMessage());
         return -80905;
     }
-    collectPresentationGarbage();
     return ["revision" => $revision + 1];
 }
 

@@ -34,11 +34,16 @@ div.contextMenu {
       white-space: nowrap;
       cursor: pointer;
 
-      &:hover,
+      &:not(:disabled):hover,
       &:focus-visible {
         outline: none;
         background: var(--theme-color-primary-8);
         color: var(--theme-color-on-primary-8);
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
       }
 
       /* Same size for all the icons, to align the labels. */

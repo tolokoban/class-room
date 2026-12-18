@@ -1,0 +1,17 @@
+div.lengthField {
+  display: grid;
+  grid-template-columns: 1fr 5em auto;
+  align-items: center;
+  gap: 0.5em;
+
+  > input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.125em 0.5em;
+    border: 1px solid var(--theme-color-neutral-5);
+    border-radius: 0.25em;
+    background: var(--theme-color-neutral-9);
+    color: var(--theme-color-on-neutral-9);
+    font: inherit;
+  }
+}

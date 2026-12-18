@@ -15,6 +15,7 @@
         "@tolokoban/type-guards": "npm:tolokoban.type-guards@^0.9.1",
         "@tolokoban/ui": "npm:tolokoban.ui@^0.26.1",
         "json5": "^2.2.3",
+        "modern-screenshot": "^4.7.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-markdown": "^10.1.0",

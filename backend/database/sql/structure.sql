@@ -320,7 +320,11 @@ CREATE TABLE `classroom_presentation` (
   -- The names do not need to be unique.
   `name` VARCHAR(255) NOT NULL,
   -- Incremented each time the slides are saved, to detect simultaneous editions.
-  `revision` integer NOT NULL DEFAULT 0
+  `revision` integer NOT NULL DEFAULT 0,
+  -- Styles of the whole presentation (fonts, colors… of the titles), in JSON
+  -- (see `SlideStyle` in the frontend), or NULL for the default ones.
+  -- Saved with the slides (`presentation/slides-set`).
+  `style` TEXT DEFAULT NULL
 );
 ALTER TABLE `classroom_presentation` ADD FOREIGN KEY (`user`) REFERENCES `classroom_user` (`id`) ON DELETE CASCADE;
 ALTER TABLE `classroom_presentation` ADD FOREIGN KEY (`folder`) REFERENCES `classroom_presentation_folder` (`id`) ON DELETE CASCADE;
@@ -342,15 +346,14 @@ CREATE TABLE `classroom_presentation_slide` (
 ALTER TABLE `classroom_presentation_slide` ADD FOREIGN KEY (`presentation`) REFERENCES `classroom_presentation` (`id`) ON DELETE CASCADE;
 
 -- Images of the slides of a presentation. In the markdown, `image:12` is the URL of image 12.
--- The content is stored in a file (see `getPresentationImagePath()` in `presentation.php`).
+-- The content is stored in a file (see `getPresentationImagePath()` in `presentation.php`),
+-- and its preview in another one (see `getPresentationPreviewPath()`).
+-- They are only deleted explicitly (`image-delete`), or with their presentation.
 CREATE TABLE `classroom_presentation_image` (
   `id` integer PRIMARY KEY AUTO_INCREMENT,
   `presentation` integer NOT NULL,
   `mime` VARCHAR(127) NOT NULL,
   -- Size in bytes.
-  `size` integer NOT NULL,
-  -- UNIX timestamp since when no slide uses this image (NULL if it is used).
-  -- The image is deleted 24 hours later.
-  `unused_since` integer DEFAULT NULL
+  `size` integer NOT NULL
 );
 ALTER TABLE `classroom_presentation_image` ADD FOREIGN KEY (`presentation`) REFERENCES `classroom_presentation` (`id`) ON DELETE CASCADE;

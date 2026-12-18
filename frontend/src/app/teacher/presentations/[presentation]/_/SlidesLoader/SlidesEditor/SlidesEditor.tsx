@@ -43,7 +43,9 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
       />
       <SplitView initial={25} storageKey="presentation-editor/columns" label={tr.resize}>
         <SlideList
+          name={initial.name}
           slides={editor.slides}
+          slideStyle={editor.style}
           selected={editor.selected?.key ?? null}
           onSelect={editor.select}
           onAdd={editor.add}
@@ -55,6 +57,10 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
           slide={editor.selected}
           onChange={editor.change}
           placeholders={editor.placeholders}
+          usedImages={editor.usedImages}
+          onSaveNow={editor.flush}
+          slideStyle={editor.style}
+          onSlideStyleChange={editor.changeStyle}
         />
       </SplitView>
       {editor.restoreDialog}

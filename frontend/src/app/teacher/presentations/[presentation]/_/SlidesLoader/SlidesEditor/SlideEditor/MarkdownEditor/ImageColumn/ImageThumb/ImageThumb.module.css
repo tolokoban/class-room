@@ -1,0 +1,41 @@
+li.imageThumb {
+  position: relative;
+
+  > button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0.25em;
+    overflow: hidden;
+    background: var(--theme-color-neutral-7);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 0.25em solid var(--theme-color-secondary-5);
+    }
+
+    > img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  > .delete {
+    position: absolute;
+    right: 0.25em;
+    top: 0.25em;
+    opacity: 0.5;
+  }
+
+  &:hover > .delete,
+  > .delete:focus-within {
+    opacity: 1;
+  }
+
+  &.busy {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}

@@ -10,6 +10,7 @@ export function useContextMenu() {
   const [menu, setMenu] = React.useState<{
     x: number;
     y: number;
+    above?: boolean;
     items: ContextMenuItem[];
   } | null>(null);
 
@@ -19,10 +20,17 @@ export function useContextMenu() {
       event.preventDefault();
       setMenu({ x: event.clientX, y: event.clientY, items });
     },
-    /** Show `items` below an element, usually the button that has been clicked. */
-    openAt: (anchor: Element | null, items: ContextMenuItem[]) => {
-      const { left, bottom } = anchor?.getBoundingClientRect() ?? { left: 0, bottom: 0 };
-      setMenu({ x: left, y: bottom, items });
+    /**
+     * Show `items` below an element, usually the button that has been clicked,
+     * or above it if `above` is true (for a button at the bottom of the window).
+     */
+    openAt: (anchor: Element | null, items: ContextMenuItem[], above = false) => {
+      const { left, top, bottom } = anchor?.getBoundingClientRect() ?? {
+        left: 0,
+        top: 0,
+        bottom: 0,
+      };
+      setMenu({ x: left, y: above ? top : bottom, above, items });
     },
     element: menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />,
   };
@@ -31,8 +39,9 @@ export function useContextMenu() {
 /**
  * Behaviour of the `<menu>` element: it stays inside the window, it takes the focus
  * when it is opened, and gives it back when it is closed.
+ * @param above The bottom of the menu is at `y`, instead of its top.
  */
-export function useMenuElement(x: number, y: number, onClose: () => void) {
+export function useMenuElement(x: number, y: number, onClose: () => void, above = false) {
   const ref = React.useRef<HTMLMenuElement | null>(null);
   const [position, setPosition] = React.useState({ left: x, top: y });
   React.useLayoutEffect(() => {
@@ -41,9 +50,12 @@ export function useMenuElement(x: number, y: number, onClose: () => void) {
 
     setPosition({
       left: Math.max(0, Math.min(x, window.innerWidth - menu.offsetWidth)),
-      top: Math.max(0, Math.min(y, window.innerHeight - menu.offsetHeight)),
+      top: Math.max(
+        0,
+        Math.min(above ? y - menu.offsetHeight : y, window.innerHeight - menu.offsetHeight),
+      ),
     });
-  }, [x, y]);
+  }, [x, y, above]);
   React.useEffect(() => {
     const previous = document.activeElement;
     ref.current?.focus();
@@ -70,7 +82,9 @@ export function useMenuElement(x: number, y: number, onClose: () => void) {
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
 
       event.preventDefault();
-      const buttons = [...(ref.current?.querySelectorAll("button") ?? [])];
+      const buttons = [
+        ...(ref.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []),
+      ];
       const current = buttons.findIndex((button) => button === document.activeElement);
       const next =
         event.key === "ArrowDown" ? current + 1 : (current < 0 ? 0 : current) - 1 + buttons.length;

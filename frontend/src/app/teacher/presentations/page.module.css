@@ -3,6 +3,7 @@ div.page {
   inset: 0;
   padding: 1em;
   overflow: auto;
+  container-type: inline-size;
   /* Two columns on large screens, two blocks one below the other on small ones. */
   display: flex;
   flex-wrap: wrap;
@@ -23,6 +24,24 @@ div.page {
     flex-direction: column;
     gap: 1em;
     min-width: 0;
+  }
+
+  /*
+   * When both columns fit side by side (the sum of their minimal widths and the gap),
+   * each one scrolls on its own. Otherwise, they wrap and the whole page scrolls.
+   */
+  @container (width >= 41em) {
+    > section,
+    > div {
+      box-sizing: border-box;
+      max-height: 100%;
+      overflow: hidden auto;
+    }
+
+    /* Room for the outline of the focused preview, which the scroll would cut. */
+    > div {
+      padding: 0.25em;
+    }
   }
 
   ul.hint {

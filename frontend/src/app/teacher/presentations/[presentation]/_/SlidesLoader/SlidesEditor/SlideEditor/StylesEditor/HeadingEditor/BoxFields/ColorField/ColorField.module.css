@@ -1,0 +1,31 @@
+div.colorField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+
+    > input {
+      width: 3em;
+      height: 2em;
+      padding: 0;
+      border: 1px solid var(--theme-color-neutral-5);
+      border-radius: 0.25em;
+      background: none;
+      cursor: pointer;
+    }
+
+    > span {
+      font-style: italic;
+      opacity: 0.7;
+    }
+  }
+
+  /* The default color is not black: the color picker is dimmed. */
+  &.unset > div > input {
+    opacity: 0.4;
+  }
+}

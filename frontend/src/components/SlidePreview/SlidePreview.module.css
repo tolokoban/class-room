@@ -12,7 +12,10 @@ div.slidePreview {
     width: 1280px;
     height: 720px;
     transform-origin: 0 0;
-    /* Same proportion as in fullscreen: the font size of the application is 2.2vmin. */
-    font-size: calc(0.022 * 720px);
+    /*
+     * Same proportion as in fullscreen (see `SlideShow`, font size 1rem) and in the exported
+     * images: the root font size of the application is 3vmin (see `index.css`).
+     */
+    font-size: calc(0.03 * 720px);
   }
 }

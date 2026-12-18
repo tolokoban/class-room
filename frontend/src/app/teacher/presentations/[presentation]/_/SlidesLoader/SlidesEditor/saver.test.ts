@@ -13,7 +13,7 @@ function makeSaver() {
     sent: [] as Array<[number, string | null]>,
     states: [] as SaveState[],
   };
-  const saver = new SlidesSaver({
+  const saver = new SlidesSaver<PresentationSlide[]>({
     revision: 7,
     isConflict: (error) => error === "conflict",
     onStateChange: (state) => test.states.push(state),

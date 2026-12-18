@@ -1,0 +1,28 @@
+const FR = {
+  title: "Titre $1 ($2)",
+  reset: "Réinitialiser",
+  default: "Par défaut",
+  defaultValue: "Par défaut ($1)",
+  fontFamily: "Police",
+  fontSize: "Taille",
+  format: "Mise en forme",
+  bold: "Gras",
+  italic: "Italique",
+  underline: "Souligné",
+  strikethrough: "Barré",
+  color: "Couleur du texte",
+  background: "Couleur du fond",
+  resetColor: "Revenir à la couleur par défaut",
+  padding: "Marge intérieure",
+  margin: "Marge extérieure",
+  vertical: "Haut et bas",
+  horizontal: "Gauche et droite",
+  top: "Haut",
+  bottom: "Bas",
+  unit: "em",
+  unitHelp: "1 em est la hauteur du texte du titre.",
+  numbering: "Numérotation",
+  noNumbering: "Aucune",
+} satisfies Record<string, string>;
+
+export default FR;

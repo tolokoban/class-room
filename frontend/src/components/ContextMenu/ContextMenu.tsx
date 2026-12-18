@@ -10,6 +10,8 @@ const $ = Theme.classNames;
 export interface ContextMenuAction {
   label: string;
   icon?: React.ReactNode;
+  /** The action is visible, but can't be chosen. */
+  disabled?: boolean;
   onClick(this: void): void;
 }
 
@@ -21,6 +23,8 @@ export interface ContextMenuProps {
   /** Position of the mouse in the window. */
   x: number;
   y: number;
+  /** The bottom of the menu is at `y`, instead of its top. */
+  above?: boolean;
   items: ContextMenuItem[];
   onClose(this: void): void;
 }
@@ -30,8 +34,8 @@ export interface ContextMenuProps {
  * It is closed by an action, by a click anywhere else, or with `Escape`.
  * The arrow keys move the focus.
  */
-export function ContextMenu({ className, x, y, items, onClose }: ContextMenuProps) {
-  const { ref, style, handleKeyDown, handleOutside } = useMenuElement(x, y, onClose);
+export function ContextMenu({ className, x, y, above, items, onClose }: ContextMenuProps) {
+  const { ref, style, handleKeyDown, handleOutside } = useMenuElement(x, y, onClose, above);
 
   return (
     <div
@@ -55,6 +59,7 @@ export function ContextMenu({ className, x, y, items, onClose }: ContextMenuProp
               <button
                 type="button"
                 role="menuitem"
+                disabled={item.disabled}
                 onClick={() => {
                   onClose();
                   item.onClick();

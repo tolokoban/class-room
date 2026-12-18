@@ -1,11 +1,13 @@
-import { IconAdd, Theme, ViewButton } from "@tolokoban/ui";
+import { IconAdd, IconExport, Theme, ViewFloatingButton, ViewTooltip } from "@tolokoban/ui";
 
-import { useDeck } from "@/components/SlidePreview";
+import { SlideStyle } from "@/components/ViewSlide";
 
 import { EditorSlide } from "../slides";
-import { useAddMenu, useDeferredSlides, useReorder } from "./hooks";
+import { useSlideList } from "./hooks";
+import { SlideExporter } from "./SlideExporter";
 import { SlideItem } from "./SlideItem";
 import { useTranslation } from "./translation";
+import { SlideShow } from "@/app/teacher/presentations/_/SlideShow";
 
 import Styles from "./SlideList.module.css";
 
@@ -13,7 +15,11 @@ const $ = Theme.classNames;
 
 export interface SlideListProps {
   className?: string;
+  /** Name of the presentation, for the names of the exported files. */
+  name: string;
   slides: EditorSlide[];
+  /** Styles of the whole presentation. */
+  slideStyle: SlideStyle;
   /** Key of the selected slide. */
   selected: number | null;
   onSelect(this: void, key: number): void;
@@ -24,46 +30,76 @@ export interface SlideListProps {
   onMove(this: void, key: number, gap: number): void;
 }
 
-/** Previews of all the slides, reordered with drag & drop, and a button to add one. */
+/**
+ * Previews of all the slides, reordered with drag & drop, with floating buttons to add one
+ * and to export the presentation as PDF. The context menu of a preview shows it in
+ * fullscreen, or exports it as WEBP.
+ */
 export function SlideList({
   className,
+  name,
   slides,
+  slideStyle,
   selected,
-  onSelect,
-  onAdd,
-  onDelete,
-  onMove,
+  ...handlers
 }: SlideListProps) {
   const tr = useTranslation();
-  const displayed = useDeferredSlides(slides);
-  const deck = useDeck(displayed);
-  const { refList, drag, startDrag, listHandlers } = useReorder(displayed.length, onMove);
-  const menu = useAddMenu(onAdd);
+  const list = useSlideList(name, slides, handlers.onAdd, handlers.onMove);
+  const { displayed, deck, drag, show, exporter } = list;
 
   return (
     <div className={$.join(className, Styles.slideList)}>
-      <ul ref={refList} {...listHandlers}>
+      <ul ref={list.refList} {...list.listHandlers}>
         {displayed.map((slide, index) => (
           <SlideItem
             key={slide.key}
             deck={deck}
             index={index}
             activity={slide.activity}
+            slideStyle={slideStyle}
             selected={slide.key === selected}
             dragged={slide.key === drag?.key}
             drop={drag?.gap === index ? "before" : drag?.gap === index + 1 ? "after" : undefined}
-            onSelect={() => onSelect(slide.key)}
-            onDelete={() => onDelete(slide.key)}
-            onPointerDown={(event) => startDrag(event, slide.key)}
+            onSelect={() => handlers.onSelect(slide.key)}
+            onDelete={() => handlers.onDelete(slide.key)}
+            onPointerDown={(event) => list.startDrag(event, slide.key)}
+            onContextMenu={(event) => list.slideMenu.open(event, index)}
           />
         ))}
       </ul>
-      <footer ref={menu.refAnchor}>
-        <ViewButton icon={IconAdd} onClick={menu.open}>
-          {tr.add}
-        </ViewButton>
-      </footer>
-      {menu.element}
+      <div ref={list.addMenu.refAnchor} className={Styles.actions}>
+        <ViewTooltip content={tr.add}>
+          <ViewFloatingButton icon={IconAdd} onClick={list.addMenu.open} />
+        </ViewTooltip>
+        <ViewTooltip content={tr.exportPdf}>
+          <ViewFloatingButton
+            icon={IconExport}
+            enabled={displayed.length > 0 && exporter.job === null}
+            onClick={exporter.exportPdf}
+          />
+        </ViewTooltip>
+      </div>
+      {list.addMenu.element}
+      {list.slideMenu.element}
+      {exporter.dialogElement}
+      {exporter.job && (
+        <SlideExporter
+          job={exporter.job}
+          deck={deck}
+          activities={list.activities}
+          slideStyle={slideStyle}
+          resolveUrl={list.resolveUrl}
+          onDone={exporter.done}
+        />
+      )}
+      <SlideShow
+        ref={show.refStage}
+        deck={deck}
+        index={show.index}
+        activity={show.index === null ? null : (displayed[show.index]?.activity ?? null)}
+        slideStyle={slideStyle}
+        onClick={show.handleClick}
+      />
     </div>
   );
 }

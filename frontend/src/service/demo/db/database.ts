@@ -1,5 +1,12 @@
 import { DemoBackend, getKey, Key, Row } from "./backend";
-import { FOREIGN_KEYS, getContentKey, TableName, Tables, TABLES_WITH_CONTENT } from "./tables";
+import {
+  CONTENT_VARIANTS,
+  FOREIGN_KEYS,
+  getContentKey,
+  TableName,
+  Tables,
+  TABLES_WITH_CONTENT,
+} from "./tables";
 
 /**
  * Typed access to the demo database, with the `ON DELETE CASCADE` of the SQL schema:
@@ -65,16 +72,27 @@ export class DemoDatabase {
     return rows.length;
   }
 
-  async getContent(table: TableName, id: number): Promise<Blob | undefined> {
-    return this.backend.getContent(getContentKey(table, id));
+  /** @param variant An extra content (see `CONTENT_VARIANTS`), or the main one if `undefined`. */
+  async getContent(table: TableName, id: number, variant?: string): Promise<Blob | undefined> {
+    return this.backend.getContent(getContentKey(table, id, variant));
   }
 
-  async setContent(table: TableName, id: number, blob: Blob): Promise<void> {
-    await this.backend.putContent(getContentKey(table, id), blob);
+  /** @param variant An extra content (see `CONTENT_VARIANTS`), or the main one if `undefined`. */
+  async setContent(table: TableName, id: number, blob: Blob, variant?: string): Promise<void> {
+    await this.backend.putContent(getContentKey(table, id, variant), blob);
   }
 
+  /** Delete only an extra content of a row (see `CONTENT_VARIANTS`). */
+  async deleteContentVariant(table: TableName, id: number, variant: string): Promise<void> {
+    await this.backend.deleteContent(getContentKey(table, id, variant));
+  }
+
+  /** Delete the content of a row, with its extra contents (see `CONTENT_VARIANTS`). */
   async deleteContent(table: TableName, id: number): Promise<void> {
     await this.backend.deleteContent(getContentKey(table, id));
+    for (const variant of CONTENT_VARIANTS[table] ?? []) {
+      await this.backend.deleteContent(getContentKey(table, id, variant));
+    }
   }
 
   private async deleteRow(table: TableName, row: Row): Promise<void> {

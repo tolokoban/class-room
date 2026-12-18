@@ -1,0 +1,39 @@
+fieldset.formatToggles {
+  > div {
+    display: flex;
+    gap: 0.25em;
+
+    > button {
+      padding: 0.25em 0.5em;
+      border: 1px solid var(--theme-color-neutral-5);
+      border-radius: 0.25em;
+      background: var(--theme-color-neutral-9);
+      color: var(--theme-color-on-neutral-9);
+      font: inherit;
+      font-weight: normal;
+      cursor: pointer;
+
+      &[aria-pressed="true"] {
+        background: var(--theme-color-primary-5);
+        color: var(--theme-color-on-primary-5);
+        border-color: var(--theme-color-primary-5);
+      }
+
+      &.bold {
+        font-weight: bold;
+      }
+
+      &.italic {
+        font-style: italic;
+      }
+
+      &.underline {
+        text-decoration: underline;
+      }
+
+      &.strikethrough {
+        text-decoration: line-through;
+      }
+    }
+  }
+}

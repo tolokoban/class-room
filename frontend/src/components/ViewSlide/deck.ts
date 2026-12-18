@@ -2,11 +2,15 @@
  * Parsing of a deck of markdown slides, for `<ViewSlide>`.
  *
  * Each slide depends on the slides before it:
- * - the titles `#` and `##` are numbered across the whole deck (`1.`, `1.1`, `1.2`, `2.`…);
- *   a title that is the same as the current one keeps its number;
+ * - the titles `#` to `#####` are numbered across the whole deck (`1.`, `1.1`, `1.2`, `2.`…),
+ *   according to the numbering of each level (by default, only `#` and `##` are numbered);
+ *   a title `#` or `##` that is the same as the current one keeps its number;
  * - the titles at the top of a slide that repeat the current ones are not part of the content:
  *   they are displayed as a breadcrumb;
  * - the background (pragma `@background`) stays the same until it is redefined.
+ *
+ * The other titles at the top of a slide (before any other content, and outside of any
+ * container) are its header: they are displayed at the top, while the rest is centered.
  *
  * Inside a slide, the lines between `@float left {` (or `@float right {`) and `@}` form a
  * floating zone: its content floats on the left (or the right) of the content that follows it.
@@ -21,6 +25,8 @@
  * The pragma `@class .selector {` … `}` defines CSS rules, scoped to the slide. Like the
  * background, they apply to this slide and the next ones.
  */
+
+import { formatTitleNumber, getNumberings, type HeadingLevel, type Numbering } from "./style";
 
 /** A slide whose markdown is already known. */
 export interface SlideContent {
@@ -76,6 +82,11 @@ type SlideZone = Pick<SlideContainer, "float" | "columns">;
 
 export interface ParsedSlide {
   breadcrumb: BreadcrumbItem[];
+  /**
+   * Markdown of the numbered titles at the top of the slide, before any other content and
+   * outside of any container (they are not part of `blocks`). Empty if there is none.
+   */
+  headings: string;
   /** Content of the slide, in order. Blocks without content are omitted. */
   blocks: SlideBlock[];
   /** Layers of the background, from the bottom to the top. Empty if never defined. */
@@ -97,15 +108,17 @@ const RX_COLUMNS_START = /^\s+([^{]*[^\s{])\s*\{\s*$/;
 const RX_ZONE_END = /^@\}\s*$/;
 const RX_BOX_START = /^@((?:\.[A-Za-z_-][\w-]*)*)\s*\{\s*$/;
 const RX_BOX_LIKE = /^@[.{]/;
-const RX_TITLE = /^(#{1,2})\s+(.+?)\s*#*\s*$/;
+const RX_TITLE = /^(#{1,5})\s+(.+?)\s*#*\s*$/;
 const RX_COLOR = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 
 /** Titles and background in effect after a slide. */
 interface DeckContext {
-  h1: string | null;
-  h2: string | null;
-  h1Count: number;
-  h2Count: number;
+  /** Current titles `#` and `##` (to detect the repeated ones). */
+  titles: [string | null, string | null];
+  /** Current number of each level of title (`counts[0]` for `#`). */
+  counts: number[];
+  /** Numbering of each level of title. */
+  numberings: Numbering[];
   background: BackgroundLayer[];
   styles: string[];
 }
@@ -113,13 +126,16 @@ interface DeckContext {
 /**
  * Parse all the slides of a deck, in order.
  * Caveat: titles are only recognized in the ATX form (`# Title`), not the underlined one.
+ * @param numberings Numbering of each level of title (see `getNumberings()`).
  */
-export function parseDeck(files: SlideFile[]): ParsedSlide[] {
+export function parseDeck(
+  files: SlideFile[],
+  numberings: Numbering[] = getNumberings(undefined),
+): ParsedSlide[] {
   const context: DeckContext = {
-    h1: null,
-    h2: null,
-    h1Count: 0,
-    h2Count: 0,
+    titles: [null, null],
+    counts: numberings.map(() => 0),
+    numberings,
     background: [],
     styles: [],
   };
@@ -130,8 +146,12 @@ export function parseDeck(files: SlideFile[]): ParsedSlide[] {
 function parseSlide({ url, content }: SlideFile, context: DeckContext): ParsedSlide {
   const breadcrumb: BreadcrumbItem[] = [];
   const blocks = new BlocksBuilder();
+  /** Titles of the header of the slide (see `ParsedSlide.headings`). */
+  const headings: string[] = [];
   /** We are still at the top of the slide, where repeated titles go to the breadcrumb. */
   let leading = true;
+  /** We are still at the top of the slide, where the other titles go to the header. */
+  let header = true;
   let inFence = false;
   /** Defined while reading the CSS rules of a pragma `@class`. */
   let css: CssCollector | undefined = undefined;
@@ -146,6 +166,7 @@ function parseSlide({ url, content }: SlideFile, context: DeckContext): ParsedSl
     if (RX_FENCE.test(line)) {
       inFence = !inFence;
       leading = false;
+      header = false;
       blocks.push(line);
       continue;
     }
@@ -155,11 +176,13 @@ function parseSlide({ url, content }: SlideFile, context: DeckContext): ParsedSl
     }
 
     if (RX_ZONE_END.test(line)) {
+      header = false;
       blocks.close();
       continue;
     }
     const box = RX_BOX_START.exec(line);
     if (box) {
+      header = false;
       blocks.openBox(box[1].split(".").filter((name) => name.length > 0));
       continue;
     }
@@ -178,36 +201,49 @@ function parseSlide({ url, content }: SlideFile, context: DeckContext): ParsedSl
       }
       if (pragma[1] === "float") {
         const float = RX_FLOAT_START.exec(pragma[2]);
-        if (float) blocks.startZone({ float: float[1] as SlideFloat });
+        if (float) {
+          header = false;
+          blocks.startZone({ float: float[1] as SlideFloat });
+        }
       }
       if (pragma[1] === "columns") {
         const columns = RX_COLUMNS_START.exec(pragma[2]);
-        if (columns) blocks.startZone({ columns: columns[1] });
+        if (columns) {
+          header = false;
+          blocks.startZone({ columns: columns[1] });
+        }
       }
       continue;
     }
 
     const title = RX_TITLE.exec(line);
     if (title) {
-      const level = title[1].length === 1 ? 1 : 2;
+      const level = title[1].length as HeadingLevel;
       const { label, repeated } = numberTitle(level, title[2], context);
-      if (leading && repeated) {
-        breadcrumb.push({ level, label });
+      if (leading && repeated && level <= 2) {
+        breadcrumb.push({ level: level as 1 | 2, label });
         continue;
       }
 
       leading = false;
-      blocks.push(`${title[1]} ${label}`);
+      // The titles without number are kept as they are.
+      const numbered = label === title[2] ? line : `${title[1]} ${label}`;
+      if (header) headings.push(numbered);
+      else blocks.push(numbered);
       continue;
     }
 
-    if (line.trim() !== "") leading = false;
+    if (line.trim() !== "") {
+      leading = false;
+      header = false;
+    }
     blocks.push(line);
   }
   // A `@class` that is not closed ends with the slide.
   if (css) context.styles = [...context.styles, css.text];
   return {
     breadcrumb,
+    headings: headings.join("\n\n"),
     blocks: blocks.build(),
     background: context.background,
     styles: context.styles,
@@ -311,33 +347,25 @@ function prune(blocks: SlideBlock[]): SlideBlock[] {
 }
 
 /**
- * Give its number to a title, and update the current titles of `context`.
- * @returns The numbered title, and `repeated: true` if it is the same as the current one.
+ * Give its number to a title, and update the current titles of `context`: a new title
+ * restarts the numbers of the levels below it.
+ * @returns The numbered title (the text alone if its level is not numbered), and
+ * `repeated: true` if it is a `#` or `##` that is the same as the current one.
  */
 function numberTitle(
-  level: 1 | 2,
+  level: HeadingLevel,
   text: string,
   context: DeckContext,
 ): { label: string; repeated: boolean } {
-  if (level === 1) {
-    const repeated = text === context.h1;
-    if (!repeated) {
-      context.h1 = text;
-      context.h1Count++;
-      context.h2 = null;
-      context.h2Count = 0;
-    }
-    return { label: `${context.h1Count}. ${text}`, repeated };
-  }
-
-  const repeated = text === context.h2;
+  const repeated = level <= 2 && text === context.titles[level - 1];
   if (!repeated) {
-    context.h2 = text;
-    context.h2Count++;
+    if (level === 1) context.titles = [text, null];
+    if (level === 2) context.titles[1] = text;
+    context.counts[level - 1]++;
+    context.counts.fill(0, level);
   }
-  const number =
-    context.h1Count > 0 ? `${context.h1Count}.${context.h2Count}` : `${context.h2Count}.`;
-  return { label: `${number} ${text}`, repeated };
+  const number = formatTitleNumber(context.counts, level, context.numberings);
+  return { label: number ? `${number} ${text}` : text, repeated };
 }
 
 /** An image in markdown: `![description](path)`, with an optional title after the path. */

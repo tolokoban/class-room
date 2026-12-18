@@ -385,6 +385,23 @@ const DE: typeof FR = {
   all81005: "Dieser Bildtyp wird nicht unterstützt.",
   all81006: "Das Bild kann nicht auf dem Server gespeichert werden.",
   all81007: "Datenbankfehler beim Hinzufügen des Bildes.",
+  all81008: "Die Vorschau des Bildes ist ungültig.",
+  all81201: "Ungültige Daten.",
+  all81202: "Diese Präsentation existiert nicht.",
+  all81203: "Sie sind nicht der Eigentümer dieser Präsentation.",
+  all81301: "Ungültige Daten.",
+  all81302: "Dieses Bild existiert nicht.",
+  all81303: "Sie sind nicht der Eigentümer dieses Bildes.",
+  all81304: "Dieses Bild ist zu gross.",
+  all81305: "Dieser Bildtyp wird nicht unterstützt.",
+  all81306: "Das Bild kann nicht auf dem Server gespeichert werden.",
+  all81307: "Datenbankfehler beim Ersetzen des Bildes.",
+  all81308: "Die Vorschau des Bildes ist ungültig.",
+  all81401: "Ungültige Daten.",
+  all81402: "Dieses Bild existiert nicht.",
+  all81403: "Sie sind nicht der Eigentümer dieses Bildes.",
+  all81404: "Dieses Bild wird von einer Folie verwendet.",
+  all81405: "Datenbankfehler beim Löschen des Bildes.",
 };
 
 export default DE;

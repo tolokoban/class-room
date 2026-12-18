@@ -11,22 +11,16 @@ div.markdownEditor {
   }
 
   > header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25em 1em;
     padding: 0.25em 0.5em;
     background: var(--theme-color-primary-3);
     color: var(--theme-color-on-primary-3);
 
     > span {
-      flex: 1 1 12em;
       opacity: 0.8;
     }
   }
 
-  > textarea {
+  textarea {
     padding: 0.5em;
   }
 }

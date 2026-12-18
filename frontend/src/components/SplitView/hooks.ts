@@ -1,17 +1,27 @@
 import React from "react";
 
-/** Limits of the size of the first panel, in percents. */
-const MIN_SIZE = 10;
-const MAX_SIZE = 90;
-/** Percents added or removed by the arrow keys. */
-const KEYBOARD_STEP = 2;
+/** Which panel has the size, in which unit, and its limits. */
+export interface SplitViewSizing {
+  /** The panel whose size is set: the other one takes the remaining space. */
+  side: "first" | "second";
+  unit: "%" | "px";
+  min: number;
+  max: number;
+}
 
-/** Size (in percents) of the first panel of a `SplitView`, and handlers of its separator. */
-export function useSplitView(initial: number, storageKey: string) {
+/** Default: the first panel, between 10% and 90%. */
+export const DEFAULT_SIZING: SplitViewSizing = { side: "first", unit: "%", min: 10, max: 90 };
+
+/** Size added or removed by the arrow keys, by unit. */
+const KEYBOARD_STEP = { "%": 2, px: 10 };
+
+/** Size of the sized panel of a `SplitView`, and handlers of its separator. */
+export function useSplitView(initial: number, storageKey: string, sizing: SplitViewSizing) {
+  const { side, unit, min, max } = sizing;
   const ref = React.useRef<HTMLDivElement | null>(null);
-  const [size, setSize] = React.useState(() => loadSize(storageKey) ?? initial);
+  const [size, setSize] = React.useState(() => loadSize(storageKey, min, max) ?? initial);
   const change = (value: number) => {
-    const next = Math.min(MAX_SIZE, Math.max(MIN_SIZE, value));
+    const next = Math.min(max, Math.max(min, value));
     setSize(next);
     saveSize(storageKey, next);
   };
@@ -28,24 +38,27 @@ export function useSplitView(initial: number, storageKey: string) {
         const container = ref.current;
         if (!container || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
 
-        const { left, width } = container.getBoundingClientRect();
-        change((100 * (event.clientX - left)) / width);
+        const { left, right, width } = container.getBoundingClientRect();
+        const pixels = side === "first" ? event.clientX - left : right - event.clientX;
+        change(unit === "px" ? pixels : (100 * pixels) / width);
       },
       onKeyDown(event: React.KeyboardEvent) {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 
         event.preventDefault();
-        change(size + (event.key === "ArrowRight" ? KEYBOARD_STEP : -KEYBOARD_STEP));
+        // The arrow moves the separator: it enlarges the first panel, or shrinks the second one.
+        const toRight = (event.key === "ArrowRight") === (side === "first");
+        change(size + (toRight ? KEYBOARD_STEP[unit] : -KEYBOARD_STEP[unit]));
       },
     },
   };
 }
 
 /** @returns The size stored by `saveSize()`, or `null`. */
-function loadSize(key: string): number | null {
+function loadSize(key: string, min: number, max: number): number | null {
   try {
     const size = Number(window.localStorage.getItem(key) ?? Number.NaN);
-    return size >= MIN_SIZE && size <= MAX_SIZE ? size : null;
+    return size >= min && size <= max ? size : null;
   } catch {
     return null;
   }

@@ -1,9 +1,9 @@
 import { Theme } from "@tolokoban/ui";
 
-import { SlideSource, ViewSlide } from "@/components/ViewSlide";
+import { SlideSource, SlideStyle, ViewSlide } from "@/components/ViewSlide";
 
 import { ActivityCard } from "./ActivityCard";
-import { usePreviewScale } from "./hooks";
+import { resolveImagePreviewUrl, usePreviewScale } from "./hooks";
 
 import Styles from "./SlidePreview.module.css";
 
@@ -19,6 +19,8 @@ export interface SlidePreviewProps {
   activity: string | null;
   /** See `ViewSlide`. */
   resolveUrl?(this: void, url: string): string | undefined;
+  /** Styles of the whole presentation (see `ViewSlide`). */
+  slideStyle?: SlideStyle;
 }
 
 /**
@@ -26,14 +28,27 @@ export interface SlidePreviewProps {
  * The slide is rendered at the size of a screen, then scaled down: it looks exactly like
  * the real one. It is not interactive.
  */
-export function SlidePreview({ className, deck, index, activity, resolveUrl }: SlidePreviewProps) {
+export function SlidePreview({
+  className,
+  deck,
+  index,
+  activity,
+  resolveUrl,
+  slideStyle,
+}: SlidePreviewProps) {
   const { ref, scale } = usePreviewScale();
 
   return (
     <div ref={ref} className={$.join(className, Styles.slidePreview)} inert>
       {activity === null ? (
         <div style={{ transform: `scale(${scale})` }}>
-          <ViewSlide value={deck} index={index} resolveUrl={resolveUrl} />
+          <ViewSlide
+            value={deck}
+            index={index}
+            resolveUrl={resolveUrl}
+            resolvePreviewUrl={resolveImagePreviewUrl}
+            slideStyle={slideStyle}
+          />
         </div>
       ) : (
         <ActivityCard code={activity} />

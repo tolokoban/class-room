@@ -379,6 +379,23 @@ const EN: typeof FR = {
   all81005: "This type of image is not supported.",
   all81006: "Unable to store the image on the server.",
   all81007: "Database error while adding the image.",
+  all81008: "The preview of the image is not valid.",
+  all81201: "Invalid input.",
+  all81202: "This presentation does not exist.",
+  all81203: "You are not the owner of this presentation.",
+  all81301: "Invalid input.",
+  all81302: "This image does not exist.",
+  all81303: "You are not the owner of this image.",
+  all81304: "This image is too large.",
+  all81305: "This type of image is not supported.",
+  all81306: "Unable to store the image on the server.",
+  all81307: "Database error while replacing the image.",
+  all81308: "The preview of the image is not valid.",
+  all81401: "Invalid input.",
+  all81402: "This image does not exist.",
+  all81403: "You are not the owner of this image.",
+  all81404: "This image is used by a slide.",
+  all81405: "Database error while deleting the image.",
 };
 
 export default EN;

@@ -377,6 +377,23 @@ const FR = {
   all81005: "Ce type d'image n'est pas pris en charge.",
   all81006: "Impossible d'enregistrer l'image sur le serveur.",
   all81007: "Erreur de base de données lors de l'ajout de l'image.",
+  all81008: "L'aperçu de l'image n'est pas valide.",
+  all81201: "Données invalides.",
+  all81202: "Cette présentation n'existe pas.",
+  all81203: "Vous n'êtes pas le propriétaire de cette présentation.",
+  all81301: "Données invalides.",
+  all81302: "Cette image n'existe pas.",
+  all81303: "Vous n'êtes pas le propriétaire de cette image.",
+  all81304: "Cette image est trop volumineuse.",
+  all81305: "Ce type d'image n'est pas pris en charge.",
+  all81306: "Impossible d'enregistrer l'image sur le serveur.",
+  all81307: "Erreur de base de données lors du remplacement de l'image.",
+  all81308: "L'aperçu de l'image n'est pas valide.",
+  all81401: "Données invalides.",
+  all81402: "Cette image n'existe pas.",
+  all81403: "Vous n'êtes pas le propriétaire de cette image.",
+  all81404: "Cette image est utilisée par une diapositive.",
+  all81405: "Erreur de base de données lors de la suppression de l'image.",
 } satisfies Record<string, string>;
 
 export default FR;

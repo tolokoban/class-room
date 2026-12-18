@@ -1,5 +1,3 @@
-import { PresentationSlide } from "@/service/calls/presentation";
-
 /**
  * - `pending`: there are changes, they will be saved soon;
  * - `error`: the last save failed, it will be tried again;
@@ -7,11 +5,11 @@ import { PresentationSlide } from "@/service/calls/presentation";
  */
 export type SaveState = "saved" | "pending" | "saving" | "error" | "conflict";
 
-export interface SlidesSaverOptions {
+export interface SlidesSaverOptions<Payload> {
   /** Revision of the slides when the editor is opened. */
   revision: number;
   /** @returns The new revision. */
-  save(revision: number, slides: PresentationSlide[]): Promise<number>;
+  save(revision: number, payload: Payload): Promise<number>;
   /** Is it the error of a save refused because the slides have been changed elsewhere? */
   isConflict(error: unknown): boolean;
   onStateChange(state: SaveState): void;
@@ -22,24 +20,25 @@ export interface SlidesSaverOptions {
 }
 
 /**
- * Automatic save of the slides: shortly after the last change, one request at a time
- * (each one needs the revision returned by the previous one), and again after an error.
- * Nothing is ever dropped: `unsaved` holds the last slides until they are saved.
+ * Automatic save of the slides (`Payload` is what is saved at once): shortly after the last
+ * change, one request at a time (each one needs the revision returned by the previous one),
+ * and again after an error.
+ * Nothing is ever dropped: `unsaved` holds the last payload until it is saved.
  */
-export class SlidesSaver {
-  private next: PresentationSlide[] | null = null;
-  private sending: PresentationSlide[] | null = null;
+export class SlidesSaver<Payload> {
+  private next: Payload | null = null;
+  private sending: Payload | null = null;
   private running: Promise<void> | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private state: SaveState = "saved";
   private currentRevision: number;
 
-  constructor(private readonly options: SlidesSaverOptions) {
+  constructor(private readonly options: SlidesSaverOptions<Payload>) {
     this.currentRevision = options.revision;
   }
 
-  /** The slides that are not saved yet, or `null`. */
-  get unsaved(): PresentationSlide[] | null {
+  /** What is not saved yet, or `null`. */
+  get unsaved(): Payload | null {
     return this.next ?? this.sending;
   }
 
@@ -48,8 +47,8 @@ export class SlidesSaver {
     return this.currentRevision;
   }
 
-  update(slides: PresentationSlide[]) {
-    this.next = slides;
+  update(payload: Payload) {
+    this.next = payload;
     if (this.state === "conflict") return;
 
     if (!this.running) this.setState("pending");

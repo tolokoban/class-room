@@ -18,24 +18,17 @@ div.viewSlide {
     overflow: auto;
     display: flex;
     flex-direction: column;
-    justify-content: safe center;
     gap: 0.5em;
 
-    /* Titles repeated from the previous slides. */
-    > nav {
+    /*
+     * The header (breadcrumb and first titles, see `SlideHeader`) stays at the top,
+     * and the rest of the content is centered in the remaining space.
+     */
+    > div.body {
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 0.25em;
-      opacity: 0.6;
-
-      > div[data-level="1"] {
-        font-size: 1.2em;
-        font-weight: bold;
-      }
-
-      > div[data-level="2"] {
-        font-size: 1em;
-      }
+      justify-content: safe center;
     }
 
     h1 {
@@ -48,8 +41,19 @@ div.viewSlide {
       margin: 0.25em 0;
     }
 
+    /* Keep the titles in sync with `DEFAULT_HEADING_STYLES` (see `style.ts`). */
     h3 {
       font-size: 1.2em;
+      margin: 0.5em 0 0.25em;
+    }
+
+    h4 {
+      font-size: 1em;
+      margin: 0.5em 0 0.25em;
+    }
+
+    h5 {
+      font-size: 0.9em;
       margin: 0.5em 0 0.25em;
     }
 

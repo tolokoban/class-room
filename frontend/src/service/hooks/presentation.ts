@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { API } from "@/service/calls";
-import { PresentationSlides, PresentationTree } from "@/service/calls/presentation";
+import {
+  PresentationImage,
+  PresentationSlides,
+  PresentationTree,
+} from "@/service/calls/presentation";
 import { ApiError } from "@/service/calls/service";
 
 import { useApiError } from "./apiError";
@@ -131,4 +135,53 @@ export function useServicePresentationSlides(presentationId: number): Presentati
  */
 export function useServicePresentationSlidesSet() {
   return usePresentationMutation(API.presentation.slidesSet);
+}
+
+export interface PresentationImagesResult {
+  isLoading: boolean;
+  error: ApiError | null;
+  data: PresentationImage[] | undefined;
+}
+
+function getImagesKey(presentationId: number) {
+  return ["presentation/image-list", presentationId];
+}
+
+/** Fetch the images stored for the slides of a presentation. */
+export function useServicePresentationImages(presentationId: number): PresentationImagesResult {
+  const { data, isLoading, error } = useQuery({
+    queryKey: getImagesKey(presentationId),
+    queryFn: () => API.presentation.imageList({ presentationId }),
+  });
+
+  return { isLoading, error: useApiError(error), data };
+}
+
+/** A mutation of the images of a presentation: their list is refreshed once it succeeds. */
+function useImageMutation<Input, Output>(
+  presentationId: number,
+  mutationFn: (input: Input) => Promise<Output>,
+): PresentationMutationResult<Input, Output> {
+  const queryClient = useQueryClient();
+  const { mutateAsync, isPending, error } = useMutation({
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: getImagesKey(presentationId) }),
+  });
+
+  return { isPending, error: useApiError(error), mutate: mutateAsync };
+}
+
+/** Add an image to a presentation (see `API.presentation.imageAdd()`). */
+export function useServicePresentationImageAdd(presentationId: number) {
+  return useImageMutation(presentationId, API.presentation.imageAdd);
+}
+
+/** Replace the content of an image (see `API.presentation.imageUpdate()`). */
+export function useServicePresentationImageUpdate(presentationId: number) {
+  return useImageMutation(presentationId, API.presentation.imageUpdate);
+}
+
+/** Delete an image that no slide uses (see `API.presentation.imageDelete()`). */
+export function useServicePresentationImageDelete(presentationId: number) {
+  return useImageMutation(presentationId, API.presentation.imageDelete);
 }

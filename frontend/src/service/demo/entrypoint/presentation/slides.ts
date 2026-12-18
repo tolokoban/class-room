@@ -1,5 +1,6 @@
 import { DemoContext, field, isInt } from "../../context";
 import {
+  decodePresentationStyle,
   listPresentationSlides,
   registerImageUrl,
   resolvePresentation,
@@ -25,5 +26,6 @@ export default async function presentationSlides(
     name: presentation.name,
     revision: presentation.revision ?? 0,
     slides: await listPresentationSlides(ctx, presentationId),
+    style: decodePresentationStyle(presentation.style),
   };
 }

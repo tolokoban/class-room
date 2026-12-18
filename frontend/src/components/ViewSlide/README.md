@@ -17,6 +17,8 @@ const SLIDES = ["slides/intro/slide1.md", { fr: "slides/intro/slide2.md", en: "s
 | `value`     | `SlideSource[]` | **All** the slides of the deck, in order (see below).                        |
 | `index`     | `number`        | Index (starting at 0) of the slide to display. Clamped to the deck's range. |
 | `resolveUrl` | `(url) => string?` | Custom resolution of the URLs of the images and links (`image:12`).      |
+| `resolvePreviewUrl` | `(src) => string?` | URL of a small preview of an image (`src` given by `resolveUrl`), displayed until the image is loaded, then it fades to the image in 100 ms. |
+| `slideStyle` | `SlideStyle?`  | Style of the titles of the whole deck (see below). It must be sanitized with `sanitizeSlideStyle()`. |
 | `className` | `string?`       | Extra CSS class for the root element.                                       |
 
 A `SlideSource` is either:
@@ -35,7 +37,10 @@ Each file is only loaded once. If a file can't be loaded, an error message is di
 
 ## Layout
 
-The component fills its parent (`width` and `height` 100%) and centers its content vertically.
+The component fills its parent (`width` and `height` 100%).
+The breadcrumb and the titles at the top of the slide (before any other content, and not inside
+a `@float`, `@columns` or `@{` container) stay at the top; the rest of the content takes the
+remaining space and is centered vertically.
 When the content is too big, the font is shrunk in steps of 5%, down to 60% of the normal size.
 If the content still doesn't fit, the slide scrolls.
 The size is computed again when the component is resized and when an image is loaded.
@@ -50,13 +55,27 @@ A slide is GitHub-flavored markdown (tables, strikethrough, task lists…), disp
 
 ### Titles
 
-Only the titles `#` and `##` are special, and only in the ATX form (`# Title`, not underlined).
+The titles are only recognized in the ATX form (`# Title`, not underlined).
 
 - They are numbered across the whole deck: `1.`, `1.1`, `1.2`, `2.`, `2.1`…
-- A title that is the same as the current one keeps its number.
-- At the top of a slide, the titles that repeat the current ones are not displayed
+  By default, only `#` and `##` are numbered; the attribute `slideStyle` chooses the numbering
+  of each level, from `#` to `#####` (none, `1`, `a`, `A`, `i` or `I`). A title restarts
+  the numbers of the levels below it; the levels that are not numbered are skipped.
+- A title `#` or `##` that is the same as the current one keeps its number.
+- At the top of a slide, the titles `#` and `##` that repeat the current ones are not displayed
   as titles: they become a small breadcrumb. This way, each slide can repeat its section
   and sub-section without numbering them again.
+- The other titles at the top of a slide (before any paragraph, image, list, code block or
+  container; pragmas like `@background` don't count) are its header: they are displayed at
+  the top of the slide, above the vertically centered content.
+
+### Style of the deck
+
+The attribute `slideStyle` (`{ headings: { h1: {…}, …, h5: {…} } }`, see [`style.ts`](./style.ts))
+sets the font, size, bold, italic, underline, strikethrough, colors, padding, margins and
+numbering of each level of title. The missing attributes keep the default style
+(`DEFAULT_HEADING_STYLES`, which matches `ViewSlide.module.css`). The breadcrumb gets the
+font and the color of its titles. The rules of the pragmas `@class` come after these ones.
 
 ```md
 # Selection
@@ -167,5 +186,8 @@ fit on a single line (`@class .red { color: red }`).
 - [`ViewSlide.tsx`](./ViewSlide.tsx): the component.
 - [`hooks.ts`](./hooks.ts): loading of the files and fitting of the font size.
 - [`deck.ts`](./deck.ts): parsing of the markdown (titles, pragmas), tested in [`deck.test.ts`](./deck.test.ts).
+- [`style.ts`](./style.ts): style of the deck (titles), its CSS and the numbering of the titles,
+  tested in [`style.test.ts`](./style.test.ts).
+- [`SlideHeader/`](./SlideHeader/): display of the breadcrumb and of the titles at the top.
 - [`SlideBlocks/`](./SlideBlocks/): display of the tree of blocks; each block (markdown,
   zone or box) is displayed by [`SlideBlocks/SlideBlock/`](./SlideBlocks/SlideBlock/).

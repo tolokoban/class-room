@@ -1,4 +1,5 @@
 import { makeTestContext } from "../../testing";
+import presentationImageGet from "./image-get";
 
 const EMPTY = { folders: [], presentations: [] };
 
@@ -122,6 +123,7 @@ describe("demo/presentation", () => {
       name: "TCP/IP",
       revision: 0,
       slides: [{ markdown: "# Hello", activity: null }],
+      style: {},
     });
     expect(await save(0, slides)).toEqual({ revision: 1 });
     // The answer to the first request may have been lost: it is not a conflict.
@@ -133,7 +135,32 @@ describe("demo/presentation", () => {
     expect(await save(1, [{ markdown: null, activity: "../x" }])).toBe(-80901);
   });
 
-  it("should delete an image 24 hours after its last reference", async () => {
+  it("should save the styles with the slides", async () => {
+    const { call } = await makeTree();
+    const slides = [{ markdown: "# A", activity: null }];
+    const style = { headings: { h1: { fontSize: 3, bold: false } } };
+    const save = (revision: number, value?: unknown) =>
+      call("presentation/slides-set", {
+        presentationId: 1,
+        revision,
+        slides,
+        ...(value === undefined ? {} : { style: value }),
+      });
+    const load = () => call("presentation/slides", { presentationId: 1 });
+    expect(await save(0, style)).toEqual({ revision: 1 });
+    expect(await save(0, style)).toEqual({ revision: 1 });
+    // The same slides, but other styles: it is a conflict.
+    expect(await save(0, {})).toBe(-80904);
+    expect(await load()).toMatchObject({ slides, style });
+    // Without styles, they do not change.
+    expect(await save(1)).toEqual({ revision: 2 });
+    expect(await load()).toMatchObject({ style });
+    expect(await save(2, {})).toEqual({ revision: 3 });
+    expect(await load()).toMatchObject({ style: {} });
+    for (const invalid of [null, [1], "x", 3]) expect(await save(3, invalid)).toBe(-80901);
+  });
+
+  it("should keep the images until they are deleted, if they are not used", async () => {
     const { call, ctx } = await makeTree();
     const data = btoa("\x89PNG\r\n\x1a\n");
     const save = (revision: number, markdown: string) =>
@@ -142,28 +169,97 @@ describe("demo/presentation", () => {
         revision,
         slides: [{ markdown, activity: null }],
       });
-    const count = async () => {
-      await call("presentation/tree");
-      return (await ctx.db.all("presentation_image")).length;
-    };
     expect(await call("presentation/image-add", { presentationId: 1, data })).toEqual({
       imageId: 1,
     });
     expect(await call("presentation/image-add", { presentationId: 1, data: btoa("<svg/>") })).toBe(
       -81005,
     );
-    await save(0, "![](image:1)");
-    ctx.time += 100 * 3600;
-    expect(await count()).toBe(1);
+    expect(await call("presentation/image-add", { presentationId: 1, data })).toEqual({
+      imageId: 2,
+    });
+    // Never deleted automatically.
+    ctx.time += 1000 * 3600;
+    await call("presentation/tree");
+    const list = { images: [1, 2].map((id) => ({ id, mime: "image/png", size: 8 })) };
+    expect(await call("presentation/image-list", { presentationId: 1 })).toEqual(list);
+    expect(await call("presentation/image-list", { presentationId: 9 })).toBe(-81202);
+
+    await save(0, "![](image:12) @background #fff image:1");
+    expect(await call("presentation/image-delete", { imageId: 1 })).toBe(-81404);
+    expect(await call("presentation/image-delete", { imageId: 2 })).toBe(0);
+    expect(await call("presentation/image-delete", { imageId: 2 })).toBe(-81402);
+    expect(await call("presentation/image-delete", { imageId: "2" })).toBe(-81401);
     await save(1, "");
-    ctx.time += 23 * 3600;
-    expect(await count()).toBe(1);
-    // The reference comes back: the deletion is cancelled.
-    await save(2, "@background #fff image:1");
-    ctx.time += 100 * 3600;
-    expect(await count()).toBe(1);
-    await save(3, "image:12");
-    ctx.time += 25 * 3600;
-    expect(await count()).toBe(0);
+    expect(await call("presentation/image-delete", { imageId: 1 })).toBe(0);
+    expect(await call("presentation/image-list", { presentationId: 1 })).toEqual({ images: [] });
+  });
+
+  it("should replace the content of an image, keeping its ID", async () => {
+    const { call, ctx } = await makeTree();
+    const png = btoa("\x89PNG\r\n\x1a\n");
+    const jpeg = btoa("\xff\xd8\xff\xe0");
+    await call("presentation/image-add", { presentationId: 1, data: png });
+    await ctx.db.setContent("presentation_image", 1, new Blob(["old"]), "preview");
+    expect(await call("presentation/image-update", { imageId: 1, data: jpeg })).toBe(0);
+    expect(await ctx.db.get("presentation_image", 1)).toMatchObject({
+      mime: "image/jpeg",
+      size: 4,
+    });
+    // The previous preview does not match the new content anymore.
+    expect(await ctx.db.getContent("presentation_image", 1, "preview")).toBeUndefined();
+    expect(await call("presentation/image-update", { imageId: 1, data: btoa("x") })).toBe(-81305);
+    expect(await call("presentation/image-update", { imageId: 7, data: png })).toBe(-81302);
+    expect(await call("presentation/image-update", { imageId: 1 })).toBe(-81301);
+  });
+
+  it("should delete the images with their presentation", async () => {
+    const { call, ctx } = await makeTree();
+    await call("presentation/image-add", { presentationId: 1, data: btoa("\x89PNG\r\n\x1a\n") });
+    expect(await call("presentation/delete", { presentationId: 1 })).toBe(0);
+    expect(await ctx.db.all("presentation_image")).toEqual([]);
+    expect(await ctx.db.getContent("presentation_image", 1)).toBeUndefined();
+  });
+
+  it("should store the preview of an image, and delete it with the image", async () => {
+    const { call, ctx } = await makeTree();
+    const data = btoa("\x89PNG\r\n\x1a\n");
+    /** Header of a lossless WebP image of `width` x 1 pixels. */
+    const webp = (width: number) => {
+      const w = width - 1;
+      const bytes = [
+        ..."RIFF\0\0\0\0WEBPVP8L\0\0\0\0\x2f",
+        String.fromCharCode(w & 0xff, (w >> 8) & 0x3f),
+        "\0".repeat(16),
+      ].join("");
+      return btoa(bytes);
+    };
+    /** Not through `call()`: a `Blob` does not survive its JSON round trip. */
+    const get = async (imageId: number, preview?: string) =>
+      (await presentationImageGet({ imageId, ...(preview ? { preview } : {}) }, ctx)) as Blob;
+    expect(await call("presentation/image-add", { presentationId: 1, data, preview: data })).toBe(
+      -81008,
+    );
+    expect(
+      await call("presentation/image-add", { presentationId: 1, data, preview: webp(241) }),
+    ).toBe(-81008);
+    expect(await call("presentation/image-add", { presentationId: 1, data, preview: "@" })).toBe(
+      -81001,
+    );
+    expect(await call("presentation/image-add", { presentationId: 1, data })).toEqual({
+      imageId: 1,
+    });
+    // Without preview, the image itself is sent.
+    expect((await get(1, "1")).type).toBe("image/png");
+    expect(await get(1, "yes")).toBe(-81101);
+    await ctx.db.delete("presentation_image", 1);
+    expect(
+      await call("presentation/image-add", { presentationId: 1, data, preview: webp(240) }),
+    ).toEqual({ imageId: 2 });
+    expect((await get(2, "1")).type).toBe("image/webp");
+    expect((await get(2)).type).toBe("image/png");
+    expect(await ctx.db.getContent("presentation_image", 2, "preview")).toBeDefined();
+    await ctx.db.delete("presentation_image", 2);
+    expect(await ctx.db.getContent("presentation_image", 2, "preview")).toBeUndefined();
   });
 });

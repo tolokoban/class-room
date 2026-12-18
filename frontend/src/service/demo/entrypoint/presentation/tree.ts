@@ -1,5 +1,5 @@
 import { DemoContext } from "../../context";
-import { collectPresentationGarbage, listPresentationFolders } from "../../lib/presentation";
+import { listPresentationFolders } from "../../lib/presentation";
 
 /**
  * Translation of `backend/www/api/entrypoint/presentation/tree/index.php`.
@@ -8,7 +8,6 @@ export default async function presentationTree(
   _input: unknown,
   ctx: DemoContext,
 ): Promise<unknown> {
-  await collectPresentationGarbage(ctx);
   const user = ctx.user.id;
   const folders = await listPresentationFolders(ctx, user);
   const presentations = await ctx.db.where("presentation", (row) => row.user === user);

@@ -13,7 +13,7 @@ Teachers can do statistics with students anwers.
 - React + TypeScript, bundled with rspack.
 - UI toolkit: `@tolokoban/ui` (theme, `Theme.classNames`, base components).
 - Styling: **CSS Modules** (`Xxx.module.css`) with native CSS nesting.
-- Font: `dosis` (see `src/fonts/dosis.css`), root font size `max(12px, 2.2vmin)`.
+- Font: `dosis` (see `src/fonts/dosis.css`), root font size `3vmin` (see `src/index.css`).
 - Units: prefer `em` for spacing, padding, radius and gaps.
 - For typeguards, always use the `@tolokoban/type-guards` library.
 - We use `oxlint` for linting and `oxfmt` for formatting.

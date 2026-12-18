@@ -8,10 +8,17 @@ import { useKeyboardNavigation } from "@/utils/keyboard-navigation";
  * Display of the slides in fullscreen: the arrows and space change the slide, `Escape` closes.
  * If the browser refuses the fullscreen (iPhone), the slide covers the window instead,
  * and a click also closes it.
+ * When it is closed, the focus goes back to the first button of the item of `refList`
+ * (the list of the previews) whose index is the one of the last displayed slide.
  * @param count Number of slides.
+ * @param refListOverride A ref the list already has, used instead of a new one.
  */
-export function useSlideShow(count: number) {
-  const refList = React.useRef<HTMLOListElement | null>(null);
+export function useSlideShow<List extends HTMLElement = HTMLElement>(
+  count: number,
+  refListOverride?: React.RefObject<List | null>,
+) {
+  const refOwnList = React.useRef<List | null>(null);
+  const refList = refListOverride ?? refOwnList;
   const refStage = React.useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = React.useState<number | null>(null);
   const isOpen = index !== null;

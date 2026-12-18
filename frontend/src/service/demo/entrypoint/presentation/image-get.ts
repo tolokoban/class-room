@@ -5,7 +5,7 @@ import { isCurrentPresentation } from "../../lib/presentation";
 /**
  * Translation of `backend/www/api/entrypoint/presentation/image-get/index.php`.
  * It is only used as a link (see `getPresentationImageUrl()`): the input is the query string.
- * @returns The content of the image, or an error code.
+ * @returns The content of the image (or of its preview with `preview: "1"`), or an error code.
  */
 export default async function presentationImageGet(
   input: unknown,
@@ -14,7 +14,12 @@ export default async function presentationImageGet(
   let imageId = field(input, "imageId");
   if (typeof imageId === "string" && /^\d+$/.test(imageId)) imageId = Number(imageId);
   const classroomCode = field(input, "classroomCode");
-  if (!isInt(imageId) || (classroomCode !== null && typeof classroomCode !== "string")) {
+  const preview = field(input, "preview");
+  if (
+    !isInt(imageId) ||
+    (classroomCode !== null && typeof classroomCode !== "string") ||
+    (preview !== null && preview !== "1" && preview !== true)
+  ) {
     return -81101;
   }
 
@@ -26,6 +31,10 @@ export default async function presentationImageGet(
     const found = isNonEmptyString(classroomCode) && (await findClassByCode(ctx, classroomCode));
     if (!found || !isCurrentPresentation(presentation.id, found.activity)) return -81103;
   }
+
+  const previewContent =
+    preview !== null && (await ctx.db.getContent("presentation_image", imageId, "preview"));
+  if (previewContent) return new Blob([previewContent], { type: "image/webp" });
 
   const content = await ctx.db.getContent("presentation_image", imageId);
   return content ? new Blob([content], { type: image.mime }) : -81104;

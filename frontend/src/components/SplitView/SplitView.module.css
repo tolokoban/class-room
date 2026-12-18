@@ -6,6 +6,10 @@ div.splitView {
   min-width: 0;
   min-height: 0;
 
+  &[data-side="second"] {
+    grid-template-columns: minmax(0, 1fr) 0.5em minmax(0, var(--custom-size));
+  }
+
   > div {
     min-width: 0;
     min-height: 0;

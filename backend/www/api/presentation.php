@@ -18,8 +18,14 @@ const PRESENTATION_IMAGES_ROOT = FILES_ROOT . "/presentations";
 /** Maximum size of an image in bytes. */
 const PRESENTATION_MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 
-/** An image is deleted when no slide has used it for this duration (in seconds). */
-const PRESENTATION_UNUSED_IMAGE_TIMEOUT = 24 * 3600;
+/** Maximum size of the styles of a presentation, in JSON (column `style`, a TEXT). */
+const PRESENTATION_MAX_STYLE_SIZE = 65535;
+
+/** Maximum width (in pixels) of the preview of an image. */
+const PRESENTATION_PREVIEW_MAX_WIDTH = 240;
+
+/** Maximum size of the preview of an image in bytes. */
+const PRESENTATION_MAX_PREVIEW_SIZE = 512 * 1024;
 
 /**
  * Accepted types of images, with the extension of their files. The browser converts the images
@@ -73,7 +79,38 @@ function formatPresentation(array $row): array
         "folder" => $row["folder"] === null ? null : (int) $row["folder"],
         "name" => $row["name"],
         "revision" => (int) $row["revision"],
+        // JSON, or null (see `decodePresentationStyle()`).
+        "style" => $row["style"] ?? null,
     ];
+}
+
+/**
+ * Check the styles of a presentation sent by the browser. Their content is not checked:
+ * the browser sanitizes them before using them (`sanitizeSlideStyle()`).
+ *
+ * @return string|null|false The JSON to store in the column `style` (`null` for the default
+ * styles), or `false` if they are not a JSON object, or too large.
+ */
+function encodePresentationStyle($style)
+{
+    if (!is_array($style) || (count($style) > 0 && array_is_list($style))) {
+        return false;
+    }
+    if (count($style) === 0) {
+        return null;
+    }
+    $json = json_encode($style, JSON_UNESCAPED_UNICODE);
+    return $json === false || strlen($json) > PRESENTATION_MAX_STYLE_SIZE ? false : $json;
+}
+
+/**
+ * @param string|null $json Column `style` of table `presentation`.
+ * @return object The styles, as an object (`{}` for the default ones), even in JSON.
+ */
+function decodePresentationStyle(?string $json): object
+{
+    $style = $json === null ? null : json_decode($json);
+    return is_object($style) ? $style : new stdClass();
 }
 
 /**
@@ -160,9 +197,11 @@ function deletePresentation(int $id): array
     global $DB;
 
     $stmt = $DB->query("SELECT * FROM `{$DB->table("presentation_image")}` WHERE `presentation` = ?", $id);
-    $paths = array_map(
-        fn($row) => getPresentationImagePath((int) $row["id"], $row["mime"]),
-        $stmt === false ? [] : $stmt->fetchAll()
+    $paths = array_merge(
+        ...array_map(
+            fn($row) => getPresentationImagePaths((int) $row["id"], $row["mime"]),
+            $stmt === false ? [] : $stmt->fetchAll()
+        )
     );
 
     $code = PRESENTATION_ACTIVITY_PREFIX . $id;
@@ -202,57 +241,166 @@ function getPresentationImagePath(int $id, string $mime): string
 }
 
 /**
- * Find the images that the slides do not use anymore (they will be deleted 24 hours later),
- * and the ones that are used again. An image is used if `image:{id}` is in the markdown of a slide.
- *
- * @param array $slides See `listPresentationSlides()`.
+ * Absolute path where the preview of an image is stored (WebP, at most
+ * `PRESENTATION_PREVIEW_MAX_WIDTH` pixels wide).
+ * Caveat: the images added before the previews existed have none: check that the file exists.
  */
-function markUnusedPresentationImages(int $presentation, array $slides): void
+function getPresentationPreviewPath(int $id): string
 {
-    global $DB;
-
-    $used = [];
-    foreach ($slides as $slide) {
-        preg_match_all('/\bimage:(\d+)/', $slide["markdown"] ?? "", $matches);
-        foreach ($matches[1] as $id) {
-            $used[(int) $id] = true;
-        }
-    }
-    $table = $DB->table("presentation_image");
-    $stmt = $DB->query("SELECT `id`, `unused_since` FROM `$table` WHERE `presentation` = ?", $presentation);
-    foreach ($stmt === false ? [] : $stmt->fetchAll() as $row) {
-        $isUsed = isset($used[(int) $row["id"]]);
-        if ($isUsed && $row["unused_since"] !== null) {
-            $DB->query("UPDATE `$table` SET `unused_since` = NULL WHERE `id` = ?", $row["id"]);
-        } elseif (!$isUsed && $row["unused_since"] === null) {
-            $DB->query("UPDATE `$table` SET `unused_since` = ? WHERE `id` = ?", time(), $row["id"]);
-        }
-    }
+    return PRESENTATION_IMAGES_ROOT . "/" . getIdFolders($id) . ".preview.webp";
 }
 
 /**
- * Delete the images (of all the presentations) that are not used since 24 hours.
- * There is no scheduled task on the server: it is called by some entrypoints.
- * Errors are only logged.
+ * The paths of the content of an image and of its preview (that may not exist),
+ * to give to `deleteFileContent()` when the image is deleted.
+ *
+ * @return string[]
  */
-function collectPresentationGarbage(): void
+function getPresentationImagePaths(int $id, string $mime): array
+{
+    return [getPresentationImagePath($id, $mime), getPresentationPreviewPath($id)];
+}
+
+/**
+ * Find an image of the slides of a presentation that must belong to the current user.
+ * Same parameters and errors as `resolvePresentationFolder()`.
+ *
+ * @return array|int `{ id: int, presentation: int, mime: string, size: int }`, or a negative error code.
+ */
+function resolvePresentationImage(int $id, int $base, string $tag)
 {
     global $DB;
 
-    $table = $DB->table("presentation_image");
-    $limit = time() - PRESENTATION_UNUSED_IMAGE_TIMEOUT;
-    try {
-        $stmt = $DB->query("SELECT `id`, `mime` FROM `$table` WHERE `unused_since` < ?", $limit);
-        foreach ($stmt === false ? [] : $stmt->fetchAll() as $row) {
-            // Check it again: it may be used again since the previous query.
-            $deletion = $DB->query("DELETE FROM `$table` WHERE `id` = ? AND `unused_since` < ?", $row["id"], $limit);
-            if ($deletion !== false && $deletion->rowCount() > 0) {
-                deleteFileContent(getPresentationImagePath((int) $row["id"], $row["mime"]));
-            }
-        }
-    } catch (Exception $exception) {
-        error_log("[presentation] Garbage collection failed: " . $exception->getMessage());
+    $stmt = $DB->query(
+        "SELECT `i`.*, `p`.`user` FROM `{$DB->table("presentation_image")}` AS `i`
+         JOIN `{$DB->table("presentation")}` AS `p` ON `p`.`id` = `i`.`presentation`
+         WHERE `i`.`id` = ?",
+        $id
+    );
+    $row = $stmt === false ? false : $stmt->fetch();
+    if ($row === false) {
+        error_log("[$tag] Image #$id does not exist.");
+        return -($base + 2);
     }
+    if ((int) $row["user"] !== $_SESSION["USER"]["id"]) {
+        error_log("[$tag] User \"{$_SESSION["USER"]["login"]}\" is not the owner of image #$id.");
+        return -($base + 3);
+    }
+    return [
+        "id" => (int) $row["id"],
+        "presentation" => (int) $row["presentation"],
+        "mime" => $row["mime"],
+        "size" => (int) $row["size"],
+    ];
+}
+
+/**
+ * Decode the content of an image and of its optional preview, sent in base64
+ * (attributes `data` and `preview` of the input).
+ *
+ * @return array|false `[string $content, ?string $preview]`, or `false` if they are invalid.
+ */
+function decodePresentationImageInput($input)
+{
+    $data = $input["data"] ?? null;
+    $content = is_string($data) ? base64_decode($data, true) : false;
+    $previewData = $input["preview"] ?? null;
+    $preview = is_string($previewData) ? base64_decode($previewData, true) : null;
+    if ($content === false || $content === "" || $preview === false || $preview === "") {
+        return false;
+    }
+    return [$content, $preview];
+}
+
+/**
+ * Check an image and its preview (see `decodePresentationImageInput()`).
+ *
+ * @param int $base Base of the error codes of the entrypoint (81000 for instance).
+ * @param string $tag Name of the entrypoint, for the logs.
+ * @return string|int The MIME type of the image, or a negative error code:
+ * `-(base + 4)` if it is too large, `-(base + 5)` if its type is not accepted,
+ * `-(base + 8)` if the preview is invalid (see `isValidPresentationPreview()`).
+ */
+function checkPresentationImage(string $content, ?string $preview, int $base, string $tag)
+{
+    $size = strlen($content);
+    if ($size > PRESENTATION_MAX_IMAGE_SIZE) {
+        error_log("[$tag] Image too large: $size bytes.");
+        return -($base + 4);
+    }
+    $mime = @getimagesizefromstring($content)["mime"] ?? "";
+    if (!isset(PRESENTATION_IMAGE_EXTENSIONS[$mime])) {
+        error_log("[$tag] Invalid type of image: \"$mime\".");
+        return -($base + 5);
+    }
+    if ($preview !== null && !isValidPresentationPreview($preview)) {
+        error_log("[$tag] Invalid preview.");
+        return -($base + 8);
+    }
+    return $mime;
+}
+
+/**
+ * A preview must be a WebP image, at most `PRESENTATION_PREVIEW_MAX_WIDTH` pixels wide
+ * and `PRESENTATION_MAX_PREVIEW_SIZE` bytes.
+ */
+function isValidPresentationPreview(string $preview): bool
+{
+    if (strlen($preview) > PRESENTATION_MAX_PREVIEW_SIZE) {
+        return false;
+    }
+    $info = @getimagesizefromstring($preview);
+    return $info !== false && $info["mime"] === "image/webp" && $info[0] <= PRESENTATION_PREVIEW_MAX_WIDTH;
+}
+
+/**
+ * Write the content of an image and of its preview. Without preview, the previous one
+ * (if any) is deleted: it would not match the image anymore.
+ * Errors are logged.
+ *
+ * @return bool `false` if a file could not be written.
+ */
+function writePresentationImageFiles(int $id, string $mime, string $content, ?string $preview): bool
+{
+    $previewPath = getPresentationPreviewPath($id);
+    $files = [getPresentationImagePath($id, $mime) => $content];
+    if ($preview !== null) {
+        $files[$previewPath] = $preview;
+    } else {
+        deleteFileContent($previewPath);
+    }
+    foreach ($files as $path => $bytes) {
+        $dir = dirname($path);
+        if ((!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) || @file_put_contents($path, $bytes) !== strlen($bytes)) {
+            error_log("[presentation] Unable to write \"$path\".");
+            return false;
+        }
+    }
+    return true;
+}
+
+/**
+ * The IDs of the images used in a markdown: `image:12` is the URL of image 12.
+ *
+ * @return int[]
+ */
+function getPresentationImageIds(string $markdown): array
+{
+    preg_match_all('/\bimage:(\d+)/', $markdown, $matches);
+    return array_map("intval", $matches[1]);
+}
+
+/**
+ * Is this image used by a (saved) slide of its presentation?
+ */
+function isPresentationImageUsed(int $presentation, int $imageId): bool
+{
+    foreach (listPresentationSlides($presentation) as $slide) {
+        if (in_array($imageId, getPresentationImageIds($slide["markdown"] ?? ""), true)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /**

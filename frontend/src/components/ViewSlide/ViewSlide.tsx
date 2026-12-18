@@ -3,6 +3,8 @@ import { Theme } from "@tolokoban/ui";
 import { type SlideSource } from "./deck";
 import { useViewSlide } from "./hooks";
 import { SlideBlocks } from "./SlideBlocks";
+import { SlideHeader } from "./SlideHeader";
+import { type SlideStyle } from "./style";
 
 import Styles from "./ViewSlide.module.css";
 
@@ -22,12 +24,23 @@ export interface ViewSlideProps {
    * Return `undefined` for the default one. The function must be stable between the renders.
    */
   resolveUrl?(this: void, url: string): string | undefined;
+  /**
+   * URL of a small preview of an image (`src` is the URL given by `resolveUrl`), displayed
+   * until the image is loaded. Return `undefined` if it has none. Must be stable too.
+   */
+  resolvePreviewUrl?(this: void, src: string): string | undefined;
+  /**
+   * Style of the titles of the whole deck: fonts, colors, numbering… (see `style.ts`).
+   * It must have been sanitized (see `sanitizeSlideStyle()`).
+   */
+  slideStyle?: SlideStyle;
 }
 
 /**
- * Display a markdown slide: the font is shrunk if the content is too big, and the slide
+ * Display a markdown slide: the breadcrumb and the titles at its top are at the top of the
+ * slide, and the rest is centered vertically in the remaining space. The font is shrunk if the content is too big, and the slide
  * only scrolls if it is still too big with the smallest font.
- * The titles `#` and `##` are numbered across the deck, the pragma `@background`
+ * The titles are numbered across the deck (see `slideStyle`), the pragma `@background`
  * defines the background, `@float left {` … `@}` defines a floating zone, `@{` … `@}` a box
  * and `@class` the CSS rules of the slide (see `deck.ts`).
  */
@@ -36,11 +49,14 @@ export function ViewSlide({
   value,
   index,
   resolveUrl: customResolveUrl,
+  resolvePreviewUrl,
+  slideStyle,
 }: ViewSlideProps) {
   const { tr, slide, isError, background, scope, styles, resolveUrl, refContent } = useViewSlide(
     value,
     index,
     customResolveUrl,
+    slideStyle,
   );
   return (
     <div
@@ -51,16 +67,22 @@ export function ViewSlide({
       {styles && <style>{styles}</style>}
       <div ref={refContent}>
         {isError && <p className={Styles.error}>{tr.error}</p>}
-        {slide && slide.breadcrumb.length > 0 && (
-          <nav>
-            {slide.breadcrumb.map(({ level, label }) => (
-              <div key={label} data-level={level}>
-                {label}
-              </div>
-            ))}
-          </nav>
+        {slide && (
+          <SlideHeader
+            breadcrumb={slide.breadcrumb}
+            headings={slide.headings}
+            resolveUrl={resolveUrl}
+          />
         )}
-        {slide && <SlideBlocks value={slide.blocks} resolveUrl={resolveUrl} />}
+        {slide && (
+          <div className={Styles.body}>
+            <SlideBlocks
+              value={slide.blocks}
+              resolveUrl={resolveUrl}
+              resolvePreviewUrl={resolvePreviewUrl}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

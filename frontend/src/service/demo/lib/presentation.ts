@@ -1,6 +1,7 @@
-import { DemoContext } from "../context";
+import { DemoContext, field } from "../context";
 import { PresentationFolderRow, PresentationImageRow, PresentationRow } from "../db/tables";
 import { registerDemoUrl } from "../urls";
+import { decodeBase64 } from "./written";
 
 /**
  * Translation of `backend/www/api/presentation.php`
@@ -11,8 +12,38 @@ import { registerDemoUrl } from "../urls";
 export const PRESENTATION_ACTIVITY_PREFIX = "presentation/";
 
 export const PRESENTATION_MAX_IMAGE_SIZE = 10 * 1024 * 1024;
-/** An image is deleted when no slide has used it for this duration (in seconds). */
-export const PRESENTATION_UNUSED_IMAGE_TIMEOUT = 24 * 3600;
+/** Maximum width (in pixels) of the preview of an image. */
+export const PRESENTATION_PREVIEW_MAX_WIDTH = 240;
+/** Maximum size of the preview of an image in bytes. */
+export const PRESENTATION_MAX_PREVIEW_SIZE = 512 * 1024;
+
+/** Maximum size of the styles of a presentation, in JSON. */
+const PRESENTATION_MAX_STYLE_SIZE = 65535;
+
+/**
+ * Translation of `encodePresentationStyle()`: the content of the styles is not checked.
+ * @returns The JSON to store in the column `style` (`null` for the default styles), or `false`
+ * if they are not a JSON object, or too large.
+ */
+export function encodePresentationStyle(style: unknown): string | null | false {
+  if (typeof style !== "object" || style === null || Array.isArray(style)) return false;
+  if (Object.keys(style).length === 0) return null;
+
+  const json = JSON.stringify(style);
+  return new Blob([json]).size > PRESENTATION_MAX_STYLE_SIZE ? false : json;
+}
+
+/** Translation of `decodePresentationStyle()`. @returns `{}` for the default styles. */
+export function decodePresentationStyle(json: string | null | undefined): object {
+  if (!json) return {};
+
+  try {
+    const style: unknown = JSON.parse(json);
+    return typeof style === "object" && style !== null && !Array.isArray(style) ? style : {};
+  } catch {
+    return {};
+  }
+}
 
 /** The content of a slide, as sent by the API. */
 export interface DemoSlide {
@@ -105,36 +136,125 @@ export async function listPresentationSlides(
 }
 
 /**
- * Translation of `markUnusedPresentationImages()`: an image is used if `image:{id}`
- * is in the markdown of a slide.
+ * Translation of `resolvePresentationImage()`. Same errors as `resolvePresentationFolder()`.
  */
-export async function markUnusedPresentationImages(
+export async function resolvePresentationImage(
   ctx: DemoContext,
-  presentation: number,
-  slides: DemoSlide[],
+  id: number,
+  base: number,
+): Promise<PresentationImageRow | number> {
+  const image = await ctx.db.get("presentation_image", id);
+  const presentation = image && (await ctx.db.get("presentation", image.presentation));
+  if (!image || !presentation) return -(base + 2);
+  if (presentation.user !== ctx.user.id) return -(base + 3);
+
+  return image;
+}
+
+/**
+ * Translation of `decodePresentationImageInput()`.
+ * @returns `[content, preview]`, or `false` if they are invalid.
+ */
+export function decodePresentationImageInput(
+  input: unknown,
+): [Uint8Array, Uint8Array | null] | false {
+  const content = decodeBase64(field(input, "data"));
+  const previewData = field(input, "preview");
+  const preview = typeof previewData === "string" ? decodeBase64(previewData) : null;
+  if (content === false || content.length === 0 || preview === false || preview?.length === 0) {
+    return false;
+  }
+  return [content, preview];
+}
+
+/**
+ * Translation of `checkPresentationImage()`.
+ * @returns The MIME type of the image, or `-(base + 4)` if it is too large, `-(base + 5)`
+ * if its type is not accepted, `-(base + 8)` if the preview is invalid.
+ */
+export function checkPresentationImage(
+  content: Uint8Array,
+  preview: Uint8Array | null,
+  base: number,
+): string | number {
+  if (content.length > PRESENTATION_MAX_IMAGE_SIZE) return -(base + 4);
+
+  const mime = detectImageType(content);
+  if (!mime) return -(base + 5);
+  if (preview && !isValidPreview(preview)) return -(base + 8);
+
+  return mime;
+}
+
+/**
+ * Translation of `writePresentationImageFiles()`: without preview, the previous one is deleted.
+ */
+export async function writePresentationImageContents(
+  ctx: DemoContext,
+  id: number,
+  mime: string,
+  content: Uint8Array,
+  preview: Uint8Array | null,
 ): Promise<void> {
-  const used = new Set(
-    slides.flatMap(({ markdown }) =>
-      [...(markdown ?? "").matchAll(/\bimage:(\d+)/g)].map((match) => Number(match[1])),
-    ),
+  const table = "presentation_image";
+  await ctx.db.setContent(
+    table,
+    id,
+    new Blob([content as Uint8Array<ArrayBuffer>], { type: mime }),
   );
-  const images = await ctx.db.where("presentation_image", (r) => r.presentation === presentation);
-  for (const { id, unused_since } of images) {
-    if (used.has(id) && unused_since !== null) {
-      await ctx.db.update("presentation_image", id, { unused_since: null });
-    } else if (!used.has(id) && unused_since === null) {
-      await ctx.db.update("presentation_image", id, { unused_since: ctx.now() });
-    }
+  if (preview) {
+    const blob = new Blob([preview as Uint8Array<ArrayBuffer>], { type: "image/webp" });
+    await ctx.db.setContent(table, id, blob, "preview");
+  } else {
+    await ctx.db.deleteContentVariant(table, id, "preview");
   }
 }
 
-/** Translation of `collectPresentationGarbage()`. */
-export async function collectPresentationGarbage(ctx: DemoContext): Promise<void> {
-  const limit = ctx.now() - PRESENTATION_UNUSED_IMAGE_TIMEOUT;
-  await ctx.db.deleteWhere(
-    "presentation_image",
-    (row) => row.unused_since !== null && row.unused_since < limit,
-  );
+/** Translation of `getPresentationImageIds()`: the IDs of the images used in a markdown. */
+export function getPresentationImageIds(markdown: string): number[] {
+  return [...markdown.matchAll(/\bimage:(\d+)/g)].map((match) => Number(match[1]));
+}
+
+/** Translation of `isPresentationImageUsed()`: is it used by a (saved) slide? */
+export async function isPresentationImageUsed(
+  ctx: DemoContext,
+  presentation: number,
+  imageId: number,
+): Promise<boolean> {
+  const slides = await listPresentationSlides(ctx, presentation);
+  return slides.some(({ markdown }) => getPresentationImageIds(markdown ?? "").includes(imageId));
+}
+
+/** Like `getimagesizefromstring()`, for the accepted types only. */
+function detectImageType(content: Uint8Array): string | null {
+  const header = String.fromCharCode(...content.slice(0, 12));
+  if (/^RIFF[^]{4}WEBP/.test(header)) return "image/webp";
+  if (header.startsWith("\x89PNG\r\n")) return "image/png";
+  if (header.startsWith("\xff\xd8\xff")) return "image/jpeg";
+  return null;
+}
+
+/** Translation of `isValidPresentationPreview()`: a WebP image, small enough. */
+function isValidPreview(preview: Uint8Array): boolean {
+  if (preview.length > PRESENTATION_MAX_PREVIEW_SIZE) return false;
+
+  const width = getWebpWidth(preview);
+  return width !== null && width <= PRESENTATION_PREVIEW_MAX_WIDTH;
+}
+
+/**
+ * @returns The width (in pixels) of a WebP image, read in its header (lossy, lossless
+ * or extended format), or `null` if it is not a WebP image.
+ */
+function getWebpWidth(content: Uint8Array): number | null {
+  if (content.length < 30 || detectImageType(content) !== "image/webp") return null;
+
+  const b = content;
+  const chunk = String.fromCharCode(...b.slice(12, 16));
+  if (chunk === "VP8 ") return (b[26] | (b[27] << 8)) & 0x3fff;
+  if (chunk === "VP8L") return 1 + (b[21] | ((b[22] & 0x3f) << 8));
+  if (chunk === "VP8X") return 1 + (b[24] | (b[25] << 8) | (b[26] << 16));
+  return null;
 }
 
 /** Translation of `isCurrentPresentation()`. */
@@ -143,13 +263,17 @@ export function isCurrentPresentation(presentation: number, activity: string | n
   return activity !== null && (activity === code || activity.startsWith(`${code}/`));
 }
 
-/** Make the URL of an image (see `getPresentationImageUrl()`) point to its content. */
+/**
+ * Make the URL of an image (see `getPresentationImageUrl()`) point to its content,
+ * and the URL of its preview to the preview (or to the content if it has none).
+ */
 export async function registerImageUrl(ctx: DemoContext, row: PresentationImageRow): Promise<void> {
   const content = await ctx.db.getContent("presentation_image", row.id);
   if (!content) return;
 
-  registerDemoUrl(
-    `api/presentation/image-get?imageId=${row.id}`,
-    new Blob([content], { type: row.mime }),
-  );
+  const url = `api/presentation/image-get?imageId=${row.id}`;
+  const blob = new Blob([content], { type: row.mime });
+  registerDemoUrl(url, blob);
+  const preview = await ctx.db.getContent("presentation_image", row.id, "preview");
+  registerDemoUrl(`${url}&preview=1`, preview ? new Blob([preview], { type: "image/webp" }) : blob);
 }

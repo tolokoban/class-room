@@ -8,12 +8,15 @@ function deck(...contents: string[]) {
   return parseDeck(contents.map((content, index) => ({ url: `${BASE}${index}.md`, content })));
 }
 
-/** @returns The markdown of a slide made of a single markdown block. */
+/**
+ * @returns The markdown of a slide made of its header (the titles at its top) and at most
+ * one markdown block, separated by a blank line.
+ */
 function md(slide: ParsedSlide): string {
-  expect(slide.blocks).toHaveLength(1);
+  expect(slide.blocks.length).toBeLessThanOrEqual(1);
   const [block] = slide.blocks;
-  if ("children" in block) throw new Error("Expected a markdown block");
-  return block.markdown;
+  if (block && "children" in block) throw new Error("Expected a markdown block");
+  return [slide.headings, block?.markdown ?? ""].filter((part) => part !== "").join("\n\n");
 }
 
 describe("parseDeck", () => {
@@ -21,6 +24,23 @@ describe("parseDeck", () => {
     const slides = deck("# Cat", "# Dog\n\n## Head\n\n## Tail");
     expect(md(slides[0])).toBe("# 1. Cat");
     expect(md(slides[1])).toBe("# 2. Dog\n\n## 2.1 Head\n\n## 2.2 Tail");
+  });
+
+  it("should number the titles with the chosen numberings", () => {
+    const files = ["# Cat\n\n### Paw\n\n#### Claw", "## Head\n\n### Eye\n\n### Ear", "# Dog"].map(
+      (content, index) => ({ url: `${BASE}${index}.md`, content }),
+    );
+    const slides = parseDeck(files, ["upper-roman", "none", "lower-alpha", "decimal", "none"]);
+    expect(md(slides[0])).toBe("# I. Cat\n\n### I.a Paw\n\n#### I.a.1 Claw");
+    // `##` is not numbered, but it restarts the numbers of `###`.
+    expect(md(slides[1])).toBe("## Head\n\n### I.a Eye\n\n### I.b Ear");
+    expect(md(slides[2])).toBe("# II. Dog");
+  });
+
+  it("should not number the titles of a level without numbering", () => {
+    const files = [{ url: `${BASE}0.md`, content: "# Cat ##\n\n## Head" }];
+    const [slide] = parseDeck(files, ["none", "decimal", "none", "none", "none"]);
+    expect(md(slide)).toBe("# Cat ##\n\n## 1. Head");
   });
 
   it("should move the repeated titles at the top of a slide to the breadcrumb", () => {
@@ -38,6 +58,20 @@ describe("parseDeck", () => {
     ]);
     expect(md(slides[2])).toBe("Question?");
     expect(md(slides[3])).toBe("## 1.2 Summary\n\n### Ctrl");
+  });
+
+  it("should put the titles at the top of a slide in its header", () => {
+    const [slide] = deck("@background #fff\n# Cat\n\n## Head\n\nText\n\n## Tail");
+    expect(slide.headings).toBe("# 1. Cat\n\n## 1.1 Head");
+    expect(slide.blocks).toEqual([{ markdown: "Text\n\n## 1.2 Tail" }]);
+  });
+
+  it("should not put the titles after some content or in a container in the header", () => {
+    const [text, box, code] = deck("Text\n# Cat", "@{\n# Dog\n@}", "```\ncode\n```\n# Cow");
+    expect(text.headings).toBe("");
+    expect(box.headings).toBe("");
+    expect(box.blocks).toEqual([{ classes: [], children: [{ markdown: "# 2. Dog" }] }]);
+    expect(code.headings).toBe("");
   });
 
   it("should ignore titles and pragmas inside code blocks", () => {
@@ -78,8 +112,8 @@ describe("parseDeck with @float", () => {
     const [slide] = deck(
       "# A\n\n@float right {\n![img](img.png)\n@}\n\nText\n\n@float left {\nLeft\n@}",
     );
+    expect(slide.headings).toBe("# 1. A");
     expect(slide.blocks).toEqual([
-      { markdown: "# 1. A" },
       { float: "right", children: [{ markdown: "![img](img.png)" }] },
       { markdown: "Text" },
       { float: "left", children: [{ markdown: "Left" }] },
@@ -129,8 +163,8 @@ describe("backgroundToCss", () => {
 describe("parseDeck with @columns", () => {
   it("should make a grid zone with the arguments of the pragma", () => {
     const [slide] = deck("# A\n\n@columns 1fr  2fr {\n![a](a.png)\n\n![b](b.png)\n@}\nText");
+    expect(slide.headings).toBe("# 1. A");
     expect(slide.blocks).toEqual([
-      { markdown: "# 1. A" },
       { columns: "1fr  2fr", children: [{ markdown: "![a](a.png)\n\n![b](b.png)" }] },
       { markdown: "Text" },
     ]);

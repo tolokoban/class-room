@@ -1,23 +1,29 @@
 div.slideList {
+  position: relative;
   height: 100%;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   background: var(--theme-color-primary-2);
   color: var(--theme-color-on-primary-2);
 
   > ul {
     margin: 0;
-    /* The previews are as wide as the column, minus 2em. */
-    padding: 0.5em 1em;
+    /*
+     * The previews are as wide as the column, minus 2em.
+     * The bottom padding lets the last preview scroll above the floating buttons.
+     */
+    padding: 0.5em 1em 4em;
     overflow: hidden auto;
     list-style: none;
     user-select: none;
   }
 
-  > footer {
+  > div.actions {
+    position: absolute;
+    left: 50%;
+    bottom: 0.5em;
+    transform: translateX(-50%);
     display: flex;
-    justify-content: center;
-    padding: 0.5em;
-    background: var(--theme-color-primary-3);
+    gap: 1em;
   }
 }

@@ -1,0 +1,30 @@
+section.headingEditor {
+  padding: 0.5em 1em;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+
+  > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+
+    > h2 {
+      margin: 0;
+      font-size: 1.2em;
+    }
+  }
+
+  /* The groups of fields (see `FontFields` and `BoxFields`). */
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    > legend {
+      padding: 0;
+      margin-bottom: 0.25em;
+    }
+  }
+}

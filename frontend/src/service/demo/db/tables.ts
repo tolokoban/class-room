@@ -202,6 +202,11 @@ export interface PresentationRow {
   name: string;
   /** Undefined (like 0) in the rows created before this column. */
   revision?: number;
+  /**
+   * Styles of the whole presentation, in JSON, or `null` for the default ones.
+   * Undefined (like `null`) in the rows created before this column.
+   */
+  style?: string | null;
 }
 
 /** A slide of a presentation: exactly one of `markdown` and `activity` is not `null`. */
@@ -214,14 +219,15 @@ export interface PresentationSlideRow {
   activity: string | null;
 }
 
-/** An image of the slides. The content is stored in `contents` under the key `presentation_image/{id}`. */
+/**
+ * An image of the slides. The content is stored in `contents` under the key `presentation_image/{id}`,
+ * and its preview (if any) under `presentation_image/{id}/preview`.
+ */
 export interface PresentationImageRow {
   id: number;
   presentation: number;
   mime: string;
   size: number;
-  /** UNIX timestamp since when no slide uses this image, or `null` if it is used. */
-  unused_since: number | null;
 }
 
 export interface Tables {
@@ -320,6 +326,18 @@ export const TABLES_WITH_CONTENT: TableName[] = [
   "written_upload",
 ];
 
-export function getContentKey(table: TableName, id: number): string {
-  return `${table}/${id}`;
+/**
+ * Extra contents of the rows of some tables, stored under the key `{table}/{id}/{variant}`
+ * (the preview of an image for instance). They are deleted with the row.
+ */
+export const CONTENT_VARIANTS: Partial<Record<TableName, string[]>> = {
+  presentation_image: ["preview"],
+};
+
+/**
+ * @param variant Name of an extra content (see `CONTENT_VARIANTS`), or `undefined`
+ * for the main one.
+ */
+export function getContentKey(table: TableName, id: number, variant?: string): string {
+  return variant ? `${table}/${id}/${variant}` : `${table}/${id}`;
 }

@@ -1,10 +1,15 @@
+import { IconExport, IconFullscreen } from "@tolokoban/ui";
 import React from "react";
 
+import { EditorSlide } from "../slides";
+import { ExportDialog } from "./ExportDialog";
+import { ExportJob } from "./SlideExporter";
+import { useTranslation } from "./translation";
+import { useSlideShow } from "@/app/teacher/presentations/_/SlideShow";
 import { useContextMenu } from "@/components/ContextMenu";
 import { FileIcon } from "@/components/FileIcon";
-
-import { EditorSlide } from "../slides";
-import { useTranslation } from "./translation";
+import { useModalDialog } from "@/components/ModalDialog";
+import { useDeck, useOwnImageUrlResolver } from "@/components/SlidePreview";
 
 /** The mouse must move that far (in pixels) to start a drag: otherwise it is a click. */
 const DRAG_THRESHOLD = 5;
@@ -12,6 +17,33 @@ const DRAG_THRESHOLD = 5;
 const SCROLL_ZONE = 48;
 /** Speed of this scroll, in pixels per frame. */
 const SCROLL_STEP = 10;
+
+/**
+ * State and handlers of `SlideList`: the displayed slides, their reordering, the menus,
+ * the fullscreen show and the export.
+ */
+export function useSlideList(
+  name: string,
+  slides: EditorSlide[],
+  onAdd: (type: "markdown" | "activity") => void,
+  onMove: (key: number, gap: number) => void,
+) {
+  const displayed = useDeferredSlides(slides);
+  const reorder = useReorder(displayed.length, onMove);
+  const show = useSlideShow(displayed.length, reorder.refList);
+  const exporter = useExport(name, displayed.length);
+  return {
+    ...reorder,
+    displayed,
+    deck: useDeck(displayed),
+    activities: React.useMemo(() => displayed.map(({ activity }) => activity), [displayed]),
+    resolveUrl: useOwnImageUrlResolver(),
+    show,
+    exporter,
+    addMenu: useAddMenu(onAdd),
+    slideMenu: useSlideMenu(show.open, exporter.exportWebp),
+  };
+}
 
 /**
  * Rendering all the previews is slow: React does it when the user stops typing.
@@ -32,25 +64,103 @@ export function useDeferredSlides(slides: EditorSlide[]): EditorSlide[] {
 export function useAddMenu(onAdd: (type: "markdown" | "activity") => void) {
   const tr = useTranslation();
   const menu = useContextMenu();
-  const refAnchor = React.useRef<HTMLElement | null>(null);
+  const refAnchor = React.useRef<HTMLDivElement | null>(null);
 
   return {
     refAnchor,
+    // The button is at the bottom of the column.
     open: () =>
-      menu.openAt(refAnchor.current, [
+      menu.openAt(
+        refAnchor.current,
+        [
+          {
+            label: tr.markdown,
+            icon: <FileIcon kind="markdown" />,
+            onClick: () => onAdd("markdown"),
+          },
+          {
+            label: tr.activity,
+            icon: <FileIcon kind="document" />,
+            onClick: () => onAdd("activity"),
+          },
+        ],
+        true,
+      ),
+    element: menu.element,
+  };
+}
+
+/**
+ * Context menu of the previews of the slides.
+ * @param onPreview Must be called in the click handler (it enters the fullscreen).
+ */
+export function useSlideMenu(
+  onPreview: (index: number) => void,
+  onExportWebp: (index: number) => void,
+) {
+  const tr = useTranslation();
+  const menu = useContextMenu();
+
+  return {
+    open: (event: React.MouseEvent, index: number) =>
+      menu.open(event, [
         {
-          label: tr.markdown,
-          icon: <FileIcon kind="markdown" />,
-          onClick: () => onAdd("markdown"),
+          label: tr.preview,
+          icon: <IconFullscreen />,
+          onClick: () => onPreview(index),
         },
         {
-          label: tr.activity,
-          icon: <FileIcon kind="document" />,
-          onClick: () => onAdd("activity"),
+          label: tr.exportWebp,
+          icon: <IconExport />,
+          onClick: () => onExportWebp(index),
         },
       ]),
     element: menu.element,
   };
+}
+
+/**
+ * Export of the slides: asks for the quality of the images, then gives the job
+ * to `<SlideExporter>` (`job` is `null` when there is no export in progress).
+ * @param name Name of the presentation, for the names of the files.
+ * @param count Number of slides.
+ */
+export function useExport(name: string, count: number) {
+  const tr = useTranslation();
+  const dialog = useModalDialog();
+  const [job, setJob] = React.useState<ExportJob | null>(null);
+  const ask = (title: string, format: ExportJob["format"], indexes: number[], fileName: string) =>
+    dialog.show(
+      <ExportDialog
+        title={title}
+        onCancel={dialog.hide}
+        onExport={(quality) => {
+          dialog.hide();
+          setJob({ format, indexes, quality, fileName: toFileName(fileName) });
+        }}
+      />,
+    );
+
+  return {
+    job,
+    exportPdf: () =>
+      ask(
+        tr.exportPdfTitle,
+        "pdf",
+        Array.from({ length: count }, (_, index) => index),
+        name,
+      ),
+    exportWebp: (index: number) =>
+      ask(tr.exportWebpTitle$(String(index + 1)), "webp", [index], `${name}-${index + 1}`),
+    done: () => setJob(null),
+    dialogElement: dialog.element,
+  };
+}
+
+/** @returns `name` without the characters that are forbidden in the names of files. */
+function toFileName(name: string): string {
+  // oxlint-disable-next-line no-control-regex
+  return name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() || "presentation";
 }
 
 interface Reorder {

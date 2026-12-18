@@ -5,6 +5,8 @@ import remarkGfm from "remark-gfm";
 
 import { isAbsoluteUrl } from "@/utils/url";
 
+import { ProgressiveImage } from "./ProgressiveImage";
+
 import Styles from "./Md.module.css";
 
 const $ = Theme.classNames;
@@ -20,6 +22,12 @@ export interface MdProps {
    * Return `undefined` to let the default (safe) transformation handle the URL.
    */
   resolveUrl?(this: void, url: string): string | undefined;
+  /**
+   * URL of a small preview of an image (`src` is the URL given by `resolveUrl`),
+   * displayed until the image is loaded. `undefined` if it has no preview.
+   * The function must be stable between the renders.
+   */
+  resolvePreviewUrl?(this: void, src: string): string | undefined;
 }
 
 /** Absolute links open in a new tab, relative ones stay in the application. */
@@ -32,14 +40,15 @@ const COMPONENTS: Components = {
     ),
 };
 
-export function Md({ className, value, remarkPlugins, resolveUrl }: MdProps) {
+export function Md({ className, value, remarkPlugins, resolveUrl, resolvePreviewUrl }: MdProps) {
+  const components = useComponents(resolvePreviewUrl);
   const urlTransform = resolveUrl
     ? (url: string) => resolveUrl(url) ?? defaultUrlTransform(url)
     : defaultUrlTransform;
   return (
     <div className={$.join(className, Styles.md)}>
       <Markdown
-        components={COMPONENTS}
+        components={components}
         remarkPlugins={[remarkGfm, ...(remarkPlugins ?? [])]}
         urlTransform={urlTransform}
       >
@@ -47,4 +56,21 @@ export function Md({ className, value, remarkPlugins, resolveUrl }: MdProps) {
       </Markdown>
     </div>
   );
+}
+
+/**
+ * @returns `COMPONENTS`, with the images that have a preview displayed by `<ProgressiveImage>`.
+ */
+function useComponents(resolvePreviewUrl: MdProps["resolvePreviewUrl"]): Components {
+  return React.useMemo(() => {
+    if (!resolvePreviewUrl) return COMPONENTS;
+
+    return {
+      ...COMPONENTS,
+      img: ({ node: _node, ...props }) => {
+        const preview = props.src ? resolvePreviewUrl(props.src) : undefined;
+        return preview ? <ProgressiveImage {...props} preview={preview} /> : <img {...props} />;
+      },
+    };
+  }, [resolvePreviewUrl]);
 }

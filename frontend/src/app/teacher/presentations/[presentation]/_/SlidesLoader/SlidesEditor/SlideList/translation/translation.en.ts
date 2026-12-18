@@ -2,6 +2,11 @@ import FR from "./translation.fr";
 
 const EN: typeof FR = {
   add: "Add",
+  exportPdf: "Export as PDF",
+  exportWebp: "Export as WEBP",
+  preview: "Preview",
+  exportPdfTitle: "Export the presentation as PDF",
+  exportWebpTitle: "Export slide $1 as WEBP",
   markdown: "Markdown slide",
   activity: "Activity",
 };

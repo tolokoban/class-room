@@ -1,4 +1,11 @@
+import { SlideStyle } from "@/components/ViewSlide";
 import { PresentationSlide } from "@/service/calls/presentation";
+
+/** What is saved at once: the slides and the styles of the presentation. */
+export interface EditorContent {
+  slides: PresentationSlide[];
+  style: SlideStyle;
+}
 
 /** A slide in the editor: the key identifies it as long as the editor is open. */
 export interface EditorSlide extends PresentationSlide {

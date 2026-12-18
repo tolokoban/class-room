@@ -1,11 +1,10 @@
 import { Theme, ViewSpinner } from "@tolokoban/ui";
 
-import { resolveOwnImageUrl, SlidePreview, useDeck } from "@/components/SlidePreview";
+import { SlidePreview, useDeck, useOwnImageUrlResolver } from "@/components/SlidePreview";
 import { PresentationSlide } from "@/service/calls/presentation";
 import { useServicePresentationSlides } from "@/service/hooks/presentation";
 
-import { useSlideShow } from "./hooks";
-import { SlideShow } from "./SlideShow";
+import { SlideShow, useSlideShow } from "../SlideShow";
 import { useTranslation } from "./translation";
 
 import Styles from "./SlidesPreview.module.css";
@@ -25,7 +24,8 @@ export function SlidesPreview({ className, presentationId }: SlidesPreviewProps)
   const { isLoading, error, data } = useServicePresentationSlides(presentationId);
   const slides = data?.slides ?? NO_SLIDES;
   const deck = useDeck(slides);
-  const show = useSlideShow(slides.length);
+  const show = useSlideShow<HTMLOListElement>(slides.length);
+  const resolveUrl = useOwnImageUrlResolver();
   if (isLoading) return <ViewSpinner />;
   if (error) return <p>{error.message}</p>;
   if (slides.length === 0) return <p>{tr.empty}</p>;
@@ -41,7 +41,8 @@ export function SlidesPreview({ className, presentationId }: SlidesPreviewProps)
               deck={deck}
               index={index}
               activity={activity}
-              resolveUrl={resolveOwnImageUrl}
+              resolveUrl={resolveUrl}
+              slideStyle={data?.style}
             />
             {/* The preview is not interactive: this button covers it. */}
             <button
@@ -57,6 +58,7 @@ export function SlidesPreview({ className, presentationId }: SlidesPreviewProps)
         deck={deck}
         index={show.index}
         activity={show.index === null ? null : slides[show.index].activity}
+        slideStyle={data?.style}
         onClick={show.handleClick}
       />
     </>
