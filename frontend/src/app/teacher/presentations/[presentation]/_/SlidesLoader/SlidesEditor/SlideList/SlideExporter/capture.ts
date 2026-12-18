@@ -1,4 +1,4 @@
-import { domToCanvas } from "modern-screenshot";
+import { createContext, destroyContext, domToCanvas } from "modern-screenshot";
 
 /** Size of the exported images, in pixels. Keep in sync with `SlideExporter.module.css`. */
 export const EXPORT_WIDTH = 1920;
@@ -38,11 +38,19 @@ export async function captureSlide(
   type: string,
   quality: number,
 ): Promise<Blob> {
-  const canvas = await domToCanvas(element, {
+  const context = await createContext(element, {
     width: EXPORT_WIDTH,
     height: EXPORT_HEIGHT,
     scale: 1,
   });
+  let canvas: HTMLCanvasElement;
+  try {
+    context.sandbox = await createSandbox();
+    canvas = await domToCanvas(context);
+  } finally {
+    // It also removes the sandbox.
+    destroyContext(context);
+  }
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error(`Unable to encode the slide in ${type}`))),
@@ -50,6 +58,31 @@ export async function captureSlide(
       quality,
     ),
   );
+}
+
+/**
+ * `modern-screenshot` only copies the styles that differ from the default style of each tag,
+ * which it reads in a hidden `<iframe>`. Its own iframe gets its doctype with `srcdoc`, but
+ * is used before it is loaded: its document is still the initial `about:blank`, in quirks
+ * mode, where Firefox gives a margin-top of 0 to a `<p>` (the first child of `<body>`).
+ * The margin-top 0 of the first paragraph of a slide was then not copied, and the browser
+ * margin (1em) moved the text down in the image.
+ * @returns A hidden iframe, already loaded in standards mode, for `context.sandbox`.
+ * It is removed by `destroyContext()`.
+ */
+async function createSandbox(): Promise<HTMLIFrameElement> {
+  const sandbox = document.createElement("iframe");
+  sandbox.width = "0";
+  sandbox.height = "0";
+  sandbox.style.visibility = "hidden";
+  sandbox.style.position = "fixed";
+  const loaded = new Promise((resolve) =>
+    sandbox.addEventListener("load", resolve, { once: true }),
+  );
+  sandbox.srcdoc = '<!DOCTYPE html><meta charset="UTF-8"><title></title><body>';
+  document.body.appendChild(sandbox);
+  await loaded;
+  return sandbox;
 }
 
 /** @returns The URLs of the images of the CSS background of an element. */
