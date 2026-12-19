@@ -10,10 +10,28 @@ section.headingEditor {
     justify-content: space-between;
     gap: 1em;
 
-    > h2 {
-      margin: 0;
-      font-size: 1.2em;
+    > hgroup {
+      min-width: 0;
+
+      > p {
+        margin: 0;
+        opacity: 0.7;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      > h2 {
+        margin: 0;
+        font-size: 1.2em;
+      }
     }
+  }
+
+  > p.blank {
+    margin: 0;
+    font-size: 80%;
+    opacity: 0.8;
   }
 
   /* The groups of fields (see `FontFields` and `BoxFields`). */

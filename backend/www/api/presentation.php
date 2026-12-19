@@ -214,17 +214,54 @@ function deletePresentation(int $id): array
     return $paths;
 }
 
+/** Maximum number of tags of a slide. */
+const PRESENTATION_MAX_TAGS = 20;
+
+/** Maximum length of a tag. */
+const PRESENTATION_MAX_TAG_LENGTH = 32;
+
+/**
+ * Check the tags of a slide sent by the browser: uppercase letters (A-Z), digits and dashes.
+ * The duplicates are removed (the order is kept).
+ *
+ * @return array|false The tags, or `false` if they are invalid.
+ */
+function parsePresentationSlideTags($tags)
+{
+    if (!is_array($tags) || !array_is_list($tags) || count($tags) > PRESENTATION_MAX_TAGS) {
+        return false;
+    }
+    foreach ($tags as $tag) {
+        if (!is_string($tag) || preg_match('/^[A-Z0-9-]{1,' . PRESENTATION_MAX_TAG_LENGTH . '}$/D', $tag) !== 1) {
+            return false;
+        }
+    }
+    return array_values(array_unique($tags));
+}
+
+/** Content of the column `tags` of table `presentation_slide`. */
+function encodePresentationSlideTags(array $tags): string
+{
+    return implode(" ", $tags);
+}
+
+/** @return array The tags stored in the column `tags` of table `presentation_slide`. */
+function decodePresentationSlideTags(string $tags): array
+{
+    return $tags === "" ? [] : explode(" ", $tags);
+}
+
 /**
  * The slides of a presentation, in order. Exactly one of `markdown` and `activity` is not `null`.
  *
- * @return array `Array<{ markdown: string | null, activity: string | null, enabled: bool }>`
+ * @return array `Array<{ markdown: string | null, activity: string | null, enabled: bool, tags: string[] }>`
  */
 function listPresentationSlides(int $presentation): array
 {
     global $DB;
 
     $stmt = $DB->query(
-        "SELECT `markdown`, `activity`, `enabled` FROM `{$DB->table("presentation_slide")}`
+        "SELECT `markdown`, `activity`, `enabled`, `tags` FROM `{$DB->table("presentation_slide")}`
          WHERE `presentation` = ? ORDER BY `position`, `id`",
         $presentation
     );
@@ -237,6 +274,7 @@ function listPresentationSlides(int $presentation): array
             "markdown" => $row["markdown"],
             "activity" => $row["activity"],
             "enabled" => (int) $row["enabled"] !== 0,
+            "tags" => decodePresentationSlideTags($row["tags"] ?? ""),
         ],
         $stmt->fetchAll()
     );

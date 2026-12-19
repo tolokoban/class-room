@@ -25,7 +25,11 @@ const PRESENTATION_MAX_MARKDOWN_SIZE = 1024 * 1024;
  *   // Exactly one of `markdown` and `activity` is not `null`.
  *   // `activity` is empty if it has not been chosen yet.
  *   // `enabled` is optional: `true` by default.
- *   slides: Array<{ markdown: string | null, activity: string | null, enabled?: boolean }>
+ *   // `tags` is optional: `[]` by default. A tag is made of uppercase letters (A-Z), digits and
+ *   // dashes (32 characters at most), and a slide has 20 tags at most.
+ *   slides: Array<{
+ *     markdown: string | null, activity: string | null, enabled?: boolean, tags?: string[]
+ *   }>
  *   // Optional: styles of the whole presentation (see `SlideStyle` in the frontend), `{}` for
  *   // the default ones. Without it, they do not change.
  *   style?: object
@@ -113,14 +117,20 @@ function parsePresentationSlides($slides)
         $markdown = $slide["markdown"] ?? null;
         $activity = $slide["activity"] ?? null;
         $enabled = $slide["enabled"] ?? true;
+        $tags = parsePresentationSlideTags($slide["tags"] ?? []);
         $isValid = $activity === null
             ? is_string($markdown) && strlen($markdown) <= PRESENTATION_MAX_MARKDOWN_SIZE
             : $markdown === null && is_string($activity) && strlen($activity) <= 255
                 && preg_match('#^([\w-]+(/[\w-]+)*)?$#D', $activity) === 1;
-        if (!$isValid || !is_bool($enabled)) {
+        if (!$isValid || !is_bool($enabled) || $tags === false) {
             return false;
         }
-        $result[] = ["markdown" => $markdown, "activity" => $activity, "enabled" => $enabled];
+        $result[] = [
+            "markdown" => $markdown,
+            "activity" => $activity,
+            "enabled" => $enabled,
+            "tags" => $tags,
+        ];
     }
     return $result;
 }
@@ -136,13 +146,14 @@ function replacePresentationSlides(int $presentation, array $slides): void
     $DB->query("DELETE FROM `$table` WHERE `presentation` = ?", $presentation);
     foreach ($slides as $position => $slide) {
         $DB->query(
-            "INSERT INTO `$table` (`presentation`, `position`, `markdown`, `activity`, `enabled`)
-             VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO `$table` (`presentation`, `position`, `markdown`, `activity`, `enabled`, `tags`)
+             VALUES (?, ?, ?, ?, ?, ?)",
             $presentation,
             $position,
             $slide["markdown"],
             $slide["activity"],
-            $slide["enabled"] ? 1 : 0
+            $slide["enabled"] ? 1 : 0,
+            encodePresentationSlideTags($slide["tags"])
         );
     }
 }

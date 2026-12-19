@@ -12,6 +12,7 @@ const EN: typeof FR = {
 **bold**, _italic_, \`code\`
 [a link](https://example.org)
 ![description](image:12)
+![description](image:12){width: 10em; border-radius: .5em}
 
 - item
 - another item

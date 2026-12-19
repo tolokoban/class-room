@@ -3,7 +3,8 @@ import { Theme } from "@tolokoban/ui";
 import { SlidePreview, useOwnImageUrlResolver } from "@/components/SlidePreview";
 import { SlideSource, SlideStyle } from "@/components/ViewSlide";
 
-import { useSlideItem } from "./hooks";
+import { SelectionMode } from "../../slides";
+import { getSelectionMode, useSlideItem } from "./hooks";
 import { useTranslation } from "./translation";
 
 import Styles from "./SlideItem.module.css";
@@ -20,17 +21,22 @@ export interface SlideItemProps {
   slideStyle: SlideStyle;
   /** A disabled slide is grayed out. */
   enabled: boolean;
+  /** Displayed above the preview. */
+  tags: string[];
+  /** The slide that is edited. It is also selected. */
+  active: boolean;
   selected: boolean;
   /** This slide is being moved. */
   dragged: boolean;
   /** Display a line where the dragged slide will be dropped. */
   drop?: "before" | "after";
-  onSelect(this: void): void;
+  /** @param mode Depends on the keys `Ctrl` and `Shift`. */
+  onSelect(this: void, mode: SelectionMode): void;
   onPointerDown(this: void, event: React.PointerEvent): void;
   onContextMenu(this: void, event: React.MouseEvent): void;
 }
 
-/** Preview of a slide, with a context menu. */
+/** Preview of a slide, with its number and its tags above it, and a context menu. */
 export function SlideItem({
   className,
   deck,
@@ -38,6 +44,8 @@ export function SlideItem({
   activity,
   slideStyle,
   enabled,
+  tags,
+  active,
   selected,
   dragged,
   drop,
@@ -46,8 +54,9 @@ export function SlideItem({
   onContextMenu,
 }: SlideItemProps) {
   const tr = useTranslation();
-  const ref = useSlideItem(selected);
+  const ref = useSlideItem(active);
   const resolveUrl = useOwnImageUrlResolver();
+  const label = tr.slide$(String(index + 1));
 
   return (
     <li
@@ -56,13 +65,16 @@ export function SlideItem({
         className,
         Styles.slideItem,
         selected && Styles.selected,
+        active && Styles.active,
         !enabled && Styles.disabled,
         dragged && Styles.dragged,
       )}
       data-drop={drop}
       onContextMenu={onContextMenu}
     >
+      <header>{tags.length > 0 ? tr.slideTags$(label, tags.join(", ")) : label}</header>
       <SlidePreview
+        className={Styles.preview}
         deck={deck}
         index={index}
         activity={activity}
@@ -72,9 +84,10 @@ export function SlideItem({
       {/* The preview is not interactive: this button covers it. */}
       <button
         type="button"
-        aria-label={tr.slide$(String(index + 1))}
-        aria-current={selected}
-        onClick={onSelect}
+        aria-label={label}
+        aria-current={active}
+        aria-pressed={selected}
+        onClick={(event) => onSelect(getSelectionMode(event))}
         onPointerDown={onPointerDown}
       />
     </li>

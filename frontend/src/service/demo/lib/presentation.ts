@@ -50,6 +50,34 @@ export interface DemoSlide {
   markdown: string | null;
   activity: string | null;
   enabled: boolean;
+  tags: string[];
+}
+
+/** Maximum number of tags of a slide. */
+const PRESENTATION_MAX_TAGS = 20;
+
+/**
+ * Translation of `parsePresentationSlideTags()`: uppercase letters (A-Z), digits and dashes,
+ * 32 characters at most. The duplicates are removed (the order is kept).
+ * @returns The tags, or `false` if they are invalid.
+ */
+export function parsePresentationSlideTags(value: unknown): string[] | false {
+  if (!Array.isArray(value) || value.length > PRESENTATION_MAX_TAGS) return false;
+
+  for (const tag of value) {
+    if (typeof tag !== "string" || !/^[A-Z0-9-]{1,32}$/.test(tag)) return false;
+  }
+  return [...new Set(value as string[])];
+}
+
+/** Translation of `encodePresentationSlideTags()`: content of the column `tags`. */
+export function encodePresentationSlideTags(tags: string[]): string {
+  return tags.join(" ");
+}
+
+/** Translation of `decodePresentationSlideTags()`. */
+export function decodePresentationSlideTags(tags: string | undefined): string[] {
+  return tags ? tags.split(" ") : [];
 }
 
 /**
@@ -133,7 +161,12 @@ export async function listPresentationSlides(
   const rows = await ctx.db.where("presentation_slide", (row) => row.presentation === presentation);
   return rows
     .sort((a, b) => a.position - b.position || a.id - b.id)
-    .map(({ markdown, activity, enabled }) => ({ markdown, activity, enabled: enabled ?? true }));
+    .map(({ markdown, activity, enabled, tags }) => ({
+      markdown,
+      activity,
+      enabled: enabled ?? true,
+      tags: decodePresentationSlideTags(tags),
+    }));
 }
 
 /**

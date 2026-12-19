@@ -7,6 +7,10 @@ const DE: typeof FR = {
   defaultValue: "Standard ($1)",
   fontFamily: "Schriftart",
   fontSize: "Größe",
+  fontSizeHelp: "In Prozent der Textgröße der Folie. Leer lassen für den Standardwert.",
+  blankDefault: "Ein leeres Feld übernimmt den Standardwert.",
+  blankLayer:
+    "Ein leeres Feld übernimmt den Wert des letzten Stils darüber, der für die Folie gilt, sonst den von „Standard“.",
   format: "Formatierung",
   bold: "Fett",
   italic: "Kursiv",

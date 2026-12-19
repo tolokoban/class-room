@@ -1,0 +1,58 @@
+details.layerSection {
+  position: relative;
+  margin-top: 0.5em;
+
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    cursor: grab;
+
+    > span {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25em;
+      min-width: 0;
+
+      > span {
+        padding: 0 0.5em;
+        border-radius: 0.25em;
+        font-size: 80%;
+        background: var(--theme-color-secondary-5);
+        color: var(--theme-color-on-secondary-5);
+
+        &[data-sign="-"] {
+          background: var(--theme-color-error);
+          color: var(--theme-color-on-error);
+        }
+      }
+    }
+  }
+
+  > footer {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &.dragged {
+    opacity: 0.4;
+  }
+
+  &[data-drop]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0.25em;
+    border-radius: 0.125em;
+    background: var(--theme-color-secondary-5);
+  }
+
+  &[data-drop="before"]::before {
+    top: -0.375em;
+  }
+
+  &[data-drop="after"]::before {
+    bottom: -0.375em;
+  }
+}

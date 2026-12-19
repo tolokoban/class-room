@@ -36,6 +36,8 @@ export interface SlideContent {
    * but it has no effect on the next slides, as if it was not in the deck.
    */
   disabled?: boolean;
+  /** Tags of the slide: they choose the layers of styles applied to it (see `resolveSlideStyle()`). */
+  tags?: string[];
 }
 
 /**

@@ -5,6 +5,9 @@ import {
   formatTitleNumber,
   getHeadingCss,
   getNumberings,
+  getStyleLayerKey,
+  matchStyleRules,
+  resolveSlideStyle,
   sanitizeSlideStyle,
   slideStyleToCss,
 } from "./style";
@@ -84,5 +87,55 @@ describe("numbering", () => {
     expect(formatTitleNumber([2, 3, 0, 0, 0], 2, numberings)).toBe("2.3");
     expect(formatTitleNumber([0, 3, 0, 0, 0], 2, numberings)).toBe("3.");
     expect(formatTitleNumber([2, 3, 1, 0, 0], 3, numberings)).toBe("");
+  });
+});
+
+describe("layers of styles", () => {
+  it("should keep only the valid layers, without numbering", () => {
+    expect(
+      sanitizeSlideStyle({
+        layers: [
+          { rules: ["+TITLE", "-TITLE", "*X", "-dark"], headings: { h1: { bold: false } } },
+          { rules: ["+TITLE"], headings: { h1: { color: "#123456" } } },
+          { rules: [], headings: { h1: { bold: true } } },
+          { rules: ["-DARK", "+BIG"], headings: { h2: { fontSize: 3, numbering: "decimal" } } },
+          "evil",
+        ],
+      }),
+    ).toEqual({
+      layers: [
+        { rules: ["+TITLE"], headings: { h1: { bold: false } } },
+        { rules: ["-DARK", "+BIG"], headings: { h2: { fontSize: 3 } } },
+      ],
+    });
+  });
+
+  it("should identify a layer by its rules, whatever their order", () => {
+    expect(getStyleLayerKey(["-B", "+A"])).toBe(getStyleLayerKey(["+A", "-B"]));
+  });
+
+  it("should match the slides with all the + tags and none of the - tags", () => {
+    expect(matchStyleRules(["+A", "-B"], ["A", "C"])).toBe(true);
+    expect(matchStyleRules(["+A", "-B"], ["A", "B"])).toBe(false);
+    expect(matchStyleRules(["+A", "+C"], ["A"])).toBe(false);
+    expect(matchStyleRules(["-B"], [])).toBe(true);
+  });
+
+  it("should apply the matching layers in order, attribute by attribute", () => {
+    const style = {
+      headings: { h1: { bold: false, color: "#000000" } },
+      layers: [
+        { rules: ["+A"], headings: { h1: { color: "#ff0000" }, h2: { italic: true } } },
+        { rules: ["+B"], headings: { h1: { color: "#00ff00" } } },
+        { rules: ["+A", "-C"], headings: { h1: { color: "#0000ff" } } },
+      ],
+    };
+    expect(resolveSlideStyle(style, ["A"])).toEqual({
+      headings: { h1: { bold: false, color: "#0000ff" }, h2: { italic: true } },
+    });
+    expect(resolveSlideStyle(style, ["A", "C"])).toEqual({
+      headings: { h1: { bold: false, color: "#ff0000" }, h2: { italic: true } },
+    });
+    expect(resolveSlideStyle(style, [])).toBe(style);
   });
 });

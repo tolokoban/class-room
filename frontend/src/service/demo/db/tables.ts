@@ -219,6 +219,8 @@ export interface PresentationSlideRow {
   activity: string | null;
   /** Missing in the rows saved before this column existed: `true` then. */
   enabled?: boolean;
+  /** Tags separated by spaces (see `presentation_slide.tags`). Missing in the older rows: "". */
+  tags?: string;
 }
 
 /**

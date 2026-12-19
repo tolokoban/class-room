@@ -52,6 +52,10 @@ A slide is GitHub-flavored markdown (tables, strikethrough, task lists…), disp
 - **Relative URLs** (images, links) are relative to the markdown file, not to the page:
   `![keyboard](keyboard.png)` is the file `keyboard.png` in the folder of the slide.
 - Absolute links open in a new tab.
+- An image can have an **inline style**: CSS declarations between braces, right after it
+  (without space), on one or several lines: `![keyboard](keyboard.png){width: 10em}`.
+  Everything up to the first `}` is raw CSS (no markdown in it); write `\{` for a literal brace.
+  This syntax works everywhere `<Md>` is used (see `components/Md/remark-image-style.ts`).
 
 ### Titles
 
@@ -89,6 +93,13 @@ sets the font, size, bold, italic, underline, strikethrough, colors, padding, ma
 numbering of each level of title. The missing attributes keep the default style
 (`DEFAULT_HEADING_STYLES`, which matches `ViewSlide.module.css`). The breadcrumb gets the
 font and the color of its titles. The rules of the pragmas `@class` come after these ones.
+
+`slideStyle.layers` adds styles to some slides only, according to their tags
+(`SlideContent.tags`, given by `useDeck()` for the slides of a presentation). Each layer has
+rules: `+TAG` (the slide must have this tag) and `-TAG` (it must not have it). The layers
+whose rules all match are applied in order on top of the default style, attribute by
+attribute (see `resolveSlideStyle()`). The numbering is the same for every slide: a layer
+never changes it.
 
 ```md
 # Selection

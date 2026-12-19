@@ -24,7 +24,7 @@ export interface SlidesEditorProps {
 
 /**
  * Editor of the slides of a presentation: the previews on the left, and the content
- * of the selected slide on the right. Everything is saved automatically.
+ * of the active slide on the right. Everything is saved automatically.
  */
 export function SlidesEditor({ className, presentationId, initial, onReload }: SlidesEditorProps) {
   const tr = useTranslation();
@@ -47,13 +47,14 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
           name={initial.name}
           slides={editor.slides}
           slideStyle={editor.style}
-          selected={editor.selected?.key ?? null}
+          selection={editor.selection}
           onSelect={editor.select}
           onAdd={editor.add}
           onDuplicate={editor.duplicate}
           onDelete={editor.remove}
           onMove={editor.move}
           onEnable={editor.enable}
+          onChangeTags={editor.changeTags}
         />
         <SlideEditor
           presentationId={presentationId}
@@ -63,6 +64,7 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
           usedImages={editor.usedImages}
           onSaveNow={editor.flush}
           slideStyle={editor.style}
+          tags={editor.tags}
           onSlideStyleChange={editor.changeStyle}
         />
       </SplitView>

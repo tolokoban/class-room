@@ -5,7 +5,7 @@ import { PresentationSlide } from "@/service/calls/presentation";
 import { SaveState, SlidesSaver } from "./saver";
 
 const slides = (markdown: string): PresentationSlide[] => [
-  { markdown, activity: null, enabled: true },
+  { markdown, activity: null, enabled: true, tags: [] },
 ];
 
 /** A saver whose requests last 100 ms, and fail while `failure` is defined. */

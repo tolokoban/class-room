@@ -5,6 +5,7 @@ import { resolveApiUrl } from "@/service/demo/links";
 
 import { readAsBase64 } from "./chunks";
 export * from "./presentation-activity";
+export * from "./presentation-tags";
 import { api, ApiError, ApiErrorTypeAssertion, throwIfError } from "./service";
 
 /** A slides presentation of the current teacher (table `presentation`). */
@@ -187,6 +188,11 @@ export interface PresentationSlide {
   activity: string | null;
   /** A disabled slide stays in the presentation, but is grayed out in the editor. */
   enabled: boolean;
+  /**
+   * Names made of uppercase letters (A-Z), digits and dashes (see `sanitizeSlideTag()`),
+   * without duplicates. They will be used to apply custom styles.
+   */
+  tags: string[];
 }
 
 export interface PresentationSlides {
@@ -223,6 +229,7 @@ export async function presentationSlides(
           markdown: ["|", "null", "string"],
           activity: ["|", "null", "string"],
           enabled: "boolean",
+          tags: ["array", "string"],
         },
       ],
     })
@@ -273,6 +280,7 @@ export async function presentationBroadcast(
           markdown: ["|", "null", "string"],
           activity: ["|", "null", "string"],
           enabled: "boolean",
+          tags: ["array", "string"],
         },
       ],
     })

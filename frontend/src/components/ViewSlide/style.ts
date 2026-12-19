@@ -2,9 +2,14 @@
  * Styles of a whole deck of slides (for now, the titles `#` to `#####`), chosen by the user.
  * Every attribute is optional: without it, the default style of `<ViewSlide>` applies
  * (see `DEFAULT_HEADING_STYLES`, which must match `ViewSlide.module.css`).
+ *
+ * On top of this default style, layers add styles to the slides whose tags match their rules
+ * (see `SlideStyleLayer` and `resolveSlideStyle()`).
  */
 
 import { isBoolean, isNumber, isObject, isString } from "@tolokoban/type-guards";
+
+import { sanitizeSlideTag } from "@/service/calls/presentation-tags";
 
 export const HEADING_LEVELS = [1, 2, 3, 4, 5] as const;
 
@@ -63,8 +68,27 @@ export interface HeadingStyle {
   numbering?: Numbering;
 }
 
-export interface SlideStyle {
+/** Styles of the titles: shared by the default style of a deck and its layers. */
+export interface HeadingsStyle {
   headings?: Partial<Record<HeadingKey, HeadingStyle>>;
+}
+
+/**
+ * Styles added, on top of the default ones, to the slides whose tags match `rules`.
+ * The numbering of the titles is the same for all the slides: a layer never has one.
+ */
+export interface SlideStyleLayer extends HeadingsStyle {
+  /**
+   * At least one rule: `+TAG` (the slide must have this tag) or `-TAG` (it must not have it).
+   * A tag appears in one rule at most. Two layers never have the same rules
+   * (see `getStyleLayerKey()`).
+   */
+  rules: string[];
+}
+
+export interface SlideStyle extends HeadingsStyle {
+  /** Applied in order, after the default style: the last ones win. */
+  layers?: SlideStyleLayer[];
 }
 
 /** The attributes of a title that have a default value. */
@@ -102,6 +126,10 @@ function makeDefault(
   };
 }
 
+/** Maximum number of layers of a deck, and of rules of a layer (`MAX_STYLE_RULES`). */
+const MAX_LAYERS = 50;
+export const MAX_STYLE_RULES = 20;
+
 /** Limits of the sizes (in `em`), to prevent absurd values. */
 const MAX_FONT_SIZE = 10;
 const MIN_FONT_SIZE = 0.25;
@@ -114,12 +142,125 @@ const RX_COLOR = /^#[\da-f]{6}$/i;
  * Use it on anything that comes from the outside: the values end up in CSS rules.
  */
 export function sanitizeSlideStyle(value: unknown): SlideStyle {
-  const headings = isObject(value) ? value.headings : undefined;
-  if (!isObject(headings)) return {};
+  if (!isObject(value)) return {};
+
+  const style: SlideStyle = sanitizeHeadings(value.headings, true);
+  const layers = sanitizeLayers(value.layers);
+  if (layers.length > 0) style.layers = layers;
+  return style;
+}
+
+/**
+ * @returns The valid layers (see `sanitizeSlideStyle()`): the ones without any valid rule,
+ * or with the same rules as a previous one, are dropped.
+ */
+function sanitizeLayers(value: unknown): SlideStyleLayer[] {
+  if (!Array.isArray(value)) return [];
+
+  const layers: SlideStyleLayer[] = [];
+  const keys = new Set<string>();
+  for (const item of value.slice(0, MAX_LAYERS)) {
+    if (!isObject(item)) continue;
+
+    const rules = sanitizeStyleRules(item.rules);
+    const key = getStyleLayerKey(rules);
+    if (rules.length === 0 || keys.has(key)) continue;
+
+    keys.add(key);
+    layers.push({ rules, ...sanitizeHeadings(item.headings, false) });
+  }
+  return layers;
+}
+
+/**
+ * @returns The valid rules (`+TAG` or `-TAG`) of `value`, in the same order. A rule on a tag
+ * that already has one is dropped.
+ */
+export function sanitizeStyleRules(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+
+  const rules: string[] = [];
+  const tags = new Set<string>();
+  for (const rule of value) {
+    const parsed = parseStyleRule(rule);
+    if (!parsed || tags.has(parsed.tag)) continue;
+
+    tags.add(parsed.tag);
+    rules.push(rule as string);
+  }
+  return rules.slice(0, MAX_STYLE_RULES);
+}
+
+/**
+ * @returns The sign and the tag of a rule of a layer, or `null` if it is not valid:
+ * `+` or `-` followed by a valid tag (see `sanitizeSlideTag()`).
+ */
+export function parseStyleRule(rule: unknown): { sign: "+" | "-"; tag: string } | null {
+  if (!isString(rule)) return null;
+
+  const sign = rule.charAt(0);
+  const tag = rule.slice(1);
+  if ((sign !== "+" && sign !== "-") || tag === "" || sanitizeSlideTag(tag) !== tag) return null;
+
+  return { sign, tag };
+}
+
+/**
+ * @returns What identifies a layer among the others: its rules, sorted and joined by spaces.
+ * The order of the rules does not matter: `+A -B` and `-B +A` are the same layer.
+ */
+export function getStyleLayerKey(rules: readonly string[]): string {
+  return [...rules].sort().join(" ");
+}
+
+/**
+ * @returns `true` if a slide with these tags gets the styles of a layer with these rules:
+ * it has all the tags of the `+` rules, and none of the tags of the `-` rules.
+ */
+export function matchStyleRules(rules: readonly string[], tags: readonly string[]): boolean {
+  return rules.every((rule) => {
+    const parsed = parseStyleRule(rule);
+    return parsed !== null && tags.includes(parsed.tag) === (parsed.sign === "+");
+  });
+}
+
+/**
+ * @returns The styles of the titles of a slide with these tags: the default ones of `style`,
+ * overwritten, attribute by attribute, by the layers whose rules match the tags, in order.
+ * It is `style` itself when no layer matches.
+ */
+export function resolveSlideStyle(
+  style: SlideStyle | undefined,
+  tags: readonly string[],
+): HeadingsStyle | undefined {
+  const layers = (style?.layers ?? []).filter(({ rules }) => matchStyleRules(rules, tags));
+  return layers.reduce<HeadingsStyle | undefined>(mergeHeadingsStyles, style);
+}
+
+/** @returns The styles of the titles of `base`, overwritten (attribute by attribute) by `over`. */
+export function mergeHeadingsStyles(
+  base: HeadingsStyle | undefined,
+  over: HeadingsStyle,
+): HeadingsStyle {
+  const headings: Partial<Record<HeadingKey, HeadingStyle>> = {};
+  for (const level of HEADING_LEVELS) {
+    const heading = { ...getHeadingStyle(base, level), ...getHeadingStyle(over, level) };
+    if (Object.keys(heading).length > 0) headings[`h${level}`] = heading;
+  }
+  return Object.keys(headings).length > 0 ? { headings } : {};
+}
+
+/**
+ * @returns `{ headings }` with the valid styles of the titles of `value`, or `{}` if there is none.
+ * @param withNumbering `false` for a layer: the numbering is dropped.
+ */
+function sanitizeHeadings(value: unknown, withNumbering: boolean): HeadingsStyle {
+  if (!isObject(value)) return {};
 
   const result: Partial<Record<HeadingKey, HeadingStyle>> = {};
   for (const level of HEADING_LEVELS) {
-    const heading = sanitizeHeadingStyle(headings[`h${level}`]);
+    const heading = sanitizeHeadingStyle(value[`h${level}`]);
+    if (!withNumbering) delete heading.numbering;
     if (Object.keys(heading).length > 0) result[`h${level}`] = heading;
   }
   return Object.keys(result).length > 0 ? { headings: result } : {};
@@ -154,12 +295,18 @@ function sanitizeHeadingStyle(value: unknown): HeadingStyle {
 }
 
 /** @returns The style of a title, or an empty object if it has none. */
-export function getHeadingStyle(style: SlideStyle | undefined, level: HeadingLevel): HeadingStyle {
+export function getHeadingStyle(
+  style: HeadingsStyle | undefined,
+  level: HeadingLevel,
+): HeadingStyle {
   return style?.headings?.[`h${level}`] ?? {};
 }
 
-/** @returns The numbering of each level of title, in order (`numberings[0]` for `#`). */
-export function getNumberings(style: SlideStyle | undefined): Numbering[] {
+/**
+ * @returns The numbering of each level of title, in order (`numberings[0]` for `#`).
+ * Only the default style of the deck has numberings (never its layers).
+ */
+export function getNumberings(style: HeadingsStyle | undefined): Numbering[] {
   return HEADING_LEVELS.map(
     (level) => getHeadingStyle(style, level).numbering ?? DEFAULT_HEADING_STYLES[level].numbering,
   );
@@ -201,9 +348,13 @@ export function getHeadingCss(
  * @returns The CSS rules of the titles of the slide whose attribute `data-slide-scope`
  * is `scope`, or `undefined` if the style changes nothing.
  * The breadcrumb (the titles repeated from the previous slides) gets the same font and color.
- * Caveat: `style` must have been sanitized (see `sanitizeSlideStyle()`).
+ * Caveat: `style` must have been sanitized (see `sanitizeSlideStyle()`). For a slide with tags,
+ * give the result of `resolveSlideStyle()`.
  */
-export function slideStyleToCss(style: SlideStyle | undefined, scope: string): string | undefined {
+export function slideStyleToCss(
+  style: HeadingsStyle | undefined,
+  scope: string,
+): string | undefined {
   // The attribute is repeated to be more specific than the rules of `ViewSlide.module.css`.
   const root = `div[data-slide-scope=${JSON.stringify(scope)}][data-slide-scope] > div`;
   const rules: string[] = [];

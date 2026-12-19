@@ -11,7 +11,13 @@ import {
   type SlideFile,
   type SlideSource,
 } from "./deck";
-import { getNumberings, type Numbering, type SlideStyle, slideStyleToCss } from "./style";
+import {
+  getNumberings,
+  type Numbering,
+  resolveSlideStyle,
+  type SlideStyle,
+  slideStyleToCss,
+} from "./style";
 import { useTranslation } from "./translation";
 
 /**
@@ -20,7 +26,8 @@ import { useTranslation } from "./translation";
  * The markdown files are only loaded once.
  * @param customResolveUrl Called first to resolve the URLs of the images and links. It should
  * be stable: the slide is rendered again when it changes.
- * @param slideStyle Style of the titles of the deck (numbering, fonts…).
+ * @param slideStyle Style of the titles of the deck (numbering, fonts…). Its layers apply
+ * according to the tags of the slide (see `SlideContent.tags`).
  */
 export function useViewSlide(
   value: SlideSource[],
@@ -53,6 +60,7 @@ export function useViewSlide(
   );
   const slide = useStableValue(parsed);
   const source = value[last];
+  const tags = source && isSlideContent(source) ? source.tags : undefined;
   const sourceUrl = source === undefined ? null : getSlideUrl(source, lang);
   const base = new URL(sourceUrl ?? "", document.baseURI).href;
   /** Relative URLs of the content (images, links) are relative to the markdown file. */
@@ -76,7 +84,7 @@ export function useViewSlide(
     /** Value of the attribute `data-slide-scope` of the root element. */
     scope,
     styles: joinStyles(
-      slideStyleToCss(slideStyle, scope),
+      slideStyleToCss(resolveSlideStyle(slideStyle, tags ?? NO_TAGS), scope),
       slide ? scopeStyles(slide.styles, scope) : undefined,
     ),
     resolveUrl: handleResolveUrl,
@@ -84,6 +92,7 @@ export function useViewSlide(
 }
 
 const NO_CONTENTS: string[] = [];
+const NO_TAGS: string[] = [];
 
 /**
  * Decks without any file to load, already parsed, with the numberings of their titles

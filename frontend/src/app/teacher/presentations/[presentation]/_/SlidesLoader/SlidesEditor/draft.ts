@@ -35,7 +35,7 @@ export function deleteDraft(presentationId: number) {
 
 /**
  * @returns The draft of this presentation, or `null`. The drafts stored before the styles
- * existed get the default styles.
+ * existed get the default styles (and `makeEditorSlide()` fixes the slides without tags).
  */
 export function loadDraft(presentationId: number): SlidesDraft | null {
   try {

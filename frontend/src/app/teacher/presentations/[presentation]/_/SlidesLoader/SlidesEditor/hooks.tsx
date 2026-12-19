@@ -10,23 +10,30 @@ import { deleteDraft, loadDraft, saveDraft } from "./draft";
 import { RestoreDialog } from "./RestoreDialog";
 import { SaveState, SlidesSaver } from "./saver";
 import {
+  changeTags,
+  collectTags,
+  duplicateSlides,
   EditorContent,
   EditorSlide,
   getNeighbour,
   insertSlide,
   makeEditorSlide,
   moveSlide,
+  SelectionMode,
   toPayload,
+  updateSelection,
 } from "./slides";
 
 /**
- * State of the editor: the slides, the selected one, the styles of the presentation,
+ * State of the editor: the slides, the selected ones, the styles of the presentation,
  * and their automatic save.
  */
 export function useSlidesEditor(presentationId: number, initial: PresentationSlides) {
   const [slides, setSlides] = React.useState(() => initial.slides.map(makeEditorSlide));
   const [style, setStyle] = React.useState(initial.style);
-  const [selectedKey, select] = React.useState<number | null>(slides[0]?.key ?? null);
+  const selection = useSelection(slides);
+  const selectedKey = selection.keys[0] ?? null;
+  const select = selection.selectOnly;
   const [placeholders] = React.useState(() => new Set<string>());
   const { saveState, saver } = useAutosave(presentationId, initial.revision);
   const change = (update: (slides: EditorSlide[]) => EditorSlide[]) => setSlides(update);
@@ -51,40 +58,48 @@ export function useSlidesEditor(presentationId: number, initial: PresentationSli
     slides,
     /** Styles of the whole presentation. */
     style,
+    /** All the tags of the slides, sorted. */
+    tags: useSortedTags(slides),
     changeStyle: (update: (style: SlideStyle) => SlideStyle) => setStyle(update),
+    /** The active slide: the one that is edited. */
     selected: slides.find(({ key }) => key === selectedKey) ?? null,
-    select,
+    /** Keys of the selected slides. The first one is the active slide. */
+    selection: selection.keys,
+    /** Change the selection after a click on the slide `key`. */
+    select: selection.select,
     /** Texts displayed during the upload of the images (see `toPayload()`). */
     placeholders,
     /** Insert a slide after the selected one, and select it. */
     add: (type: "markdown" | "activity") => {
       const slide = makeEditorSlide(
         type === "markdown"
-          ? { markdown: "", activity: null, enabled: true }
-          : { markdown: null, activity: "", enabled: true },
+          ? { markdown: "", activity: null, enabled: true, tags: [] }
+          : { markdown: null, activity: "", enabled: true, tags: [] },
       );
       change((current) => insertSlide(current, slide, selectedKey));
       select(slide.key);
     },
-    /** Insert a copy of a slide just after it, and select the copy. */
-    duplicate: (key: number) => {
-      const original = slides.find((slide) => slide.key === key);
-      if (!original) return;
+    /** Insert copies of slides just after the last of them, and select the copies. */
+    duplicate: (keys: number[]) => {
+      const result = duplicateSlides(slides, keys);
+      if (result.copies.length === 0) return;
 
-      const copy = makeEditorSlide(original);
-      change((current) => insertSlide(current, copy, key));
-      select(copy.key);
+      change(() => result.slides);
+      selection.set(result.copies.map(({ key }) => key));
     },
-    remove: (key: number) => {
-      if (key === selectedKey) select(getNeighbour(slides, key));
-      change((current) => current.filter((slide) => slide.key !== key));
+    remove: (keys: number[]) => {
+      if (selection.keys.some((key) => keys.includes(key))) select(getNeighbour(slides, keys));
+      change((current) => current.filter((slide) => !keys.includes(slide.key)));
     },
     move: (key: number, gap: number) => change((current) => moveSlide(current, key, gap)),
-    /** Enable or disable a slide. */
-    enable: (key: number, enabled: boolean) =>
+    /** Enable or disable slides. */
+    enable: (keys: number[], enabled: boolean) =>
       change((current) =>
-        current.map((slide) => (slide.key === key ? { ...slide, enabled } : slide)),
+        current.map((slide) => (keys.includes(slide.key) ? { ...slide, enabled } : slide)),
       ),
+    /** Add tags to slides, and remove others. */
+    changeTags: (keys: number[], added: string[], removed: string[]) =>
+      change((current) => changeTags(current, keys, added, removed)),
     /** Change the content of a slide. Nothing happens if it has been deleted. */
     change: (key: number, update: (slide: EditorSlide) => Partial<EditorSlide>) =>
       change((current) =>
@@ -102,6 +117,34 @@ export function useSlidesEditor(presentationId: number, initial: PresentationSli
       deleteDraft(presentationId);
     },
   };
+}
+
+/**
+ * The selected slides (the first one is the active one). The keys of the slides that
+ * do not exist anymore are ignored.
+ */
+function useSelection(slides: EditorSlide[]) {
+  const [selection, setSelection] = React.useState<number[]>(() =>
+    slides[0] ? [slides[0].key] : [],
+  );
+  const keys = React.useMemo(
+    () => selection.filter((key) => slides.some((slide) => slide.key === key)),
+    [selection, slides],
+  );
+
+  return {
+    keys,
+    set: setSelection,
+    /** Select only one slide (or none). */
+    selectOnly: (key: number | null) => setSelection(key === null ? [] : [key]),
+    select: (key: number, mode: SelectionMode) =>
+      setSelection(updateSelection(slides, keys, key, mode)),
+  };
+}
+
+/** @returns All the tags of the slides, sorted, without duplicates. */
+function useSortedTags(slides: EditorSlide[]): string[] {
+  return React.useMemo(() => collectTags(slides).sort(), [slides]);
 }
 
 /** @returns The IDs of the images used by the slides. */

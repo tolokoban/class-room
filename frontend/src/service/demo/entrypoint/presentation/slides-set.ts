@@ -1,8 +1,10 @@
 import { DemoContext, field, hasField, isInt } from "../../context";
 import {
   DemoSlide,
+  encodePresentationSlideTags,
   encodePresentationStyle,
   listPresentationSlides,
+  parsePresentationSlideTags,
   resolvePresentation,
 } from "../../lib/presentation";
 
@@ -40,8 +42,13 @@ export default async function presentationSlidesSet(
   }
 
   await ctx.db.deleteWhere("presentation_slide", (row) => row.presentation === presentationId);
-  for (const [position, slide] of slides.entries()) {
-    await ctx.db.insert("presentation_slide", { presentation: presentationId, position, ...slide });
+  for (const [position, { tags, ...slide }] of slides.entries()) {
+    await ctx.db.insert("presentation_slide", {
+      presentation: presentationId,
+      position,
+      ...slide,
+      tags: encodePresentationSlideTags(tags),
+    });
   }
   await ctx.db.update("presentation", presentationId, {
     revision: revision + 1,
@@ -59,18 +66,19 @@ function parseSlides(value: unknown): DemoSlide[] | false {
     const markdown = field(item, "markdown");
     const activity = field(item, "activity");
     const enabled = field(item, "enabled") ?? true;
-    if (typeof enabled !== "boolean") return false;
+    const tags = parsePresentationSlideTags(field(item, "tags") ?? []);
+    if (typeof enabled !== "boolean" || tags === false) return false;
 
     if (activity === null) {
       if (typeof markdown !== "string") return false;
       if (new Blob([markdown]).size > PRESENTATION_MAX_MARKDOWN_SIZE) return false;
 
-      slides.push({ markdown, activity, enabled });
+      slides.push({ markdown, activity, enabled, tags });
     } else {
       if (markdown !== null || typeof activity !== "string" || activity.length > 255) return false;
       if (!/^([\w-]+(\/[\w-]+)*)?$/.test(activity)) return false;
 
-      slides.push({ markdown, activity, enabled });
+      slides.push({ markdown, activity, enabled, tags });
     }
   }
   return slides;

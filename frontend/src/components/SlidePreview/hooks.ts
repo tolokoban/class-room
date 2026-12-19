@@ -34,14 +34,14 @@ export function usePreviewScale() {
  * @returns The attribute `value` of `<ViewSlide>` for the slides of a presentation.
  * It only changes with `slides`. The disabled slides have no effect on the numbers of the titles
  * (nor the background…) of the next ones (see `SlideContent.disabled`), like in the slideshows,
- * where they are skipped.
+ * where they are skipped. The tags of the slides choose the layers of styles applied to them.
  */
 export function useDeck(slides: PresentationSlide[]): Array<SlideContent | null> {
   return React.useMemo(
     () =>
-      slides.map(({ markdown, enabled }) => {
+      slides.map(({ markdown, enabled, tags }) => {
         if (markdown === null) return null;
-        return enabled ? { markdown } : { markdown, disabled: true };
+        return enabled ? { markdown, tags } : { markdown, tags, disabled: true };
       }),
     [slides],
   );

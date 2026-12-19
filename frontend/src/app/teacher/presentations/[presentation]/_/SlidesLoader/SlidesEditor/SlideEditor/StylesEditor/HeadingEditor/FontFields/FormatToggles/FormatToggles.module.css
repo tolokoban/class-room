@@ -19,6 +19,12 @@ fieldset.formatToggles {
         border-color: var(--theme-color-primary-5);
       }
 
+      /* The attribute is not left blank: it does not take the default value anymore. */
+      &[data-set="true"] {
+        outline: 0.125em solid var(--theme-color-secondary-5);
+        outline-offset: 0.125em;
+      }
+
       &.bold {
         font-weight: bold;
       }

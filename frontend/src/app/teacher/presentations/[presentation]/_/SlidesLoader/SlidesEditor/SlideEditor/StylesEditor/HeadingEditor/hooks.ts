@@ -1,19 +1,25 @@
 import {
   DEFAULT_HEADING_STYLES,
+  DefaultHeadingStyle,
   getHeadingStyle,
   HeadingKey,
   HeadingLevel,
+  HeadingsStyle,
   HeadingStyle,
-  SlideStyle,
 } from "@/components/ViewSlide";
 
 import { SetHeadingAttribute } from "./types";
 
-/** Style of the title `level`, and the functions that change it. */
+/**
+ * Style of the title `level`, and the functions that change it.
+ * @param base The default style of the presentation when `style` is a layer: its values are
+ * the default ones of the layer.
+ */
 export function useHeadingEditor(
   level: HeadingLevel,
-  style: SlideStyle,
-  onChange: (update: (style: SlideStyle) => SlideStyle) => void,
+  style: HeadingsStyle,
+  onChange: (update: (style: HeadingsStyle) => HeadingsStyle) => void,
+  base?: HeadingsStyle,
 ) {
   const value = getHeadingStyle(style, level);
   const set: SetHeadingAttribute = (key, attribute) =>
@@ -23,7 +29,7 @@ export function useHeadingEditor(
 
   return {
     value,
-    defaults: DEFAULT_HEADING_STYLES[level],
+    defaults: getDefaults(level, base),
     set,
     /** `false` if the title already has the default style. */
     canReset: Object.keys(value).length > 0,
@@ -37,11 +43,11 @@ export function useHeadingEditor(
  * `undefined` are removed, and so is a title without any attribute: the styles stay as small
  * as possible.
  */
-export function setHeadingStyle(
-  style: SlideStyle,
+export function setHeadingStyle<T extends HeadingsStyle>(
+  style: T,
   level: HeadingLevel,
   heading: HeadingStyle,
-): SlideStyle {
+): T {
   const cleaned = Object.fromEntries(
     Object.entries(heading).filter(([, value]) => value !== undefined),
   ) as HeadingStyle;
@@ -49,5 +55,14 @@ export function setHeadingStyle(
   const headings = { ...style.headings };
   if (Object.keys(cleaned).length > 0) headings[key] = cleaned;
   else delete headings[key];
-  return Object.keys(headings).length > 0 ? { ...style, headings } : {};
+  const { headings: _previous, ...rest } = style;
+  return (Object.keys(headings).length > 0 ? { ...rest, headings } : rest) as T;
+}
+
+/**
+ * @returns The values of the attributes of the title `level` that are not defined: the ones of
+ * `base` (the default style of the presentation, for a layer), or else the built-in ones.
+ */
+function getDefaults(level: HeadingLevel, base: HeadingsStyle | undefined): DefaultHeadingStyle {
+  return { ...DEFAULT_HEADING_STYLES[level], ...getHeadingStyle(base, level) };
 }

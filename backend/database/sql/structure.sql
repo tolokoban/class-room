@@ -343,6 +343,9 @@ CREATE TABLE `classroom_presentation_slide` (
   `activity` VARCHAR(255) DEFAULT NULL,
   -- A disabled slide stays in the presentation, but is grayed out in the editor.
   `enabled` TINYINT NOT NULL DEFAULT 1,
+  -- Tags of the slide, separated by spaces (e.g. `TITLE TWO-COLUMNS`), for custom styles.
+  -- A tag is made of uppercase letters (A-Z), digits and dashes.
+  `tags` VARCHAR(1024) NOT NULL DEFAULT '',
   INDEX (`presentation`, `position`)
 );
 ALTER TABLE `classroom_presentation_slide` ADD FOREIGN KEY (`presentation`) REFERENCES `classroom_presentation` (`id`) ON DELETE CASCADE;

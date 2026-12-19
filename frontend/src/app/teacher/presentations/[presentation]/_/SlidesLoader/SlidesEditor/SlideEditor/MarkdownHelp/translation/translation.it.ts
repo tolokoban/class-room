@@ -12,6 +12,7 @@ const IT: typeof FR = {
 **grassetto**, _corsivo_, \`codice\`
 [un link](https://example.org)
 ![descrizione](image:12)
+![descrizione](image:12){width: 10em; border-radius: .5em}
 
 - elemento
 - altro elemento

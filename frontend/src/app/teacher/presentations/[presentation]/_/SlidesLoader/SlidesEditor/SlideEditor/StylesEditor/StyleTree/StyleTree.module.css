@@ -1,0 +1,28 @@
+nav.styleTree {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border-right: 1px solid var(--theme-color-neutral-5);
+
+  > div {
+    padding: 0.5em;
+    overflow: auto;
+
+    details > summary {
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0.125em 0.5em;
+    }
+
+    /* The sections nested in a section are indented. */
+    details details {
+      margin: 0.25em 0 0 1em;
+    }
+  }
+
+  > footer {
+    display: flex;
+    justify-content: center;
+    padding: 0.5em;
+    border-top: 1px solid var(--theme-color-neutral-5);
+  }
+}

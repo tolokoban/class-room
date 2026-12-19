@@ -4,7 +4,7 @@ import {
   getHeadingStyle,
   getNumberings,
   HeadingLevel,
-  SlideStyle,
+  HeadingsStyle,
 } from "@/components/ViewSlide";
 
 /** The counters of the titles in the previews: each title is the first of its level. */
@@ -16,7 +16,7 @@ const PREVIEW_COUNTS = [1, 1, 1, 1, 1];
  * the first title of this level ("" if it is not numbered).
  */
 export function getHeadingPreview(
-  style: SlideStyle,
+  style: HeadingsStyle,
   level: HeadingLevel,
 ): { number: string; style: React.CSSProperties } {
   const {

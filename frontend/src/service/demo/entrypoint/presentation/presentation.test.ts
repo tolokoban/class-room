@@ -122,7 +122,7 @@ describe("demo/presentation", () => {
     expect(await call("presentation/slides", { presentationId: 1 })).toEqual({
       name: "TCP/IP",
       revision: 0,
-      slides: [{ markdown: "# Hello", activity: null, enabled: true }],
+      slides: [{ markdown: "# Hello", activity: null, enabled: true, tags: [] }],
       style: {},
     });
     expect(await save(0, slides)).toEqual({ revision: 1 });
@@ -137,8 +137,32 @@ describe("demo/presentation", () => {
     // `enabled` is optional: `true` by default.
     expect(await save(1, [{ markdown: "a", activity: null }])).toEqual({ revision: 2 });
     expect(await call("presentation/slides", { presentationId: 1 })).toMatchObject({
-      slides: [{ markdown: "a", activity: null, enabled: true }],
+      slides: [{ markdown: "a", activity: null, enabled: true, tags: [] }],
     });
+  });
+
+  it("should save the tags of the slides", async () => {
+    const { call } = await makeTree();
+    const save = (revision: number, tags: unknown) =>
+      call("presentation/slides-set", {
+        presentationId: 1,
+        revision,
+        slides: [{ markdown: "a", activity: null, tags }],
+      });
+    expect(await save(0, ["TITLE", "TWO-COLUMNS", "A1", "TITLE"])).toEqual({ revision: 1 });
+    // The duplicates are removed.
+    expect(await call("presentation/slides", { presentationId: 1 })).toMatchObject({
+      slides: [{ markdown: "a", tags: ["TITLE", "TWO-COLUMNS", "A1"] }],
+    });
+    for (const invalid of ["A", [""], ["a"], ["É"], ["A B"], ["A".repeat(33)], [1]]) {
+      expect(await save(1, invalid)).toBe(-80901);
+    }
+    expect(
+      await save(
+        1,
+        Array.from({ length: 21 }, (_, i) => `T${i}`),
+      ),
+    ).toBe(-80901);
   });
 
   it("should save the styles with the slides", async () => {
@@ -278,7 +302,7 @@ describe("demo/presentation", () => {
     expect(await call("presentation/broadcast", { classroomCode: "A" })).toEqual({
       presentationId: 1,
       name: "TCP/IP",
-      slides: [{ markdown: "# Hello", activity: null, enabled: true }],
+      slides: [{ markdown: "# Hello", activity: null, enabled: true, tags: [] }],
       style: {},
     });
     expect(await call("presentation/broadcast", { classroomCode: "" })).toBe(-81501);

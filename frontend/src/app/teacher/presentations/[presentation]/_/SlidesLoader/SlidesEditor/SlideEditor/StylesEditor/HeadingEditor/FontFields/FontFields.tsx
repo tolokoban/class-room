@@ -4,8 +4,9 @@ import { FONT_FAMILIES, FontFamily, Numbering, NUMBERINGS } from "@/components/V
 
 import { useTranslation } from "../translation";
 import { HeadingFieldsProps } from "../types";
+import { FontSizeField } from "./FontSizeField";
 import { FormatToggles } from "./FormatToggles";
-import { FONT_NAMES, formatFontSize, formatNumberingExample, getFontSizes } from "./options";
+import { FONT_NAMES, formatNumberingExample } from "./options";
 
 import Styles from "./FontFields.module.css";
 
@@ -14,8 +15,19 @@ const $ = Theme.classNames;
 /** Key of the item "default value" of the lists. */
 const DEFAULT = "";
 
+export interface FontFieldsProps extends HeadingFieldsProps {
+  /** `false` to hide the numbering (the layers of styles can't change it). */
+  withNumbering: boolean;
+}
+
 /** Font, size, bold/italic/underline/strikethrough and numbering of a title. */
-export function FontFields({ className, value, defaults, onChange }: HeadingFieldsProps) {
+export function FontFields({
+  className,
+  value,
+  defaults,
+  withNumbering,
+  onChange,
+}: FontFieldsProps) {
   const tr = useTranslation();
   const numberingLabel = (numbering: Numbering) =>
     numbering === "none" ? tr.noNumbering : formatNumberingExample(numbering);
@@ -36,29 +48,26 @@ export function FontFields({ className, value, defaults, onChange }: HeadingFiel
           )),
         ]}
       </ViewCombo>
-      <ViewCombo
-        label={tr.fontSize}
-        value={value.fontSize === undefined ? DEFAULT : String(value.fontSize)}
-        onChange={(key) => onChange("fontSize", key ? Number(key) : undefined)}
-      >
-        {[
-          <div key={DEFAULT}>{tr.defaultValue$(formatFontSize(defaults.fontSize))}</div>,
-          ...getFontSizes(value.fontSize).map((size) => (
-            <div key={String(size)}>{formatFontSize(size)}</div>
-          )),
-        ]}
-      </ViewCombo>
+      <FontSizeField
+        value={value.fontSize}
+        placeholder={defaults.fontSize}
+        onChange={(size) => onChange("fontSize", size)}
+      />
       <FormatToggles value={value} defaults={defaults} onChange={onChange} />
-      <ViewCombo
-        label={tr.numbering}
-        value={value.numbering ?? DEFAULT}
-        onChange={(key) => onChange("numbering", key ? (key as Numbering) : undefined)}
-      >
-        {[
-          <div key={DEFAULT}>{tr.defaultValue$(numberingLabel(defaults.numbering))}</div>,
-          ...NUMBERINGS.map((numbering) => <div key={numbering}>{numberingLabel(numbering)}</div>),
-        ]}
-      </ViewCombo>
+      {withNumbering && (
+        <ViewCombo
+          label={tr.numbering}
+          value={value.numbering ?? DEFAULT}
+          onChange={(key) => onChange("numbering", key ? (key as Numbering) : undefined)}
+        >
+          {[
+            <div key={DEFAULT}>{tr.defaultValue$(numberingLabel(defaults.numbering))}</div>,
+            ...NUMBERINGS.map((numbering) => (
+              <div key={numbering}>{numberingLabel(numbering)}</div>
+            )),
+          ]}
+        </ViewCombo>
+      )}
     </div>
   );
 }

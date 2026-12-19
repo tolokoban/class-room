@@ -1,10 +1,10 @@
 import React from "react";
 import { Theme } from "@tolokoban/ui";
 import Markdown, { type Components, defaultUrlTransform, type Options } from "react-markdown";
-import remarkGfm from "remark-gfm";
 
 import { isAbsoluteUrl } from "@/utils/url";
 
+import { useMarkdownSource } from "./hooks";
 import { ProgressiveImage } from "./ProgressiveImage";
 
 import Styles from "./Md.module.css";
@@ -15,7 +15,10 @@ export interface MdProps {
   className?: string;
   /** Markdown source to display. */
   value: string;
-  /** Extra remark plugins, applied after GFM. */
+  /**
+   * Extra remark plugins, applied after GFM and the styles of the images
+   * (`![alt](image.png){width: 3em}`, see `remarkImageStyle`).
+   */
   remarkPlugins?: Options["remarkPlugins"];
   /**
    * Custom resolution of the URLs of links and images (`attachment:name.pdf` for instance).
@@ -42,17 +45,14 @@ const COMPONENTS: Components = {
 
 export function Md({ className, value, remarkPlugins, resolveUrl, resolvePreviewUrl }: MdProps) {
   const components = useComponents(resolvePreviewUrl);
+  const { source, plugins } = useMarkdownSource(value, remarkPlugins);
   const urlTransform = resolveUrl
     ? (url: string) => resolveUrl(url) ?? defaultUrlTransform(url)
     : defaultUrlTransform;
   return (
     <div className={$.join(className, Styles.md)}>
-      <Markdown
-        components={components}
-        remarkPlugins={[remarkGfm, ...(remarkPlugins ?? [])]}
-        urlTransform={urlTransform}
-      >
-        {value}
+      <Markdown components={components} remarkPlugins={plugins} urlTransform={urlTransform}>
+        {source}
       </Markdown>
     </div>
   );

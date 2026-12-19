@@ -12,6 +12,7 @@ const DE: typeof FR = {
 **fett**, _kursiv_, \`Code\`
 [ein Link](https://example.org)
 ![Beschreibung](image:12)
+![Beschreibung](image:12){width: 10em; border-radius: .5em}
 
 - Element
 - weiteres Element

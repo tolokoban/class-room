@@ -10,6 +10,7 @@ const FR = {
 **gras**, _italique_, \`code\`
 [un lien](https://example.org)
 ![description](image:12)
+![description](image:12){width: 10em; border-radius: .5em}
 
 - élément
 - autre élément

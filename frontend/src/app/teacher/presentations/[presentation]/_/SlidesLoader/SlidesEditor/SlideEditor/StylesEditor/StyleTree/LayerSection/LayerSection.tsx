@@ -1,0 +1,98 @@
+import { IconDelete, IconMenu, Theme, ViewButton, ViewTooltip } from "@tolokoban/ui";
+
+import {
+  getStyleLayerKey,
+  HeadingLevel,
+  HeadingsStyle,
+  SlideStyleLayer,
+} from "@/components/ViewSlide";
+
+import { HeadingList } from "../HeadingList";
+import { useAutoOpen } from "./hooks";
+import { useTranslation } from "./translation";
+
+import Styles from "./LayerSection.module.css";
+
+const $ = Theme.classNames;
+
+/** Drag & drop of a layer (see `useStyleTree()`). */
+export interface LayerDrag {
+  /** This layer is being moved. */
+  dragged: boolean;
+  /** Display a line where the dragged layer will be dropped. */
+  drop?: "before" | "after";
+  onDragStart(this: void, event: React.DragEvent): void;
+  onDragOver(this: void, event: React.DragEvent<HTMLElement>): void;
+  onDrop(this: void, event: React.DragEvent): void;
+  onDragEnd(this: void): void;
+}
+
+export interface LayerSectionProps {
+  className?: string;
+  /** Name shared with the sections of the same level: only one of them can be expanded. */
+  group: string;
+  layer: SlideStyleLayer;
+  /** The styles of the slides of this layer (default style + layer), for the previews. */
+  preview: HeadingsStyle;
+  /** Level of the title whose style is being edited, or `null` if it is in another section. */
+  selected: HeadingLevel | null;
+  /** Expand the section when it appears (for a new layer). */
+  autoOpen: boolean;
+  drag: LayerDrag;
+  onSelect(this: void, level: HeadingLevel): void;
+  onDelete(this: void): void;
+}
+
+/**
+ * Collapsible section of a layer of styles: its rules in the summary (that can be dragged
+ * to reorder the layers), the list of its titles, and a button to delete it.
+ */
+export function LayerSection({
+  className,
+  group,
+  layer,
+  preview,
+  selected,
+  autoOpen,
+  drag,
+  onSelect,
+  onDelete,
+}: LayerSectionProps) {
+  const tr = useTranslation();
+  const ref = useAutoOpen(autoOpen);
+
+  return (
+    <details
+      ref={ref}
+      name={group}
+      className={$.join(className, Styles.layerSection, drag.dragged && Styles.dragged)}
+      data-drop={drag.drop}
+      onDragOver={drag.onDragOver}
+      onDrop={drag.onDrop}
+    >
+      <summary draggable onDragStart={drag.onDragStart} onDragEnd={drag.onDragEnd}>
+        <ViewTooltip content={tr.drag}>
+          <IconMenu />
+        </ViewTooltip>
+        <span>
+          {layer.rules.map((rule) => (
+            <span key={rule} data-sign={rule.charAt(0)}>
+              {rule}
+            </span>
+          ))}
+        </span>
+      </summary>
+      <HeadingList
+        name={`${group}-${getStyleLayerKey(layer.rules)}`}
+        value={preview}
+        selected={selected}
+        onSelect={onSelect}
+      />
+      <footer>
+        <ViewButton variant="text" icon={IconDelete} onClick={onDelete}>
+          {tr.delete}
+        </ViewButton>
+      </footer>
+    </details>
+  );
+}

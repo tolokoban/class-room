@@ -28,6 +28,8 @@ export interface SlideEditorProps {
   onSaveNow(this: void): Promise<void>;
   /** Styles of the whole presentation. */
   slideStyle: SlideStyle;
+  /** All the tags of the slides, sorted (see `StylesEditor`). */
+  tags: string[];
   onSlideStyleChange(this: void, update: (style: SlideStyle) => SlideStyle): void;
 }
 
@@ -44,6 +46,7 @@ export function SlideEditor({
   usedImages,
   onSaveNow,
   slideStyle,
+  tags,
   onSlideStyleChange,
 }: SlideEditorProps) {
   const tr = useTranslation();
@@ -75,7 +78,7 @@ export function SlideEditor({
         onSaveNow={onSaveNow}
       />
     ),
-    styles: <StylesEditor value={slideStyle} onChange={onSlideStyleChange} />,
+    styles: <StylesEditor value={slideStyle} tags={tags} onChange={onSlideStyleChange} />,
     help: <MarkdownHelp />,
   };
   return (

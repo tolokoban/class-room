@@ -7,6 +7,11 @@ const IT: typeof FR = {
   defaultValue: "Predefinito ($1)",
   fontFamily: "Carattere",
   fontSize: "Dimensione",
+  fontSizeHelp:
+    "In percentuale rispetto alla dimensione del testo della diapositiva. Lascia vuoto per il valore predefinito.",
+  blankDefault: "Un campo lasciato vuoto prende il valore predefinito.",
+  blankLayer:
+    "Un campo lasciato vuoto prende il valore dell'ultimo stile sopra che si applica alla diapositiva, altrimenti quello di «Predefinito».",
   format: "Formattazione",
   bold: "Grassetto",
   italic: "Corsivo",

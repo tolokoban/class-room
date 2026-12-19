@@ -1,10 +1,11 @@
 import { Theme } from "@tolokoban/ui";
-import React from "react";
 
-import { HeadingLevel, SlideStyle } from "@/components/ViewSlide";
+import { SlideStyle } from "@/components/ViewSlide";
 
 import { HeadingEditor } from "./HeadingEditor";
-import { HeadingList } from "./HeadingList";
+import { useStylesEditor } from "./hooks";
+import { StyleTree } from "./StyleTree";
+import { useTranslation } from "./translation";
 
 import Styles from "./StylesEditor.module.css";
 
@@ -14,20 +15,37 @@ export interface StylesEditorProps {
   className?: string;
   /** Styles of the whole presentation. */
   value: SlideStyle;
+  /** All the tags of the slides, sorted: they are suggested for the rules of the layers. */
+  tags: string[];
   onChange(this: void, update: (style: SlideStyle) => SlideStyle): void;
 }
 
 /**
- * Edition of the styles of the whole presentation: the types of styles on the left
- * (for now, the titles), and the details of the selected one on the right.
+ * Edition of the styles of the whole presentation: the tree of the styles on the left
+ * (the default style, then the layers applied to the slides according to their tags),
+ * and the details of the selected title on the right.
  */
-export function StylesEditor({ className, value, onChange }: StylesEditorProps) {
-  const [level, setLevel] = React.useState<HeadingLevel>(1);
+export function StylesEditor({ className, value, tags, onChange }: StylesEditorProps) {
+  const tr = useTranslation();
+  const editor = useStylesEditor(value, onChange, tr.default);
 
   return (
     <div className={$.join(className, Styles.stylesEditor)}>
-      <HeadingList value={value} selected={level} onSelect={setLevel} />
-      <HeadingEditor level={level} value={value} onChange={onChange} />
+      <StyleTree
+        value={value}
+        tags={tags}
+        defaultCaption={tr.default}
+        selection={editor.selection}
+        onSelect={editor.select}
+        onChange={onChange}
+      />
+      <HeadingEditor
+        level={editor.selection.level}
+        value={editor.edited}
+        base={editor.base}
+        caption={editor.caption}
+        onChange={editor.changeEdited}
+      />
     </div>
   );
 }
