@@ -8,6 +8,7 @@ import {
   getStyleLayerKey,
   matchStyleRules,
   resolveSlideStyle,
+  sanitizePageCss,
   sanitizeSlideStyle,
   slideStyleToCss,
 } from "./style";
@@ -137,5 +138,36 @@ describe("layers of styles", () => {
       headings: { h1: { bold: false, color: "#ff0000" }, h2: { italic: true } },
     });
     expect(resolveSlideStyle(style, [])).toBe(style);
+  });
+});
+
+describe("CSS of the page", () => {
+  it("should keep the CSS of the page in the default style and in the layers", () => {
+    expect(
+      sanitizeSlideStyle({ page: " color: red; ", layers: [{ rules: ["+A"], page: 42 }] }),
+    ).toEqual({ page: "color: red;", layers: [{ rules: ["+A"] }] });
+  });
+
+  it("should never let the CSS escape its rule", () => {
+    expect(sanitizePageCss("color: red; } body { color: blue")).toBe(
+      "color: red;  body { color: blue}",
+    );
+    expect(sanitizePageCss('& > div { content: "}" ')).toBe('& > div { content: "}"}');
+    expect(sanitizePageCss("/* } */ & p { color: red")).toBe("/* } */ & p { color: red}");
+    expect(sanitizePageCss('content: "</style>')).toBe('content: "\\3c /style>"');
+    expect(sanitizePageCss("/* open")).toBe("/* open*/");
+    expect(sanitizePageCss(null)).toBe("");
+  });
+
+  it("should append the CSS of the matching layers to the default one", () => {
+    const style = { page: "color: red", layers: [{ rules: ["+A"], page: "color: blue" }] };
+    expect(resolveSlideStyle(style, ["A"])?.page).toBe("color: red\n;\ncolor: blue");
+    expect(resolveSlideStyle(style, [])?.page).toBe("color: red");
+  });
+
+  it("should scope the CSS of the page to the container of the slide", () => {
+    expect(slideStyleToCss({ page: "color: red;" }, "S")).toBe(
+      'div[data-slide-scope="S"][data-slide-scope] {\ncolor: red;\n}',
+    );
   });
 });

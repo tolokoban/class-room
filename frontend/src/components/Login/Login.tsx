@@ -1,7 +1,9 @@
 import { Theme } from "@tolokoban/ui";
 
+import { DemoButton } from "./DemoButton";
 import { StudentLogin } from "./StudentLogin";
 import { TeacherLogin } from "./TeacherLogin";
+
 import Styles from "./Login.module.css";
 
 const $ = Theme.classNames;
@@ -15,6 +17,7 @@ export function Login({ className }: LoginProps) {
     <div className={$.join(className, Styles.login)}>
       <TeacherLogin />
       <StudentLogin />
+      <DemoButton />
     </div>
   );
 }

@@ -1,0 +1,7 @@
+div.cssEditor {
+  box-sizing: border-box;
+  min-height: 10em;
+  border: 1px solid var(--theme-color-neutral-5);
+  border-radius: 0.25em;
+  overflow: hidden;
+}

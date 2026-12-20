@@ -1,11 +1,12 @@
 import { IconAdd, Theme, ViewButton } from "@tolokoban/ui";
 
-import { HeadingLevel, SlideStyle } from "@/components/ViewSlide";
+import { SlideStyle } from "@/components/ViewSlide";
 
-import { EditedLayer } from "../layers";
+import { EditedLayer, StyleItem } from "../layers";
 import { HeadingList } from "./HeadingList";
 import { useStyleTree } from "./hooks";
 import { LayerSection } from "./LayerSection";
+import { PageItem } from "./PageItem";
 import { useTranslation } from "./translation";
 
 import Styles from "./StyleTree.module.css";
@@ -20,9 +21,9 @@ export interface StyleTreeProps {
   tags: string[];
   /** Name of the default style. */
   defaultCaption: string;
-  /** The title whose style is edited. */
-  selection: { layer: EditedLayer; level: HeadingLevel };
-  onSelect(this: void, layer: EditedLayer, level: HeadingLevel): void;
+  /** The title, or the page, whose style is edited. */
+  selection: { layer: EditedLayer; item: StyleItem };
+  onSelect(this: void, layer: EditedLayer, item: StyleItem): void;
   onChange(this: void, update: (style: SlideStyle) => SlideStyle): void;
 }
 
@@ -51,8 +52,12 @@ export function StyleTree({
           <HeadingList
             name={`${tree.group}-default`}
             value={value}
-            selected={selection.layer === null ? selection.level : null}
+            selected={selection.layer === null ? selection.item : null}
             onSelect={(level) => onSelect(null, level)}
+          />
+          <PageItem
+            selected={selection.layer === null && selection.item === "page"}
+            onSelect={() => onSelect(null, "page")}
           />
         </details>
         {tree.layers.map(({ key, layer, preview }, index) => (
@@ -61,7 +66,7 @@ export function StyleTree({
             group={tree.group}
             layer={layer}
             preview={preview}
-            selected={selection.layer === key ? selection.level : null}
+            selected={selection.layer === key ? selection.item : null}
             autoOpen={key === tree.added}
             drag={tree.getDrag(key, index)}
             onSelect={(level) => onSelect(key, level)}

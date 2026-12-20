@@ -49,6 +49,16 @@ To fill the placeholders `$1`, `$2`… of a translation, use the function genera
 write `tr.deleted$(user.name)` or `tr.page$(page, pageCount, total)`, never `tr.deleted.replace("$1", user.name)`.
 For this to type-check, `useTranslation()` in `translation/index.ts` must not declare a return type (no `: typeof FR`).
 
+### Help
+
+The documentation of the whole application is displayed under the route `#/help/[page]`.
+Each page is a markdown file per language: `frontend/public/help/{lang}/{page}.md` (French is the
+reference: a missing translation falls back to it). The pages, and the sections of the table of
+contents, are listed in `frontend/src/app/help/_/pages.ts`; their titles are in
+`frontend/src/app/help/_/HelpView/translation`. Keep the documentation out of the views: open the
+right page with `<HelpButton page="…" />` (`frontend/src/components/HelpButton`), in the tab `HELP`.
+When a feature changes, update its help page.
+
 ### Route params
 
 Always retrieve route params with the hooks of `frontend/src/app/routes.ts`:

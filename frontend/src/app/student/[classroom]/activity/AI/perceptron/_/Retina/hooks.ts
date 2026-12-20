@@ -1,6 +1,6 @@
 import React from "react";
 
-import { createRetina, type Retina } from "./retina";
+import { createRetina, type Retina } from "./webcam";
 import type { RetinaHandle } from "./Retina";
 
 /**

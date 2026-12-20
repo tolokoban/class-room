@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { SlideStyle } from "@/components/ViewSlide";
 
-import { addLayer, changeHeadings, moveLayer, removeLayer } from "./layers";
+import { addLayer, changeLayerStyle, moveLayer, removeLayer } from "./layers";
 
 // The barrel of `ViewSlide` loads `@tolokoban/ui`, that needs a DOM: only its styles are needed.
 vi.mock("@/components/ViewSlide", () => import("@/components/ViewSlide/style"));
@@ -45,14 +45,27 @@ describe("layers", () => {
 
   it("should change the titles of the default style or of a layer only", () => {
     const update = () => ({ headings: { h2: { italic: true } } });
-    expect(changeHeadings(STYLE, null, update)).toEqual({
+    expect(changeLayerStyle(STYLE, null, update)).toEqual({
       headings: { h2: { italic: true } },
       layers: STYLE.layers,
     });
-    expect(changeHeadings(STYLE, "+A", update).layers?.[0]).toEqual({
+    expect(changeLayerStyle(STYLE, "+A", update).layers?.[0]).toEqual({
       rules: ["+A"],
       headings: { h2: { italic: true } },
     });
-    expect(changeHeadings(STYLE, "+A", () => ({})).headings).toEqual(STYLE.headings);
+    expect(changeLayerStyle(STYLE, "+A", () => ({})).headings).toEqual(STYLE.headings);
+  });
+
+  it("should keep the CSS of the page when the titles change, and the other way round", () => {
+    const style: SlideStyle = { page: "color: red", layers: [{ rules: ["+A"], page: "gap: 0" }] };
+    expect(
+      changeLayerStyle(style, null, (content) => ({
+        ...content,
+        headings: { h1: { bold: true } },
+      })),
+    ).toEqual({ ...style, headings: { h1: { bold: true } } });
+    expect(changeLayerStyle(style, "+A", ({ page: _page, ...rest }) => rest).layers).toEqual([
+      { rules: ["+A"] },
+    ]);
   });
 });

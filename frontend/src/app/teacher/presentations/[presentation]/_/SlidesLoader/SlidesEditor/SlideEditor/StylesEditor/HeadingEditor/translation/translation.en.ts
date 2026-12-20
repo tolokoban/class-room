@@ -9,9 +9,6 @@ const EN: typeof FR = {
   fontSize: "Size",
   fontSizeHelp:
     "As a percentage of the size of the text of the slide. Leave it blank for the default value.",
-  blankDefault: "A field left blank takes the default value.",
-  blankLayer:
-    "A field left blank takes the value of the last style above that applies to the slide, or else the one of “Default”.",
   format: "Formatting",
   bold: "Bold",
   italic: "Italic",

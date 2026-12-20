@@ -1,5 +1,6 @@
 /**
- * Styles of a whole deck of slides (for now, the titles `#` to `#####`), chosen by the user.
+ * Styles of a whole deck of slides (the titles `#` to `#####` and the CSS of the container
+ * of the slides), chosen by the user.
  * Every attribute is optional: without it, the default style of `<ViewSlide>` applies
  * (see `DEFAULT_HEADING_STYLES`, which must match `ViewSlide.module.css`).
  *
@@ -68,9 +69,16 @@ export interface HeadingStyle {
   numbering?: Numbering;
 }
 
-/** Styles of the titles: shared by the default style of a deck and its layers. */
+/**
+ * Styles of the titles and of the page: shared by the default style of a deck and its layers.
+ */
 export interface HeadingsStyle {
   headings?: Partial<Record<HeadingKey, HeadingStyle>>;
+  /**
+   * CSS of the container of the slide (the element with the background): declarations,
+   * and rules nested with `&` (`& > div { padding: 0 }`). See `sanitizePageCss()`.
+   */
+  page?: string;
 }
 
 /**
@@ -137,6 +145,9 @@ const MAX_LENGTH = 10;
 
 const RX_COLOR = /^#[\da-f]{6}$/i;
 
+/** Maximum length of the CSS of the page of a style. */
+export const MAX_PAGE_CSS_LENGTH = 4000;
+
 /**
  * @returns A valid style made of the valid attributes of `value` (the others are dropped).
  * Use it on anything that comes from the outside: the values end up in CSS rules.
@@ -144,7 +155,10 @@ const RX_COLOR = /^#[\da-f]{6}$/i;
 export function sanitizeSlideStyle(value: unknown): SlideStyle {
   if (!isObject(value)) return {};
 
-  const style: SlideStyle = sanitizeHeadings(value.headings, true);
+  const style: SlideStyle = {
+    ...sanitizeHeadings(value.headings, true),
+    ...sanitizePage(value.page),
+  };
   const layers = sanitizeLayers(value.layers);
   if (layers.length > 0) style.layers = layers;
   return style;
@@ -167,7 +181,7 @@ function sanitizeLayers(value: unknown): SlideStyleLayer[] {
     if (rules.length === 0 || keys.has(key)) continue;
 
     keys.add(key);
-    layers.push({ rules, ...sanitizeHeadings(item.headings, false) });
+    layers.push({ rules, ...sanitizeHeadings(item.headings, false), ...sanitizePage(item.page) });
   }
   return layers;
 }
@@ -237,7 +251,10 @@ export function resolveSlideStyle(
   return layers.reduce<HeadingsStyle | undefined>(mergeHeadingsStyles, style);
 }
 
-/** @returns The styles of the titles of `base`, overwritten (attribute by attribute) by `over`. */
+/**
+ * @returns The styles of the titles of `base`, overwritten (attribute by attribute) by `over`,
+ * and the CSS of the page of `base` followed by the one of `over` (the last one wins).
+ */
 export function mergeHeadingsStyles(
   base: HeadingsStyle | undefined,
   over: HeadingsStyle,
@@ -247,7 +264,67 @@ export function mergeHeadingsStyles(
     const heading = { ...getHeadingStyle(base, level), ...getHeadingStyle(over, level) };
     if (Object.keys(heading).length > 0) headings[`h${level}`] = heading;
   }
-  return Object.keys(headings).length > 0 ? { headings } : {};
+  const result: HeadingsStyle = Object.keys(headings).length > 0 ? { headings } : {};
+  // The CSS of each style is balanced (see `sanitizePageCss()`): `;` ends its last declaration.
+  // It is sanitized again: while it is edited, it is not sanitized yet.
+  const page = [base?.page, over.page].map(sanitizePageCss).filter(Boolean).join("\n;\n");
+  if (page !== "") result.page = page;
+  return result;
+}
+
+/** @returns `{ page }` with the sanitized CSS of `value`, or `{}` if there is none. */
+function sanitizePage(value: unknown): HeadingsStyle {
+  const page = sanitizePageCss(value);
+  return page === "" ? {} : { page };
+}
+
+/**
+ * @returns The CSS of the page of a style, trimmed and cut to `MAX_PAGE_CSS_LENGTH`, that can't
+ * escape the rule it is put in: the unbalanced `}` are dropped, and the blocks, strings and
+ * comments left open are closed. `<` is escaped, to never close the element `<style>`.
+ * "" if `value` is not a string.
+ */
+export function sanitizePageCss(value: unknown): string {
+  if (!isString(value)) return "";
+
+  const css = value.trim().slice(0, MAX_PAGE_CSS_LENGTH);
+  let result = "";
+  let depth = 0;
+  /** The quote of the current string, `*` in a comment, or "" elsewhere. */
+  let inside = "";
+  for (let index = 0; index < css.length; index++) {
+    const char = css.charAt(index);
+    if (inside === "*") {
+      if (char === "*" && css.charAt(index + 1) === "/") {
+        result += "*/";
+        index++;
+        inside = "";
+        continue;
+      }
+    } else if (inside !== "") {
+      if (char === "\\" && index + 1 < css.length) {
+        result += char + css.charAt(++index);
+        continue;
+      }
+      if (char === inside || char === "\n") inside = "";
+    } else if (char === "/" && css.charAt(index + 1) === "*") {
+      result += "/*";
+      index++;
+      inside = "*";
+      continue;
+    } else if (char === '"' || char === "'") {
+      inside = char;
+    } else if (char === "{") {
+      depth++;
+    } else if (char === "}") {
+      if (depth === 0) continue;
+      depth--;
+    }
+    result += char;
+  }
+  if (inside === "*") result += "*/";
+  else if (inside !== "") result += inside;
+  return (result + "}".repeat(depth)).replace(/</g, "\\3c ");
 }
 
 /**
@@ -345,8 +422,8 @@ export function getHeadingCss(
 }
 
 /**
- * @returns The CSS rules of the titles of the slide whose attribute `data-slide-scope`
- * is `scope`, or `undefined` if the style changes nothing.
+ * @returns The CSS rules of the page and the titles of the slide whose attribute
+ * `data-slide-scope` is `scope`, or `undefined` if the style changes nothing.
  * The breadcrumb (the titles repeated from the previous slides) gets the same font and color.
  * Caveat: `style` must have been sanitized (see `sanitizeSlideStyle()`). For a slide with tags,
  * give the result of `resolveSlideStyle()`.
@@ -358,6 +435,11 @@ export function slideStyleToCss(
   // The attribute is repeated to be more specific than the rules of `ViewSlide.module.css`.
   const root = `div[data-slide-scope=${JSON.stringify(scope)}][data-slide-scope] > div`;
   const rules: string[] = [];
+  // The CSS of the page is sanitized again: while it is edited, it is not sanitized yet.
+  const page = sanitizePageCss(style?.page);
+  if (page !== "") {
+    rules.push(`div[data-slide-scope=${JSON.stringify(scope)}][data-slide-scope] {\n${page}\n}`);
+  }
   for (const level of HEADING_LEVELS) {
     const heading = getHeadingStyle(style, level);
     rules.push(makeRule(`${root} h${level}`, getHeadingCss(heading, level)));

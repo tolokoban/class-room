@@ -1,8 +1,6 @@
 {
     "chat.agentsControl.enabled": "badge",
     "workbench.colorCustomizations": {
-        "banner.background": "#3e9",
-        "titleBar.activeBackground": "#3e9",
-        "titleBar.activeForeground": "#000"
+        "banner.background": "#3e9"
     }
 }

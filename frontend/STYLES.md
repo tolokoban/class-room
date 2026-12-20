@@ -23,6 +23,17 @@ Teachers can do statistics with students anwers.
 There is a global oject `Notif` to deal with temporary notifications.
 It's defined in file 'frontend/src/components/Notification/manager.tsx'.
 
+## Dialogs
+
+Global overrides of `<ViewDialog>` (from `@tolokoban/ui`, used by every modal) live in
+`src/styles/dialog.module.css`: the hashed class of the library is imported with `@value`.
+
+## Code editors
+
+- `@/components/CodeEditor`: plain `<textarea>` where `Tab` indents.
+- `@/components/CssEditor`: CodeMirror 6 editor of CSS declarations (and rules nested with `&`),
+  with syntax highlighting (theme colors) and autocompletion (`Ctrl+Space`).
+
 ## Confirmation dialogs
 
 Never call `modal.confirm()` directly: use `const confirm = useConfirm()` from

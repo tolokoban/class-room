@@ -1,5 +1,6 @@
 import {
   getStyleLayerKey,
+  HeadingLevel,
   HeadingsStyle,
   SlideStyle,
   SlideStyleLayer,
@@ -10,6 +11,9 @@ import {
  * identified by its key (see `getStyleLayerKey()`).
  */
 export type EditedLayer = string | null;
+
+/** What is edited in a style: a title, or the container of the slide (`"page"`). */
+export type StyleItem = HeadingLevel | "page";
 
 /** @returns The layer of `style` whose key is `key`, or `undefined` (always for `null`). */
 export function findLayer(style: SlideStyle, key: EditedLayer): SlideStyleLayer | undefined {
@@ -24,26 +28,22 @@ export function formatStyleRules(rules: readonly string[]): string {
 }
 
 /**
- * @returns `style` where the styles of the titles of the default style (`key` is `null`)
+ * @returns `style` where the styles (titles and page) of the default style (`key` is `null`)
  * or of a layer have been changed by `update`. The other layers are kept as they are.
  */
-export function changeHeadings(
+export function changeLayerStyle(
   style: SlideStyle,
   key: EditedLayer,
-  update: (headings: HeadingsStyle) => HeadingsStyle,
+  update: (content: HeadingsStyle) => HeadingsStyle,
 ): SlideStyle {
-  if (key === null) {
-    const { headings } = update({ headings: style.headings });
-    return withLayers(headings ? { headings } : {}, style.layers);
-  }
+  if (key === null) return withLayers(update(getContent(style)), style.layers);
 
   return withLayers(
-    style.headings ? { headings: style.headings } : {},
+    style,
     (style.layers ?? []).map((layer) => {
       if (getStyleLayerKey(layer.rules) !== key) return layer;
 
-      const { headings } = update({ headings: layer.headings });
-      return headings ? { rules: layer.rules, headings } : { rules: layer.rules };
+      return { rules: layer.rules, ...getContent(update(getContent(layer))) };
     }),
   );
 }
@@ -83,10 +83,20 @@ export function moveLayer(style: SlideStyle, key: string, gap: number): SlideSty
   return { ...style, layers: [...others.slice(0, target), layers[index], ...others.slice(target)] };
 }
 
-/** @returns `style` with these layers, or without the attribute `layers` if there is none. */
+/**
+ * @returns The styles (titles and page) of `style`, with these layers, or without the attribute
+ * `layers` if there is none.
+ */
 function withLayers(style: HeadingsStyle, layers: SlideStyleLayer[] | undefined): SlideStyle {
-  const { headings } = style;
-  const result: SlideStyle = headings ? { headings } : {};
+  const result: SlideStyle = getContent(style);
   if (layers && layers.length > 0) result.layers = layers;
   return result;
+}
+
+/** @returns The styles of the titles and of the page of `style` (without the empty ones). */
+function getContent({ headings, page }: HeadingsStyle): HeadingsStyle {
+  const content: HeadingsStyle = {};
+  if (headings) content.headings = headings;
+  if (page) content.page = page;
+  return content;
 }

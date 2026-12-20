@@ -135,6 +135,11 @@ export default (env) => {
                         from: "slides/**/*",
                         context: Path.resolve(__dirname, "public"),
                     },
+                    {
+                        // Markdown pages of the help (route `#/help`), loaded by URL.
+                        from: "help/**/*",
+                        context: Path.resolve(__dirname, "public"),
+                    },
                 ],
             }),
             new Rspack.HtmlRspackPlugin({

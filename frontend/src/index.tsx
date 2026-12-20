@@ -9,6 +9,7 @@ import App from "./app";
 import FontDosis from "./fonts/dosis";
 
 import "./index.css";
+import "./styles/dialog.module.css";
 import { NotificationProvider } from "./components/Notification";
 
 const queryClient = new QueryClient();
@@ -19,9 +20,11 @@ State.user.addListener(() => queryClient.clear());
 async function start() {
   Theme.apply({
     colors: {
-      neutral: ["#556", "#ddd"],
-      primary: "#37e",
-      secondary: "rgb(195, 117, 0)",
+      neutral: ["#abc", "#eee"],
+      primary: "rgb(77, 166, 248)",
+      secondary: "rgb(209, 192, 0)",
+      tertiary: "#fa3",
+      input: "#fff",
     },
   });
   FontDosis.load300();

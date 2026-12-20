@@ -1,0 +1,22 @@
+/*
+ * Same look as the summary of `HeadingList` (see `StyleTree.module.css`): a list item whose
+ * marker is a bullet, as big as the triangle of a summary, so that both texts are aligned.
+ */
+div.pageItem {
+  display: list-item;
+  list-style: disc inside;
+  padding: 0.125em 0.5em;
+  border-radius: 0.25em;
+  font-weight: bold;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--theme-color-neutral-7);
+    color: var(--theme-color-on-neutral-7);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--theme-color-primary-5);
+    color: var(--theme-color-on-primary-5);
+  }
+}

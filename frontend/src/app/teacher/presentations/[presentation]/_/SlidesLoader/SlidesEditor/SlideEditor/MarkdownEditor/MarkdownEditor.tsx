@@ -56,9 +56,6 @@ export function MarkdownEditor({
       className={$.join(className, Styles.markdownEditor, input.isDropping && Styles.dropping)}
       {...input.dropHandlers}
     >
-      <header>
-        <span>{tr.hint}</span>
-      </header>
       <SplitView
         initial={160}
         sizing={IMAGES_SIZING}

@@ -5,7 +5,6 @@ import { SlideStyle } from "@/components/ViewSlide";
 
 import { EditorSlide } from "../slides";
 import { MarkdownEditor } from "./MarkdownEditor";
-import { MarkdownHelp } from "./MarkdownHelp";
 import { StylesEditor } from "./StylesEditor";
 import { TabPanels } from "./TabPanels";
 import { useTranslation } from "./translation";
@@ -13,6 +12,9 @@ import { useTranslation } from "./translation";
 import Styles from "./SlideEditor.module.css";
 
 const $ = Theme.classNames;
+
+/** The tabs of the edition of a markdown slide. */
+export type SlideEditorTab = "slide" | "styles";
 
 export interface SlideEditorProps {
   className?: string;
@@ -31,11 +33,14 @@ export interface SlideEditorProps {
   /** All the tags of the slides, sorted (see `StylesEditor`). */
   tags: string[];
   onSlideStyleChange(this: void, update: (style: SlideStyle) => SlideStyle): void;
+  /** The active tab. */
+  tab: SlideEditorTab;
+  onTabChange(this: void, tab: SlideEditorTab): void;
 }
 
 /**
- * Edition of the selected slide: the markdown, the styles of the whole presentation
- * and the online help in three tabs, or the choice of the activity.
+ * Edition of the selected slide: the markdown and the styles of the whole presentation
+ * in two tabs, or the choice of the activity.
  */
 export function SlideEditor({
   className,
@@ -48,6 +53,8 @@ export function SlideEditor({
   slideStyle,
   tags,
   onSlideStyleChange,
+  tab,
+  onTabChange,
 }: SlideEditorProps) {
   const tr = useTranslation();
   if (!slide) return <p className={$.join(className, Styles.empty)}>{tr.empty}</p>;
@@ -79,18 +86,19 @@ export function SlideEditor({
       />
     ),
     styles: <StylesEditor value={slideStyle} tags={tags} onChange={onSlideStyleChange} />,
-    help: <MarkdownHelp />,
   };
   return (
-    <ViewTabs className={$.join(className, Styles.tabs)} color="primary-3">
+    <ViewTabs
+      className={$.join(className, Styles.tabs)}
+      color="primary-3"
+      value={tab}
+      onChange={(key) => onTabChange(key === "styles" ? "styles" : "slide")}
+    >
       <ViewTab key="slide" label={tr.slide}>
         <TabPanels panels={panels} active="slide" />
       </ViewTab>
       <ViewTab key="styles" label={tr.styles}>
         <TabPanels panels={panels} active="styles" />
-      </ViewTab>
-      <ViewTab key="help" label={tr.help}>
-        <TabPanels panels={panels} active="help" />
       </ViewTab>
     </ViewTabs>
   );

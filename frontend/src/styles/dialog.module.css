@@ -1,0 +1,9 @@
+/*
+ * Global overrides of `<ViewDialog>` (from `@tolokoban/ui`), used by every modal of the application.
+ * Its class name is hashed by CSS Modules, so we import it with `@value` to be able to target it.
+ */
+@value Dialog from "@tolokoban/ui/lib/dist/view/Dialog/Dialog.module.css";
+
+:global(.Dialog) > footer {
+    padding: 0.25em;
+}

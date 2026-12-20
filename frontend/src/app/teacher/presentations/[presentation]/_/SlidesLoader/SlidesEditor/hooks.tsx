@@ -6,8 +6,11 @@ import { getPresentationImageIds, PresentationSlides } from "@/service/calls/pre
 import { ApiError } from "@/service/calls/service";
 import { trackSlidesSave, useServicePresentationSlidesSet } from "@/service/hooks/presentation";
 
+import type { HelpPageId } from "@/app/help/_/pages";
+
 import { deleteDraft, loadDraft, saveDraft } from "./draft";
 import { RestoreDialog } from "./RestoreDialog";
+import type { SlideEditorTab } from "./SlideEditor";
 import { SaveState, SlidesSaver } from "./saver";
 import {
   changeTags,
@@ -31,6 +34,7 @@ import {
 export function useSlidesEditor(presentationId: number, initial: PresentationSlides) {
   const [slides, setSlides] = React.useState(() => initial.slides.map(makeEditorSlide));
   const [style, setStyle] = React.useState(initial.style);
+  const [tab, setTab] = React.useState<SlideEditorTab>("slide");
   const selection = useSelection(slides);
   const selectedKey = selection.keys[0] ?? null;
   const select = selection.selectOnly;
@@ -52,9 +56,16 @@ export function useSlidesEditor(presentationId: number, initial: PresentationSli
     select(next[0]?.key ?? null);
   });
 
+  const selected = slides.find(({ key }) => key === selectedKey) ?? null;
+
   return {
     /** Must be rendered. */
     restoreDialog,
+    /** Active tab of the edition of a markdown slide. */
+    tab,
+    setTab,
+    /** The page of the help about what is displayed. */
+    helpPage: getHelpPage(selected, tab),
     slides,
     /** Styles of the whole presentation. */
     style,
@@ -62,7 +73,7 @@ export function useSlidesEditor(presentationId: number, initial: PresentationSli
     tags: useSortedTags(slides),
     changeStyle: (update: (style: SlideStyle) => SlideStyle) => setStyle(update),
     /** The active slide: the one that is edited. */
-    selected: slides.find(({ key }) => key === selectedKey) ?? null,
+    selected,
     /** Keys of the selected slides. The first one is the active slide. */
     selection: selection.keys,
     /** Change the selection after a click on the slide `key`. */
@@ -263,4 +274,11 @@ function useDraftRestoration(
   }, []);
 
   return dialog.element;
+}
+
+/** @returns The page of the help about the edition of `slide` in the tab `tab`. */
+function getHelpPage(slide: EditorSlide | null, tab: SlideEditorTab): HelpPageId {
+  if (!slide || slide.activity !== null) return "presentation-editor";
+
+  return tab === "styles" ? "presentation-styles" : "presentation-markdown";
 }

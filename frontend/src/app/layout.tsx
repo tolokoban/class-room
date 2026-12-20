@@ -22,8 +22,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const userPending = State.userPending.useValue();
   const classroom = useRouteParamAsString("classroom");
   const route = useRouteContext()?.route;
-  // The page of a temporary access is displayed even if nobody is connected.
-  const isPublicPage = route === "/access/[access]";
+  // The page of a temporary access, and the help, are displayed even if nobody is connected.
+  const isPublicPage = route === "/access/[access]" || route === "/help" || route === "/help/[page]";
 
   // An activity slide of a broadcast presentation (see `BroadcastStage`): no header.
   if (isEmbedded()) return <EmbeddedLayout>{children}</EmbeddedLayout>;

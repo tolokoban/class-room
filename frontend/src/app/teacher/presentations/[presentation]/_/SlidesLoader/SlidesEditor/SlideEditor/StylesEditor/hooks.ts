@@ -1,19 +1,22 @@
 import React from "react";
 
-import { HeadingLevel, HeadingsStyle, SlideStyle } from "@/components/ViewSlide";
+import { HeadingsStyle, SlideStyle } from "@/components/ViewSlide";
 
-import { changeHeadings, EditedLayer, findLayer, formatStyleRules } from "./layers";
+import { changeLayerStyle, EditedLayer, findLayer, formatStyleRules, StyleItem } from "./layers";
 
-/** The title whose style is edited, in the default style (`layer` is `null`) or in a layer. */
+/**
+ * The title, or the page, whose style is edited, in the default style (`layer` is `null`)
+ * or in a layer.
+ */
 export interface StyleSelection {
   /** Key of the layer (see `getStyleLayerKey()`), or `null` for the default style. */
   layer: EditedLayer;
-  level: HeadingLevel;
+  item: StyleItem;
 }
 
 /**
- * State of `StylesEditor`: the selected title, and what `HeadingEditor` edits.
- * When the selected layer is deleted, the same title of the default style is selected.
+ * State of `StylesEditor`: the selected item, and what `HeadingEditor` or `PageEditor` edit.
+ * When the selected layer is deleted, the same item of the default style is selected.
  * @param defaultCaption Name of the default style.
  */
 export function useStylesEditor(
@@ -21,19 +24,19 @@ export function useStylesEditor(
   onChange: (update: (style: SlideStyle) => SlideStyle) => void,
   defaultCaption: string,
 ) {
-  const [selected, setSelected] = React.useState<StyleSelection>({ layer: null, level: 1 });
+  const [selected, setSelected] = React.useState<StyleSelection>({ layer: null, item: 1 });
   const layer = findLayer(value, selected.layer);
-  const selection: StyleSelection = layer ? selected : { layer: null, level: selected.level };
+  const selection: StyleSelection = layer ? selected : { layer: null, item: selected.item };
 
   return {
     selection,
-    select: (layer: EditedLayer, level: HeadingLevel) => setSelected({ layer, level }),
-    /** The styles given to `HeadingEditor`. */
+    select: (layer: EditedLayer, item: StyleItem) => setSelected({ layer, item }),
+    /** The styles given to `HeadingEditor` or `PageEditor`. */
     edited: (layer ?? value) as HeadingsStyle,
     /** The default style, when a layer is edited. */
     base: layer ? value : undefined,
     caption: layer ? formatStyleRules(layer.rules) : defaultCaption,
     changeEdited: (update: (style: HeadingsStyle) => HeadingsStyle) =>
-      onChange((style) => changeHeadings(style, selection.layer, update)),
+      onChange((style) => changeLayerStyle(style, selection.layer, update)),
   };
 }

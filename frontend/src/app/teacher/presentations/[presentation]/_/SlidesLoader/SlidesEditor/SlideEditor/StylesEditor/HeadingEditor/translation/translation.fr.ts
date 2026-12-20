@@ -7,9 +7,6 @@ const FR = {
   fontSize: "Taille",
   fontSizeHelp:
     "En pourcentage de la taille du texte de la diapositive. Laissez vide pour la valeur par défaut.",
-  blankDefault: "Un champ laissé vide prend la valeur par défaut.",
-  blankLayer:
-    "Un champ laissé vide prend la valeur du dernier style au-dessus qui s'applique à la diapositive, sinon celle de « Par défaut ».",
   format: "Mise en forme",
   bold: "Gras",
   italic: "Italique",

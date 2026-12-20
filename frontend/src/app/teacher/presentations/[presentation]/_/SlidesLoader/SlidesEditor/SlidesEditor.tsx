@@ -35,6 +35,7 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
       <EditorHeader
         presentationId={presentationId}
         name={initial.name}
+        helpPage={editor.helpPage}
         saveState={editor.saveState}
         onRetry={editor.saveNow}
         onReload={() => {
@@ -66,6 +67,8 @@ export function SlidesEditor({ className, presentationId, initial, onReload }: S
           slideStyle={editor.style}
           tags={editor.tags}
           onSlideStyleChange={editor.changeStyle}
+          tab={editor.tab}
+          onTabChange={editor.setTab}
         />
       </SplitView>
       {editor.restoreDialog}

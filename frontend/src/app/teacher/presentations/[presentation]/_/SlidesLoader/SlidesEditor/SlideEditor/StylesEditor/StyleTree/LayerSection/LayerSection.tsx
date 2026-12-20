@@ -1,13 +1,10 @@
 import { IconDelete, IconMenu, Theme, ViewButton, ViewTooltip } from "@tolokoban/ui";
 
-import {
-  getStyleLayerKey,
-  HeadingLevel,
-  HeadingsStyle,
-  SlideStyleLayer,
-} from "@/components/ViewSlide";
+import { getStyleLayerKey, HeadingsStyle, SlideStyleLayer } from "@/components/ViewSlide";
 
+import { StyleItem } from "../../layers";
 import { HeadingList } from "../HeadingList";
+import { PageItem } from "../PageItem";
 import { useAutoOpen } from "./hooks";
 import { useTranslation } from "./translation";
 
@@ -34,18 +31,18 @@ export interface LayerSectionProps {
   layer: SlideStyleLayer;
   /** The styles of the slides of this layer (default style + layer), for the previews. */
   preview: HeadingsStyle;
-  /** Level of the title whose style is being edited, or `null` if it is in another section. */
-  selected: HeadingLevel | null;
+  /** The item whose style is being edited, or `null` if it is in another section. */
+  selected: StyleItem | null;
   /** Expand the section when it appears (for a new layer). */
   autoOpen: boolean;
   drag: LayerDrag;
-  onSelect(this: void, level: HeadingLevel): void;
+  onSelect(this: void, item: StyleItem): void;
   onDelete(this: void): void;
 }
 
 /**
  * Collapsible section of a layer of styles: its rules in the summary (that can be dragged
- * to reorder the layers), the list of its titles, and a button to delete it.
+ * to reorder the layers), the list of its titles, its page, and a button to delete it.
  */
 export function LayerSection({
   className,
@@ -87,6 +84,10 @@ export function LayerSection({
         value={preview}
         selected={selected}
         onSelect={onSelect}
+      />
+      <PageItem
+        selected={selected === "page"}
+        onSelect={() => onSelect("page")}
       />
       <footer>
         <ViewButton variant="text" icon={IconDelete} onClick={onDelete}>

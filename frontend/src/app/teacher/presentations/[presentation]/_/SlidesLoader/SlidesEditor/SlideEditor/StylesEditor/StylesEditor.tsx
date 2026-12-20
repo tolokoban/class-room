@@ -4,6 +4,7 @@ import { SlideStyle } from "@/components/ViewSlide";
 
 import { HeadingEditor } from "./HeadingEditor";
 import { useStylesEditor } from "./hooks";
+import { PageEditor } from "./PageEditor";
 import { StyleTree } from "./StyleTree";
 import { useTranslation } from "./translation";
 
@@ -23,7 +24,7 @@ export interface StylesEditorProps {
 /**
  * Edition of the styles of the whole presentation: the tree of the styles on the left
  * (the default style, then the layers applied to the slides according to their tags),
- * and the details of the selected title on the right.
+ * and the details of the selected title, or the CSS of the page, on the right.
  */
 export function StylesEditor({ className, value, tags, onChange }: StylesEditorProps) {
   const tr = useTranslation();
@@ -39,13 +40,22 @@ export function StylesEditor({ className, value, tags, onChange }: StylesEditorP
         onSelect={editor.select}
         onChange={onChange}
       />
-      <HeadingEditor
-        level={editor.selection.level}
-        value={editor.edited}
-        base={editor.base}
-        caption={editor.caption}
-        onChange={editor.changeEdited}
-      />
+      {editor.selection.item === "page" ? (
+        <PageEditor
+          key={editor.selection.layer ?? ""}
+          value={editor.edited}
+          caption={editor.caption}
+          onChange={editor.changeEdited}
+        />
+      ) : (
+        <HeadingEditor
+          level={editor.selection.item}
+          value={editor.edited}
+          base={editor.base}
+          caption={editor.caption}
+          onChange={editor.changeEdited}
+        />
+      )}
     </div>
   );
 }

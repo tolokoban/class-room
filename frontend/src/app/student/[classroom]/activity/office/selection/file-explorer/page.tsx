@@ -1,5 +1,5 @@
 import { Done } from "./_/Done";
-import { Explorer } from "../_/Explorer";
+import { Explorer } from "../_/Explorer/index";
 import { Header } from "./_/Header";
 import { useFileExplorerActivity } from "./_/hooks";
 import { useTranslation } from "../_/translation";

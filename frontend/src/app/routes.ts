@@ -17,6 +17,8 @@ export const ROUTES: RoutePath[] = [
     "/",
     "/access",
     "/access/[access]",
+    "/help",
+    "/help/[page]",
     "/screen",
     "/screen/[room]",
     "/student",

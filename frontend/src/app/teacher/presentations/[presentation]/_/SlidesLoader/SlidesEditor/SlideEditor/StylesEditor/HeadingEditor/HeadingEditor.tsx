@@ -57,7 +57,6 @@ export function HeadingEditor({
           {tr.reset}
         </ViewButton>
       </header>
-      <p className={Styles.blank}>{base ? tr.blankLayer : tr.blankDefault}</p>
       <FontFields
         value={heading.value}
         defaults={heading.defaults}

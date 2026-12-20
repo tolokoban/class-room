@@ -2,14 +2,16 @@ import React from "react";
 
 import { useConfirm } from "@/components/Confirm";
 import { useModalDialog } from "@/components/ModalDialog";
-import {
-  getStyleLayerKey,
-  HeadingLevel,
-  mergeHeadingsStyles,
-  SlideStyle,
-} from "@/components/ViewSlide";
+import { getStyleLayerKey, mergeHeadingsStyles, SlideStyle } from "@/components/ViewSlide";
 
-import { addLayer, EditedLayer, formatStyleRules, moveLayer, removeLayer } from "../layers";
+import {
+  addLayer,
+  EditedLayer,
+  formatStyleRules,
+  moveLayer,
+  removeLayer,
+  StyleItem,
+} from "../layers";
 import { LayerDialog } from "./LayerDialog";
 import { LayerDrag } from "./LayerSection";
 import { useTranslation } from "./translation";
@@ -21,7 +23,7 @@ import { useTranslation } from "./translation";
 export function useStyleTree(
   value: SlideStyle,
   tags: string[],
-  onSelect: (layer: EditedLayer, level: HeadingLevel) => void,
+  onSelect: (layer: EditedLayer, item: StyleItem) => void,
   onChange: (update: (style: SlideStyle) => SlideStyle) => void,
 ) {
   const tr = useTranslation();

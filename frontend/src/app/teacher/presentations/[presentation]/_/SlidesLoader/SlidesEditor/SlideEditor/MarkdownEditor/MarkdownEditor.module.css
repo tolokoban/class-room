@@ -1,23 +1,13 @@
 div.markdownEditor {
   height: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   background: var(--theme-color-neutral-9);
   color: var(--theme-color-on-neutral-9);
 
   &.dropping {
     outline: 0.25em dashed var(--theme-color-secondary-5);
     outline-offset: -0.25em;
-  }
-
-  > header {
-    padding: 0.25em 0.5em;
-    background: var(--theme-color-primary-3);
-    color: var(--theme-color-on-primary-3);
-
-    > span {
-      opacity: 0.8;
-    }
   }
 
   textarea {

@@ -1,7 +1,7 @@
 import { useLangValue } from "@tolokoban/react-state";
 import { Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
 
-import { Explorer } from "../../../_/Explorer";
+import { Explorer } from "../../../_/Explorer/index";
 import { useTranslation as useSelectionTranslation } from "../../../_/translation";
 import { AllDone } from "./AllDone";
 import { useExercisePage } from "./hooks";

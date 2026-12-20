@@ -1,6 +1,6 @@
 import { Header } from "./_/Header";
 import { useGame } from "./_/hooks";
-import { Maze } from "./_/Maze";
+import { Maze } from "./_/Maze/index";
 import { Panel } from "./_/Panel";
 
 import Styles from "./page.module.css";

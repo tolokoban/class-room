@@ -21,8 +21,11 @@ export interface HeadingListProps {
    * merged with a layer (see `mergeHeadingsStyles()`).
    */
   value: HeadingsStyle;
-  /** Level of the title whose style is being edited, or `null` if it is in another section. */
-  selected: HeadingLevel | null;
+  /**
+   * Level of the title whose style is being edited, or `null` (or `"page"`) if it is not
+   * a title of this section.
+   */
+  selected: HeadingLevel | "page" | null;
   onSelect(this: void, level: HeadingLevel): void;
 }
 
