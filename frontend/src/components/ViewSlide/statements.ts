@@ -20,6 +20,8 @@
  *   the variables are only defined inside of the loop. `@let` inside a loop is local to it too.
  * - `@if`, `@elif`, `@else` keep the lines of the first true condition, up to the `@end`.
  * - `@let name = expression` defines a variable for the lines that follow.
+ * - `@skip first` (or `@skip last`) keeps the lines up to its `@end`, except for the first (or
+ *   the last) iteration of the closest `@for` around it: for the separators between the items.
  *
  * The statements lines are removed, the other lines are kept as they are (no dedent).
  * A statement in fenced code is not one, neither is an escaped one (`\@for`). A statement that
@@ -47,7 +49,8 @@ export type TemplateNode =
   | ErrorNode
   | { kind: "let"; line: string; name: string; expression: string }
   | ForNode
-  | IfNode;
+  | IfNode
+  | SkipNode;
 
 interface ErrorNode {
   kind: "error";
@@ -71,13 +74,27 @@ interface IfNode {
   branches: Array<{ line: string; condition: string | null; body: TemplateNode[] }>;
 }
 
+interface SkipNode {
+  kind: "skip";
+  line: string;
+  which: "first" | "last";
+  body: TemplateNode[];
+}
+
+/** The iteration of the closest loop around the nodes being rendered. */
+interface LoopState {
+  index: number;
+  count: number;
+}
+
 /** Renders the text lines (not the code) with the variables of their scope. */
 export type TextRenderer = (text: string, context: ExpressionContext) => string;
 
-const RX_STATEMENT = /^\s*@(for|if|elif|else|end|let)\b(.*)$/;
-const RX_STATEMENT_ANYWHERE = /^\s*@(?:for|if|elif|else|end|let)\b/m;
+const RX_STATEMENT = /^\s*@(for|if|elif|else|end|let|skip)\b(.*)$/;
+const RX_STATEMENT_ANYWHERE = /^\s*@(?:for|if|elif|else|end|let|skip)\b/m;
 const RX_FENCE = /^\s*(```|~~~)/;
 const RX_FOR = /^\s+([A-Za-z_]\w*)(?:\s*,\s*([A-Za-z_]\w*))?\s+in\s+(\S.*)$/;
+const RX_SKIP = /^\s+(first|last)\s*$/;
 const RX_LET = /^\s+([A-Za-z_]\w*)\s*=\s*(\S.*)$/;
 const RX_CONDITION = /^\s+(\S.*)$/;
 const RX_BLANK = /^\s*$/;
@@ -89,7 +106,7 @@ export function hasStatements(markdown: string): boolean {
 
 /** A block whose `@end` has not been read yet. */
 interface OpenBlock {
-  node: ForNode | IfNode;
+  node: ForNode | IfNode | SkipNode;
   /** Body in which the node is (its last item). */
   parent: TemplateNode[];
 }
@@ -101,7 +118,7 @@ export function parseStatements(markdown: string): TemplateNode[] {
   const body = () => {
     const top = stack[stack.length - 1];
     if (!top) return root;
-    return top.node.kind === "for" ? top.node.body : lastBranch(top.node).body;
+    return top.node.kind === "if" ? lastBranch(top.node).body : top.node.body;
   };
   let fence: string | null = null;
   for (const line of markdown.split("\n")) {
@@ -120,10 +137,10 @@ export function parseStatements(markdown: string): TemplateNode[] {
   while (stack.length > 0) {
     const { node, parent } = stack.pop()!;
     parent.pop();
-    const line = node.kind === "for" ? node.line : node.branches[0].line;
+    const line = node.kind === "if" ? node.branches[0].line : node.line;
     parent.push(
       { kind: "error", line, code: "missingEnd", args: [node.kind] },
-      ...(node.kind === "for" ? node.body : node.branches.flatMap((branch) => branch.body)),
+      ...(node.kind === "if" ? node.branches.flatMap((branch) => branch.body) : node.body),
     );
   }
   return root;
@@ -138,7 +155,12 @@ function parseStatement(
 ) {
   const top = stack[stack.length - 1]?.node;
   const ifNode = top?.kind === "if" && lastBranch(top).condition !== null ? top : null;
-  const error = getSyntaxError(name, args, top !== undefined, ifNode !== null);
+  const inLoop = stack.some(({ node }) => node.kind === "for");
+  const error = getSyntaxError(name, args, {
+    hasBlock: top !== undefined,
+    hasIf: ifNode !== null,
+    inLoop,
+  });
   if (error) {
     body.push({ kind: "error", line, ...error });
   } else if (name === "for") {
@@ -160,6 +182,11 @@ function parseStatement(
   } else if (name === "elif" || name === "else") {
     const condition = name === "elif" ? args.trim() : null;
     ifNode!.branches.push({ line, condition, body: [] });
+  } else if (name === "skip") {
+    const which = RX_SKIP.exec(args)![1] as SkipNode["which"];
+    const node: SkipNode = { kind: "skip", line, which, body: [] };
+    body.push(node);
+    stack.push({ node, parent: body });
   } else if (name === "end") {
     stack.pop();
   } else {
@@ -168,16 +195,21 @@ function parseStatement(
   }
 }
 
-/**
- * @param hasBlock `true` if a block (`@for` or `@if`) is open.
- * @param hasIf `true` if the open block is a `@if` that can get an `@elif` or an `@else`.
- * @returns The error of the statement `@{name}{args}`, or `null` if it is valid.
- */
+/** Where a statement is. */
+interface StatementPlace {
+  /** `true` if a block (`@for`, `@if` or `@skip`) is open. */
+  hasBlock: boolean;
+  /** `true` if the open block is a `@if` that can get an `@elif` or an `@else`. */
+  hasIf: boolean;
+  /** `true` if the statement is inside a `@for`. */
+  inLoop: boolean;
+}
+
+/** @returns The error of the statement `@{name}{args}`, or `null` if it is valid. */
 function getSyntaxError(
   name: string,
   args: string,
-  hasBlock: boolean,
-  hasIf: boolean,
+  { hasBlock, hasIf, inLoop }: StatementPlace,
 ): Pick<ErrorNode, "code" | "args"> | null {
   const blank = RX_BLANK.test(args);
   switch (name) {
@@ -192,10 +224,17 @@ function getSyntaxError(
     case "else":
       if (!hasIf) return { code: "noOpenIf", args: [name] };
       return blank ? null : { code: "nothingExpected", args: [name] };
+    case "skip":
+      if (!RX_SKIP.test(args)) return { code: "skipSyntax", args: [] };
+      return inLoop ? null : { code: "skipOutsideLoop", args: [] };
     default:
       if (!hasBlock) return { code: "endWithoutBlock", args: [] };
       return blank ? null : { code: "nothingExpected", args: [name] };
   }
+}
+
+function isSkipped(which: SkipNode["which"], { index, count }: LoopState): boolean {
+  return which === "first" ? index === 0 : index === count - 1;
 }
 
 function lastBranch(node: IfNode): IfNode["branches"][number] {
@@ -219,7 +258,7 @@ export function renderStatements(
 ): string {
   const output: string[] = [];
   const scope = { ...context, variables: { ...context.variables } };
-  new Renderer(renderText, output).render(nodes, scope);
+  new Renderer(renderText, output).render(nodes, scope, null);
   return output.join("\n");
 }
 
@@ -231,7 +270,7 @@ class Renderer {
     private readonly output: string[],
   ) {}
 
-  render(nodes: TemplateNode[], scope: ExpressionContext) {
+  render(nodes: TemplateNode[], scope: ExpressionContext, loop: LoopState | null) {
     for (const node of nodes) {
       switch (node.kind) {
         case "lines":
@@ -248,7 +287,10 @@ class Renderer {
           });
           break;
         case "if":
-          this.renderIf(node, scope);
+          this.renderIf(node, scope, loop);
+          break;
+        case "skip":
+          if (!loop || !isSkipped(node.which, loop)) this.render(node.body, scope, loop);
           break;
         case "for":
           this.renderFor(node, scope);
@@ -257,14 +299,14 @@ class Renderer {
     }
   }
 
-  private renderIf(node: IfNode, scope: ExpressionContext) {
+  private renderIf(node: IfNode, scope: ExpressionContext, loop: LoopState | null) {
     for (const { line, condition, body } of node.branches) {
       // An invalid condition is displayed, and is false.
       const matches =
         condition === null ||
         this.attempt(line, () => isTruthy(evaluateExpression(condition, scope)));
       if (matches) {
-        this.render(body, scope);
+        this.render(body, scope, loop);
         return;
       }
     }
@@ -278,6 +320,7 @@ class Renderer {
     });
     if (!list) return;
 
+    const count = list.length;
     for (const [index, item] of list.entries()) {
       if (++this.iterations > MAX_ITERATIONS) {
         this.error(node.line, "tooManyIterations", [toText(MAX_ITERATIONS)]);
@@ -285,7 +328,7 @@ class Renderer {
       }
       const variables = { ...scope.variables, [node.item]: item };
       if (node.index) variables[node.index] = index;
-      this.render(node.body, { ...scope, variables });
+      this.render(node.body, { ...scope, variables }, { index, count });
     }
   }
 

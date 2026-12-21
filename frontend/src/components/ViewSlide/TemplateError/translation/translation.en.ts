@@ -29,9 +29,11 @@ const EN: typeof FR = {
   letSyntax: "the expected form is “@let name = value”",
   nothingExpected: "nothing is expected after “@$1”",
   noOpenIf: "“@$1” must follow an “@if” or an “@elif”",
-  endWithoutBlock: "this “@end” closes no “@for” nor “@if”",
+  endWithoutBlock: "this “@end” closes no “@for”, “@if” nor “@skip”",
   missingEnd: "the “@end” of this “@$1” is missing",
   tooManyIterations: "the loops cannot run more than $1 times in all",
+  skipSyntax: "the expected form is “@skip first” or “@skip last”",
+  skipOutsideLoop: "“@skip” must be inside a “@for”",
 };
 
 export default EN;

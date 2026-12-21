@@ -42,7 +42,9 @@ export type TemplateErrorCode =
   | "noOpenIf"
   | "endWithoutBlock"
   | "missingEnd"
-  | "tooManyIterations";
+  | "tooManyIterations"
+  | "skipSyntax"
+  | "skipOutsideLoop";
 
 export interface TemplateErrorValue {
   /** An error of a statement is displayed on its own line. */

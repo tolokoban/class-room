@@ -29,9 +29,11 @@ const IT: typeof FR = {
   letSyntax: "la forma attesa è « @let nome = valore »",
   nothingExpected: "dopo « @$1 » non è atteso nulla",
   noOpenIf: "« @$1 » deve seguire un « @if » o un « @elif »",
-  endWithoutBlock: "questo « @end » non chiude nessun « @for » né « @if »",
+  endWithoutBlock: "questo « @end » non chiude nessun « @for », « @if » o « @skip »",
   missingEnd: "manca il « @end » di questo « @$1 »",
   tooManyIterations: "i cicli non possono fare più di $1 giri in tutto",
+  skipSyntax: "la forma attesa è « @skip first » o « @skip last »",
+  skipOutsideLoop: "« @skip » deve essere all'interno di un « @for »",
 };
 
 export default IT;

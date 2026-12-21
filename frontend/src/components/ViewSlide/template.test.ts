@@ -275,6 +275,60 @@ describe("applyTemplates() with statements", () => {
     ]);
   });
 
+  it("skips the content of @skip for the first or the last iteration", () => {
+    expect(lines("@for x in 1..3", "@skip first", ", ", "@end", "${x}", "@end").join("")).toBe(
+      ", 1, 2, 3".slice(2),
+    );
+    expect(lines("@for x in 1..3", "${x}", "@skip last", "---", "@end", "@end")).toEqual([
+      "1",
+      "---",
+      "2",
+      "---",
+      "3",
+    ]);
+    expect(
+      lines("@for x in [7]", "@skip first", "A", "@end", "@skip last", "B", "@end", "@end"),
+    ).toEqual([""]);
+  });
+
+  it("skips for the closest loop, even inside a @if", () => {
+    expect(
+      lines(
+        "@for a in 1..2",
+        "@for b in 1..2",
+        "@if 1",
+        "@skip first",
+        "${a}${b}",
+        "@end",
+        "@end",
+        "@end",
+        "@end",
+      ),
+    ).toEqual(["12", "22"]);
+  });
+
+  it("refuses @skip outside of a loop, or with a wrong argument", () => {
+    expect(lines("@skip first", "A", "@end")).toEqual([
+      "⟦@skipOutsideLoop | @skip first⟧",
+      "A",
+      "⟦@endWithoutBlock | @end⟧",
+    ]);
+    expect(lines("@for x in 1..2", "@skip second", "@end")).toEqual([
+      "⟦@skipSyntax | @skip second⟧",
+      "⟦@skipSyntax | @skip second⟧",
+    ]);
+    // The `@end` closes the `@skip`: the `@for` has none.
+    expect(lines("@for x in 1..2", "@skip last", "${x}", "@end")).toEqual([
+      "⟦@missingEnd for | @for x in 1..2⟧",
+      "⟦unknownVariable x | ${x}⟧",
+    ]);
+    expect(lines("@for x in 1..2", "@skip last", "${x}")).toEqual([
+      "⟦@missingEnd for | @for x in 1..2⟧",
+      "⟦@missingEnd skip | @skip last⟧",
+      "⟦unknownVariable x | ${x}⟧",
+    ]);
+  });
+
   it("keeps the content of a block without @end", () => {
     expect(lines("@for i in 1..2", "${slideIndex}", "@if 1", "A", "@else", "B")).toEqual([
       "⟦@missingEnd for | @for i in 1..2⟧",
@@ -297,9 +351,10 @@ describe("applyTemplates() with statements", () => {
   });
 
   it("does not take other words for statements", () => {
-    expect(lines("@format", "@iffy", "\\@for i in 1..2", "@endless")).toEqual([
+    expect(lines("@format", "@iffy", "@skipper", "\\@for i in 1..2", "@endless")).toEqual([
       "@format",
       "@iffy",
+      "@skipper",
       "\\@for i in 1..2",
       "@endless",
     ]);

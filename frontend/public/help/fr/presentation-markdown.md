@@ -145,8 +145,8 @@ un bloc de code) ne sont jamais remplacés. Pour afficher `${…}` ailleurs, éc
 
 ## Boucles, conditions et variables
 
-Les lignes qui commencent par `@for`, `@if`, `@elif`, `@else`, `@let` ou `@end` ne s'affichent
-pas : elles répètent, choisissent ou préparent les lignes qui les suivent, jusqu'au `@end`.
+Les lignes qui commencent par `@for`, `@if`, `@elif`, `@else`, `@let`, `@skip` ou `@end` ne
+s'affichent pas : elles répètent, choisissent ou préparent les lignes qui les suivent, jusqu'au `@end`.
 
 ### Répéter : `@for`
 
@@ -165,6 +165,25 @@ nombres de 1 à 10), qui s'appelle `i`. Avec deux noms, le premier est le numér
 ${numero + 1}. ${prenom}
 @end
 ```
+
+### Sauter le premier ou le dernier tour : `@skip`
+
+À l'intérieur d'une boucle, les lignes entre `@skip first` et `@end` sont affichées à chaque
+tour, **sauf au premier** ; avec `@skip last`, sauf au dernier. C'est pratique pour mettre un
+séparateur entre les éléments, mais pas avant le premier ni après le dernier :
+
+```md
+@for i in 1..3
+## Question ${i}
+
+@skip last
+---
+@end
+@end
+```
+
+`@skip` s'applique à la boucle `@for` la plus proche qui l'entoure, même s'il est dans un `@if`.
+En dehors d'une boucle, c'est une erreur.
 
 ### Choisir : `@if`
 

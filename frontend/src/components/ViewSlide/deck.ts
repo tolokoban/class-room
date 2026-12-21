@@ -118,7 +118,7 @@ const RX_FENCE = /^\s*(```|~~~)/;
 /**
  * A pragma may be indented by up to 3 spaces: with 4, the line would be in an indented code block
  * (where `@Override` must not be taken as a pragma).
- * The names `for`, `if`, `elif`, `else`, `end` and `let` are reserved for the statements of the
+ * The names `for`, `if`, `elif`, `else`, `end`, `let` and `skip` are reserved for the statements of the
  * templates, handled before the parsing (see `statements.ts`): never use them for a pragma.
  */
 const RX_PRAGMA = /^ {0,3}@([A-Za-z]+)(.*)$/;

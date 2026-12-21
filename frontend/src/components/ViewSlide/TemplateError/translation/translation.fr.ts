@@ -27,9 +27,11 @@ const FR = {
   letSyntax: "la forme attendue est « @let nom = valeur »",
   nothingExpected: "rien n'est attendu après « @$1 »",
   noOpenIf: "« @$1 » doit suivre un « @if » ou un « @elif »",
-  endWithoutBlock: "ce « @end » ne ferme aucun « @for » ni « @if »",
+  endWithoutBlock: "ce « @end » ne ferme aucun « @for », « @if » ni « @skip »",
   missingEnd: "il manque le « @end » de ce « @$1 »",
   tooManyIterations: "les boucles ne peuvent pas faire plus de $1 tours en tout",
+  skipSyntax: "la forme attendue est « @skip first » ou « @skip last »",
+  skipOutsideLoop: "« @skip » doit être à l'intérieur d'un « @for »",
 } satisfies Record<string, string>;
 
 export default FR;
