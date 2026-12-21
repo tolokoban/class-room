@@ -21,7 +21,7 @@ import {
   type SlideStyle,
   slideStyleToCss,
 } from "./style";
-import { applyPlanesTemplates, applySlideTemplates, makeTemplateContext } from "./template";
+import { applyPlanesTemplates, applyTemplates, makeTemplateContext } from "./template";
 import { useTranslation } from "./translation";
 import { getSlideVariables } from "./variables";
 
@@ -67,12 +67,7 @@ export function useViewSlide(
   );
   const variables = getSlideVariables(value, last);
   const context = React.useMemo(() => makeTemplateContext(variables), [variables]);
-  // The templates `${…}` of the markdown are replaced with the variables of the slide.
-  const templated = React.useMemo(
-    () => parsed && applySlideTemplates(parsed, context),
-    [parsed, context],
-  );
-  const slide = useStableValue(templated);
+  const slide = useStableValue(parsed);
   const source = value[last];
   const tags = source && isSlideContent(source) ? source.tags : undefined;
   const sourceUrl = source === undefined ? null : getSlideUrl(source, lang);
@@ -154,15 +149,21 @@ function parseSources(
   let loaded = 0;
   const files = (
     urls.length === 0 ? value.slice(0, getInlineLength(value)) : value.slice(0, last + 1)
-  ).map((source): SlideFile | null => {
+  ).map((source, index): SlideFile | null => {
     if (source === null) return null;
+    // The templates `${…}` are replaced before the parsing, with the variables of each slide.
+    const context = makeTemplateContext(getSlideVariables(value, index));
     if (isSlideContent(source)) {
       if (source.markdown === null) return null;
 
-      return { url: document.baseURI, content: source.markdown, disabled: source.disabled };
+      return {
+        url: document.baseURI,
+        content: applyTemplates(source.markdown, context),
+        disabled: source.disabled,
+      };
     }
 
-    const file = { url: urls[loaded], content: contents[loaded] };
+    const file = { url: urls[loaded], content: applyTemplates(contents[loaded], context) };
     loaded++;
     return file;
   });

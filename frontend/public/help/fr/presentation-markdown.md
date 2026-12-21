@@ -128,6 +128,8 @@ Dans une expression, vous pouvez utiliser :
 - les comparaisons `==`, `!=`, `<`, `<=`, `>` et `>=`, et `&&` (et), `||` (ou), `!` (non) ;
 - le choix `condition ? si vrai : si faux`. `0` et `""` sont faux, le reste est vrai.
 
+Une longue expression peut s'écrire sur plusieurs lignes : elle va de `${` jusqu'à son `}`.
+
 ```md
 ${slideIndex == slideCount - 1 ? "**Fin**" : "Page " + (slideIndex + 1)}
 Exercice ${tagIndex("EXERCICE") + 1} sur ${tagCount("EXERCICE")}

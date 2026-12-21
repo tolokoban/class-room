@@ -73,6 +73,23 @@ describe("applyTemplates()", () => {
     expect(applyTemplates(markdown, CONTEXT)).toBe(expected);
   });
 
+  it("evaluates an expression written on several lines", () => {
+    const markdown = [
+      "Before ${slideIndex == 0",
+      '  ? "first"',
+      "  : slideIndex + 1",
+      "} after",
+    ].join("\n");
+    expect(applyTemplates(markdown, CONTEXT)).toBe("Before 3 after");
+  });
+
+  it("finds the inline code on several lines, but not through a blank line", () => {
+    expect(applyTemplates("`a\n${slideIndex}` ${slideIndex}", CONTEXT)).toBe(
+      "`a\n${slideIndex}` 2",
+    );
+    expect(applyTemplates("`a\n\n${slideIndex}`", CONTEXT)).toBe("`a\n\n2`");
+  });
+
   it("leaves the fenced code as it is", () => {
     const markdown = ["${slideIndex}", "```js", "`${slideIndex}`", "```", "${slideCount}"].join(
       "\n",
