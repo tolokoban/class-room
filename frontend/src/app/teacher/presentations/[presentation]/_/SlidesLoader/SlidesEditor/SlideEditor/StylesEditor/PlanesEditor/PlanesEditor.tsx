@@ -10,6 +10,7 @@ import { PlaneCard } from "./PlaneCard";
 import { useTranslation } from "./translation";
 
 import Styles from "./PlanesEditor.module.css";
+import React from "react";
 
 const $ = Theme.classNames;
 
@@ -41,7 +42,7 @@ export function PlanesEditor({
 }: PlanesEditorProps) {
   const tr = useTranslation();
   const editor = usePlanesEditor(presentationId, value, listKey, onChange);
-  const { planes, picker } = editor;
+  const { planes, picker, expandedPlaneIndex, setExpandedPlaneIndex } = editor;
 
   return (
     <section className={$.join(className, Styles.planesEditor)}>
@@ -65,6 +66,13 @@ export function PlanesEditor({
                 value={plane}
                 canMoveUp={index < planes.length - 1}
                 canMoveDown={index > 0}
+                expanded={index === expandedPlaneIndex}
+                onExpand={() => {
+                  setExpandedPlaneIndex(index);
+                }}
+                onCollapse={() => {
+                  if (index === expandedPlaneIndex) setExpandedPlaneIndex(-1);
+                }}
                 onChange={(change) => editor.change(index, change)}
                 onMove={(delta) => editor.move(index, delta)}
                 onRemove={() => editor.remove(index)}

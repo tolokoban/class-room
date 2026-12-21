@@ -1,47 +1,64 @@
 article.planeCard {
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-  padding: 0.5em;
-  border: 1px solid var(--theme-color-neutral-5);
-  border-radius: 0.25em;
-  background: var(--theme-color-neutral-9);
-  color: var(--theme-color-on-neutral-9);
-
-  > header {
     display: flex;
-    align-items: center;
-    gap: 0.5em;
+    flex-direction: column;
+    gap: 1em;
+    border: 1px solid var(--theme-color-neutral-1);
+    border-radius: 0.25em;
+    background: var(--theme-color-neutral-9);
+    color: var(--theme-color-on-neutral-9);
 
-    /* Preview of the fill: a color or an image, on a checkerboard for the transparency. */
-    > span,
-    > img {
-      width: 3em;
-      height: 2em;
-      border: 1px solid var(--theme-color-neutral-5);
-      border-radius: 0.25em;
-      object-fit: contain;
-      background: repeating-conic-gradient(
-          var(--theme-color-neutral-7) 0 25%,
-          var(--theme-color-neutral-9) 0 50%
-        )
-        0 0 / 0.5em 0.5em;
+    >header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5em;
+        background: var(--theme-color-primary-7);
+        padding: 0.25em;
+
+        /* Preview of the fill: a color or an image, on a checkerboard for the transparency. */
+        span,
+        img {
+            width: 3em;
+            height: 2em;
+            border: 1px solid var(--theme-color-neutral-5);
+            border-radius: 0.25em;
+            object-fit: contain;
+            background: repeating-conic-gradient(var(--theme-color-neutral-7) 0 25%,
+                    var(--theme-color-neutral-9) 0 50%) 0 0 / 0.5em 0.5em;
+            transition: .2s;
+        }
+
+        img:hover {
+            transform: scale(4);
+        }
+
+        strong {
+            flex: 1;
+        }
+
+        >div {
+            display: flex;
+            flex-wrap: nowrap;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 0.5em;
+        }
     }
 
-    > strong {
-      flex: 1;
+    >main {
+        padding: 0.5em;
     }
-  }
 
-  /* The groups of fields (see `FillFields` and `PlaneBoxFields`). */
-  fieldset {
-    margin: 0;
-    padding: 0;
-    border: none;
+    /* The groups of fields (see `FillFields` and `PlaneBoxFields`). */
+    fieldset {
+        margin: 0;
+        padding: 0;
+        border: none;
 
-    > legend {
-      padding: 0;
-      margin-bottom: 0.25em;
+        >legend {
+            padding: 0;
+            margin-bottom: 0.25em;
+        }
     }
-  }
 }

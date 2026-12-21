@@ -21,6 +21,7 @@ export function usePlanesEditor(
   listKey: PlaneListKey,
   onChange: (update: (style: HeadingsStyle) => HeadingsStyle) => void,
 ) {
+  const [expandedPlaneIndex, setExpandedPlaneIndex] = React.useState(0);
   const planes = getPlanes(value, listKey);
   const add = (fill: string) => onChange((style) => addPlane(style, listKey, fill));
   const upload = useUploads(presentationId, (id) => add(`image:${id}`));
@@ -32,6 +33,8 @@ export function usePlanesEditor(
   usePasteImage(upload.send);
 
   return {
+    expandedPlaneIndex,
+    setExpandedPlaneIndex,
     planes,
     isFull: planes.length >= MAX_PLANES,
     addColor: () => add(DEFAULT_COLOR),
