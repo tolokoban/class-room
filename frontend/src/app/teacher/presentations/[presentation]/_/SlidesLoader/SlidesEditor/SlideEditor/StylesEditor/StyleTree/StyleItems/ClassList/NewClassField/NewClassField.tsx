@@ -1,6 +1,5 @@
-import { IconAdd, Theme, ViewInputText, ViewTooltip } from "@tolokoban/ui";
+import { IconAdd, Theme, ViewFloatingButton, ViewInputText, ViewTooltip } from "@tolokoban/ui";
 
-import { UiButton } from "@/components/UiButton";
 import { HeadingsStyle } from "@/components/ViewSlide";
 
 import { useNewClassField } from "./hooks";
@@ -33,7 +32,7 @@ export function NewClassField({ className, value, onAdd }: NewClassFieldProps) {
           onEnterKeyPressed={field.add}
         />
         <ViewTooltip content={tr.add}>
-          <UiButton icon={IconAdd} enabled={field.canAdd} onClick={field.add} />
+          <ViewFloatingButton size="S" icon={IconAdd} enabled={field.canAdd} onClick={field.add} />
         </ViewTooltip>
       </div>
       {field.error && <small>{field.error}</small>}

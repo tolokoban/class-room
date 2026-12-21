@@ -1,6 +1,5 @@
-import { IconDelete, Theme, ViewTooltip } from "@tolokoban/ui";
+import { IconDelete, Theme, ViewFloatingButton, ViewTooltip } from "@tolokoban/ui";
 
-import { UiButton } from "@/components/UiButton";
 import { HeadingsStyle } from "@/components/ViewSlide";
 
 import { getClassName, toClassItem } from "../../../classes";
@@ -57,8 +56,9 @@ export function ClassList({
               {item.name}
             </button>
             <ViewTooltip content={tr.delete}>
-              <UiButton
-                variant="text"
+              <ViewFloatingButton
+                size="S"
+                color="error"
                 icon={IconDelete}
                 onClick={() => void list.remove(item.name)}
               />
