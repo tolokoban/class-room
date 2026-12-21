@@ -102,6 +102,41 @@ numérotés à nouveau.
 Les titres placés tout en haut de la diapositive (avant tout paragraphe, image ou liste)
 restent en haut. Le reste du contenu est centré verticalement dans l'espace restant.
 
+## Les numéros des diapositives
+
+Un texte `${…}` est remplacé par la valeur de l'expression entre les accolades. Par exemple,
+`Page ${slideIndex + 1} / ${slideCount}` affiche « Page 3 / 12 » sur la troisième diapositive.
+Cela fonctionne aussi dans les calques Markdown des [styles](#/help/presentation-styles) :
+c'est pratique pour numéroter toutes les pages d'un coup.
+
+Les valeurs disponibles (comme les variables CSS des styles, sans le `--`) :
+
+- `slideIndex` : le numéro de la diapositive, **à partir de 0** ;
+- `slideCount` : le nombre de diapositives ;
+- `tagIndex("ÉTIQUETTE")` : son numéro parmi les diapositives qui ont cette étiquette,
+  à partir de 0, ou `-1` si elle ne l'a pas ;
+- `tagCount("ÉTIQUETTE")` : le nombre de diapositives qui ont cette étiquette.
+
+Seules les diapositives **activées** comptent, les activités comprises.
+
+Dans une expression, vous pouvez utiliser :
+
+- les nombres (`2`, `0.5`) et les textes entre guillemets (`"Bravo !"`), qui peuvent contenir
+  du Markdown ;
+- les opérations `+`, `-`, `*`, `/` et `%` (le reste de la division), et les parenthèses.
+  `+` colle les textes : `"Exercice " + (tagIndex("EXERCICE") + 1)` ;
+- les comparaisons `==`, `!=`, `<`, `<=`, `>` et `>=`, et `&&` (et), `||` (ou), `!` (non) ;
+- le choix `condition ? si vrai : si faux`. `0` et `""` sont faux, le reste est vrai.
+
+```md
+${slideIndex == slideCount - 1 ? "**Fin**" : "Page " + (slideIndex + 1)}
+Exercice ${tagIndex("EXERCICE") + 1} sur ${tagCount("EXERCICE")}
+```
+
+Une expression incorrecte (un nom inconnu, une division par zéro…) reste affichée telle
+quelle : vous voyez tout de suite l'erreur. Les `${…}` du code (entre accents graves, ou dans
+un bloc de code) ne sont jamais remplacés. Pour afficher `${…}` ailleurs, écrivez `\${…}`.
+
 ## Aller plus loin
 
 - [Mise en page](#/help/presentation-layout) : arrière-plans, colonnes, images flottantes,

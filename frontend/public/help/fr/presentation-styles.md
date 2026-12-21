@@ -71,6 +71,9 @@ En plus de l'opacité, de la position et de la taille, un calque **Markdown** a 
   `color: white; font-size: 3cqh; padding: 1em;`, ou des règles imbriquées avec `&`.
   Les classes définies dans la rubrique **Classes** s'appliquent aussi à son contenu.
 
+Le contenu peut afficher les numéros de la diapositive, avec `${…}` : `Page ${slideIndex + 1}`
+(voir [les numéros des diapositives](#/help/presentation-markdown)).
+
 L'interrupteur **Accepter les clics** (désactivé par défaut) décide si le calque reçoit les clics.
 Désactivé, le calque les laisse passer : on clique sur ce qui est dessous, même dans l'**Overlay**.
 Activé, il les garde : ses liens sont utilisables.

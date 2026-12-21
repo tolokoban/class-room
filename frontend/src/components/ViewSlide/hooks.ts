@@ -21,6 +21,7 @@ import {
   type SlideStyle,
   slideStyleToCss,
 } from "./style";
+import { applyPlanesTemplates, applySlideTemplates, makeTemplateContext } from "./template";
 import { useTranslation } from "./translation";
 import { getSlideVariables } from "./variables";
 
@@ -28,6 +29,8 @@ import { getSlideVariables } from "./variables";
  * Load the slides from the first one to the one at `index` (the previous slides
  * give the numbers of the titles and the background), and parse them.
  * The markdown files are only loaded once.
+ * The templates `${…}` of the markdown of the slide and of its planes are replaced with the
+ * variables of the slide (see `template.ts`).
  * @param customResolveUrl Called first to resolve the URLs of the images and links. It should
  * be stable: the slide is rendered again when it changes.
  * @param slideStyle Style of the titles of the deck (numbering, fonts…). Its layers apply
@@ -62,7 +65,14 @@ export function useViewSlide(
     // oxlint-disable-next-line react-hooks/exhaustive-deps
     [contents, value, last, numberingsKey],
   );
-  const slide = useStableValue(parsed);
+  const variables = getSlideVariables(value, last);
+  const context = React.useMemo(() => makeTemplateContext(variables), [variables]);
+  // The templates `${…}` of the markdown are replaced with the variables of the slide.
+  const templated = React.useMemo(
+    () => parsed && applySlideTemplates(parsed, context),
+    [parsed, context],
+  );
+  const slide = useStableValue(templated);
   const source = value[last];
   const tags = source && isSlideContent(source) ? source.tags : undefined;
   const sourceUrl = source === undefined ? null : getSlideUrl(source, lang);
@@ -89,7 +99,7 @@ export function useViewSlide(
     /** Value of the attribute `data-slide-scope` of the root element. */
     scope,
     /** CSS variables of the slide (`--slide-index`…, see `variables.ts`), for its root element. */
-    variables: getSlideVariables(value, last),
+    variables,
     styles: resolveStylesUrls(
       joinStyles(
         slideStyleToCss(resolvedStyle, scope),
@@ -102,8 +112,8 @@ export function useViewSlide(
     centered: isSlideCentered(resolvedStyle),
     /** The backgrounds and the overlays of the styles of the slide. */
     planes: {
-      backgrounds: resolvedStyle?.backgrounds ?? NO_PLANES,
-      overlays: resolvedStyle?.overlays ?? NO_PLANES,
+      backgrounds: applyPlanesTemplates(resolvedStyle?.backgrounds ?? NO_PLANES, context),
+      overlays: applyPlanesTemplates(resolvedStyle?.overlays ?? NO_PLANES, context),
     },
   };
 }
