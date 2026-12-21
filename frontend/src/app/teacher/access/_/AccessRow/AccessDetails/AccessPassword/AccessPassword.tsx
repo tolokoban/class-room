@@ -1,5 +1,6 @@
-import { IconPassword, Theme, ViewButton, ViewInputText } from "@tolokoban/ui";
+import { IconPassword, Theme, ViewInputText } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { AccessItem } from "@/service/calls/access";
 
 import { useAccessPassword } from "./hooks";
@@ -30,14 +31,14 @@ export function AccessPassword({ className, item }: AccessPasswordProps) {
         onChange={form.setPassword}
         onEnterKeyPressed={form.submit}
       />
-      <ViewButton
+      <UiButton
         icon={IconPassword}
         enabled={form.password !== ""}
         waiting={form.isPending}
         onClick={form.submit}
       >
         {tr.change}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

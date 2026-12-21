@@ -1,15 +1,10 @@
-import {
-  IconCheck,
-  IconImport,
-  Theme,
-  ViewButton,
-  ViewInputFile,
-  ViewProgress,
-} from "@tolokoban/ui";
+import { IconCheck, IconImport, Theme, ViewProgress } from "@tolokoban/ui";
 
 import { HumanSize } from "@/components/HumanSize";
 import { getAcceptAttribute, MimePresets } from "@/components/MimePresets";
 import { UiActionDelete } from "@/components/UiActionDelete";
+import { UiButton } from "@/components/UiButton";
+import { UiInputFile } from "@/components/UiInputFile";
 import { WrittenExpectedFile, WrittenRef, WrittenStudentUpload } from "@/service/calls/written";
 
 import { useUploadSlot } from "./hooks";
@@ -68,9 +63,9 @@ export function UploadSlot({
       {isUploading && <ViewProgress value={Math.round(100 * (slot.progress ?? 0))} />}
       <footer>
         {slot.paste && (
-          <ViewButton enabled={enabled && !isUploading} onClick={slot.paste}>
+          <UiButton enabled={enabled && !isUploading} onClick={slot.paste}>
             {tr.paste}
-          </ViewButton>
+          </UiButton>
         )}
         <div>
           {upload && enabled && !isUploading && (
@@ -80,7 +75,7 @@ export function UploadSlot({
               onDelete={slot.remove}
             />
           )}
-          <ViewInputFile
+          <UiInputFile
             ref={slot.refInput}
             icon={IconImport}
             accept={getAcceptAttribute(file.mimeTypes)}
@@ -89,7 +84,7 @@ export function UploadSlot({
             onLoad={slot.upload}
           >
             {upload ? tr.replace : tr.upload}
-          </ViewInputFile>
+          </UiInputFile>
         </div>
       </footer>
     </article>

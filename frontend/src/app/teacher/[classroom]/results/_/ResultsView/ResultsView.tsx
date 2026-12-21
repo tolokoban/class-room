@@ -1,7 +1,8 @@
 import { useLangValue } from "@tolokoban/react-state";
-import { Theme, ViewButton, ViewPanel } from "@tolokoban/ui";
+import { Theme, ViewPanel } from "@tolokoban/ui";
 
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 import { Quiz } from "@/types";
 import { MultiLang } from "@/utils/multilang";
 import { useItemNavigation, useItemStats } from "./hooks";
@@ -36,12 +37,12 @@ export function ResultsView({ className, classroom, activityCode, quiz }: Result
         </div>
         <div>{tr.respondents$(`${stats.respondents}`)}</div>
         <ViewPanel display="flex" gap="S" alignItems="center">
-          <ViewButton color="secondary-5" enabled={nav.canPrev} onClick={nav.prev}>
+          <UiButton enabled={nav.canPrev} onClick={nav.prev}>
             {tr.previous}
-          </ViewButton>
-          <ViewButton color="secondary-5" enabled={nav.canNext} onClick={nav.next}>
+          </UiButton>
+          <UiButton enabled={nav.canNext} onClick={nav.next}>
             {tr.next}
-          </ViewButton>
+          </UiButton>
         </ViewPanel>
       </header>
       <main>

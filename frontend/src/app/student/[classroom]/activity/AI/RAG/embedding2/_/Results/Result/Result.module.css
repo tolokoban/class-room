@@ -53,7 +53,7 @@ details.result {
 
     > a {
       align-self: flex-end;
-      color: var(--theme-color-primary-3);
+      color: var(--theme-color-link);
     }
   }
 }

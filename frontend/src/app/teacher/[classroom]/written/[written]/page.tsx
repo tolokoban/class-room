@@ -1,7 +1,8 @@
-import { IconArrowLeft, IconEdit, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconArrowLeft, IconEdit, ViewSpinner } from "@tolokoban/ui";
 
 import { Md } from "@/components/Md";
 import { TeacherOnly } from "@/components/TeacherOnly";
+import { UiButton } from "@/components/UiButton";
 import { WrittenAttachments } from "@/components/WrittenAttachments";
 import { isTeacher, State } from "@/state";
 
@@ -27,12 +28,12 @@ export default function Page() {
   return (
     <div className={Styles.page}>
       <nav>
-        <ViewButton variant="text" icon={IconArrowLeft} onClick={page.backUrl}>
+        <UiButton variant="text" icon={IconArrowLeft} onClick={page.backUrl}>
           {tr.back}
-        </ViewButton>
-        <ViewButton variant="text" icon={IconEdit} onClick={page.editUrl}>
+        </UiButton>
+        <UiButton variant="text" icon={IconEdit} onClick={page.editUrl}>
           {tr.edit}
-        </ViewButton>
+        </UiButton>
       </nav>
       {page.isLoading && <ViewSpinner />}
       {page.error && <div className={Styles.error}>{page.error.message}</div>}

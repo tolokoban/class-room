@@ -244,19 +244,50 @@ export async function writePresentationImageContents(
   }
 }
 
+/**
+ * Translation of `isPresentationNameUsed()`: is there already a presentation with this name
+ * in this folder (`null` for the root) of the current user?
+ */
+export async function isPresentationNameUsed(
+  ctx: DemoContext,
+  folder: number | null,
+  name: string,
+): Promise<boolean> {
+  const rows = await ctx.db.where(
+    "presentation",
+    (row) => row.user === ctx.user.id && row.folder === folder && row.name === name,
+  );
+  return rows.length > 0;
+}
+
+/**
+ * Translation of `replacePresentationImageIds()`: replace the IDs of the images (`image:12`)
+ * in a markdown or in the JSON of the styles. The images missing in `ids` are left unchanged.
+ */
+export function replacePresentationImageIds(text: string, ids: Map<number, number>): string {
+  return text.replace(/\bimage:(\d+)/g, (match, id: string) => {
+    const copy = ids.get(Number(id));
+    return copy === undefined ? match : `image:${copy}`;
+  });
+}
+
 /** Translation of `getPresentationImageIds()`: the IDs of the images used in a markdown. */
 export function getPresentationImageIds(markdown: string): number[] {
   return [...markdown.matchAll(/\bimage:(\d+)/g)].map((match) => Number(match[1]));
 }
 
-/** Translation of `isPresentationImageUsed()`: is it used by a (saved) slide? */
+/** Translation of `isPresentationImageUsed()`: is it used by a (saved) slide, or by the styles? */
 export async function isPresentationImageUsed(
   ctx: DemoContext,
   presentation: number,
   imageId: number,
 ): Promise<boolean> {
   const slides = await listPresentationSlides(ctx, presentation);
-  return slides.some(({ markdown }) => getPresentationImageIds(markdown ?? "").includes(imageId));
+  if (slides.some(({ markdown }) => getPresentationImageIds(markdown ?? "").includes(imageId))) {
+    return true;
+  }
+  const row = await ctx.db.get("presentation", presentation);
+  return getPresentationImageIds(row?.style ?? "").includes(imageId);
 }
 
 /** Like `getimagesizefromstring()`, for the accepted types only. */

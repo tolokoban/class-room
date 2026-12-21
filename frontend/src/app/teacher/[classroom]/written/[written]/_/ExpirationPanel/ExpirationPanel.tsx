@@ -1,5 +1,6 @@
-import { IconAdd, Theme, ViewButton, ViewInputNumber } from "@tolokoban/ui";
+import { IconAdd, Theme, ViewInputNumber } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { WrittenRef, WrittenTimer } from "@/service/calls/written";
 
 import { useExpirationPanel } from "./hooks";
@@ -44,9 +45,9 @@ export function ExpirationPanel({
             value={panel.hours}
             onChange={panel.setHours}
           />
-          <ViewButton icon={IconAdd} waiting={panel.isPending} onClick={panel.extend}>
+          <UiButton icon={IconAdd} waiting={panel.isPending} onClick={panel.extend}>
             {tr.extend}
-          </ViewButton>
+          </UiButton>
         </div>
       )}
     </div>

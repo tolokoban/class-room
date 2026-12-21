@@ -4,12 +4,12 @@ import {
   IconMenu,
   Theme,
   useModal,
-  ViewButton,
   ViewDialog,
   ViewFloatingButton,
   ViewPanel,
 } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { Quiz } from "@/types";
 import { Md } from "@/components/Md";
 import { QuizChoices } from "./QuizChoices";
@@ -58,17 +58,17 @@ export function QuizView({ className, quiz }: QuizViewProps) {
           <b>{nav.index + 1}</b> / {nav.count}
         </div>
         <ViewPanel display="flex" gap="S" alignItems="center">
-          <ViewButton color="secondary-5" enabled={nav.canPrev} onClick={nav.prev}>
+          <UiButton enabled={nav.canPrev} onClick={nav.prev}>
             {tr.previous}
-          </ViewButton>
+          </UiButton>
           {nav.isLast ? (
-            <ViewButton color="secondary-5" enabled={nav.canFinish} onClick={handleDone}>
+            <UiButton enabled={nav.canFinish} onClick={handleDone}>
               {tr.done}
-            </ViewButton>
+            </UiButton>
           ) : (
-            <ViewButton color="secondary-5" enabled={nav.canNext} onClick={nav.next}>
+            <UiButton enabled={nav.canNext} onClick={nav.next}>
               {tr.next}
-            </ViewButton>
+            </UiButton>
           )}
         </ViewPanel>
       </header>

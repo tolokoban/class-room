@@ -4,6 +4,7 @@ import { type SlideSource } from "./deck";
 import { useViewSlide } from "./hooks";
 import { SlideBlocks } from "./SlideBlocks";
 import { SlideHeader } from "./SlideHeader";
+import { SlidePlanes } from "./SlidePlanes";
 import { type SlideStyle } from "./style";
 
 import Styles from "./ViewSlide.module.css";
@@ -38,10 +39,12 @@ export interface ViewSlideProps {
 
 /**
  * Display a markdown slide: the breadcrumb and the titles at its top are at the top of the
- * slide, and the rest is centered vertically in the remaining space. The font is shrunk if the content is too big, and the slide
+ * slide, and the rest is centered vertically in the remaining space (unless the style says
+ * otherwise, see `HeadingsStyle.centered`). The font is shrunk if the content is too big, and the slide
  * only scrolls if it is still too big with the smallest font.
  * The titles are numbered across the deck (see `slideStyle`), the pragma `@background`
- * defines the background, `@float left {` … `@}` defines a floating zone, `@{` … `@}` a box
+ * defines the background (above the backgrounds of the style, see `HeadingsStyle.backgrounds`,
+ * and under its overlays), `@float left {` … `@}` defines a floating zone, `@{` … `@}` a box
  * and `@class` the CSS rules of the slide (see `deck.ts`).
  */
 export function ViewSlide({
@@ -52,37 +55,33 @@ export function ViewSlide({
   resolvePreviewUrl,
   slideStyle,
 }: ViewSlideProps) {
-  const { tr, slide, isError, background, scope, styles, resolveUrl } = useViewSlide(
-    value,
-    index,
-    customResolveUrl,
-    slideStyle,
-  );
+  const { tr, slide, isError, background, scope, styles, resolveUrl, centered, planes } =
+    useViewSlide(value, index, customResolveUrl, slideStyle);
   return (
-    <div
-      className={$.join(className, Styles.viewSlide)}
-      style={{ background }}
-      data-slide-scope={scope}
-    >
-      {styles && <style>{styles}</style>}
-      <div>
-        {isError && <p className={Styles.error}>{tr.error}</p>}
-        {slide && (
-          <SlideHeader
-            breadcrumb={slide.breadcrumb}
-            headings={slide.headings}
-            resolveUrl={resolveUrl}
-          />
-        )}
-        {slide && (
-          <div className={Styles.body}>
-            <SlideBlocks
-              value={slide.blocks}
+    <div className={$.join(className, Styles.viewSlide)}>
+      <div className={Styles.slide} data-slide-scope={scope}>
+        {styles && <style>{styles}</style>}
+        <SlidePlanes value={planes.backgrounds} background={background} resolveUrl={resolveUrl} />
+        <div>
+          {isError && <p className={Styles.error}>{tr.error}</p>}
+          {slide && (
+            <SlideHeader
+              breadcrumb={slide.breadcrumb}
+              headings={slide.headings}
               resolveUrl={resolveUrl}
-              resolvePreviewUrl={resolvePreviewUrl}
             />
-          </div>
-        )}
+          )}
+          {slide && (
+            <div className={$.join(Styles.body, centered && Styles.centered)}>
+              <SlideBlocks
+                value={slide.blocks}
+                resolveUrl={resolveUrl}
+                resolvePreviewUrl={resolvePreviewUrl}
+              />
+            </div>
+          )}
+        </div>
+        <SlidePlanes value={planes.overlays} overlay resolveUrl={resolveUrl} />
       </div>
     </div>
   );

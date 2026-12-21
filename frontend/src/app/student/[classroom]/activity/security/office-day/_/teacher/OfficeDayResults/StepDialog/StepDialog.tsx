@@ -1,6 +1,7 @@
-import { Theme, ViewButton, ViewPanel } from "@tolokoban/ui";
+import { Theme, ViewPanel } from "@tolokoban/ui";
 
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 import { useText } from "../../../context";
 import type { StepDef } from "../../../engine/scenario";
 import { useLabels } from "../../../labels";
@@ -56,7 +57,7 @@ export function StepDialog({ className, nickname, step, record, onClose }: StepD
       <h2>{tr.explanation}</h2>
       <Md value={t(step.explanation)} />
       <footer>
-        <ViewButton onClick={onClose}>{tr.close}</ViewButton>
+        <UiButton onClick={onClose}>{tr.close}</UiButton>
       </footer>
     </ViewPanel>
   );

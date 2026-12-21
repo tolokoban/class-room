@@ -2,4 +2,4 @@ allowBuilds:
   onnxruntime-node: true
   protobufjs: true
 minimumReleaseAgeExclude:
-  - tolokoban.ui@0.26.3
+  - tolokoban.ui@0.26.3 || 0.26.4

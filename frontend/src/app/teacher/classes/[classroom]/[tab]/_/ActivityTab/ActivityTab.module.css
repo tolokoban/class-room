@@ -2,10 +2,18 @@ div.activityTab {
   border-radius: 0.25em;
   overflow: hidden;
   background: var(--theme-color-primary-3);
+  /* Primary background: secondary buttons and links. */
+  --theme-color-action: var(--theme-color-secondary-5);
+  --theme-color-on-action: var(--theme-color-on-secondary-5);
+  --theme-color-link: var(--theme-color-secondary-7);
   color: var(--theme-color-on-primary-3);
 
   > header {
     background: var(--theme-color-primary-4);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-4);
     padding: 0.5em;
     display: flex;

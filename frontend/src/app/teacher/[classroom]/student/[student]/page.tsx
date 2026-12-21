@@ -1,6 +1,7 @@
-import { IconArrowLeft, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconArrowLeft, ViewSpinner } from "@tolokoban/ui";
 
 import { TeacherOnly } from "@/components/TeacherOnly";
+import { UiButton } from "@/components/UiButton";
 import { isTeacher, State } from "@/state";
 
 import { StudentWritten } from "./_/StudentWritten";
@@ -22,9 +23,9 @@ export default function Page() {
   return (
     <div className={Styles.page}>
       <nav>
-        <ViewButton variant="text" icon={IconArrowLeft} onClick={page.backUrl}>
+        <UiButton variant="text" icon={IconArrowLeft} onClick={page.backUrl}>
           {tr.back}
-        </ViewButton>
+        </UiButton>
       </nav>
       <h1>{page.student}</h1>
       {page.isLoading && <ViewSpinner />}

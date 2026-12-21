@@ -1,4 +1,6 @@
-import { IconBook, IconEdit, Theme, ViewButton } from "@tolokoban/ui";
+import { IconBook, IconEdit, Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { UploadStatus } from "../../hooks";
 import { useTranslation } from "./translation";
@@ -30,14 +32,14 @@ export function StatusMessage({ className, status, resultsUrl, editUrl }: Status
       {status === "preview" && (
         <footer>
           <span title={tr.results}>
-            <ViewButton icon={IconBook} onClick={resultsUrl}>
+            <UiButton icon={IconBook} onClick={resultsUrl}>
               {tr.resultsLabel}
-            </ViewButton>
+            </UiButton>
           </span>
           <span title={tr.edit}>
-            <ViewButton icon={IconEdit} onClick={editUrl}>
+            <UiButton icon={IconEdit} onClick={editUrl}>
               {tr.editLabel}
-            </ViewButton>
+            </UiButton>
           </span>
         </footer>
       )}

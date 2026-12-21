@@ -394,13 +394,21 @@ const EN: typeof FR = {
   all81401: "Invalid input.",
   all81402: "This image does not exist.",
   all81403: "You are not the owner of this image.",
-  all81404: "This image is used by a slide.",
+  all81404: "This image is used by a slide, or by the styles.",
   all81405: "Database error while deleting the image.",
 
   // presentation/broadcast
   all81501: "Invalid input.",
   all81502: "This class room does not exist.",
   all81503: "No presentation is broadcast in this class room.",
+
+  // presentation/duplicate
+  all81601: "Invalid input.",
+  all81602: "This presentation does not exist.",
+  all81603: "You are not the owner of this presentation.",
+  all81604: "This folder already contains a presentation with this name.",
+  all81605: "Unable to copy the images on the server.",
+  all81606: "Database error while duplicating the presentation.",
 };
 
 export default EN;

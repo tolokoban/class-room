@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { isValidIntroKey } from "../../../intro";
 import { useTranslation } from "../../../translation";
@@ -32,9 +34,9 @@ export function IntroKey({ className, value, onChange, onEncrypt }: IntroKeyProp
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => event.key === "Enter" && onEncrypt()}
         />
-        <ViewButton enabled={isValidIntroKey(value)} onClick={onEncrypt}>
+        <UiButton enabled={isValidIntroKey(value)} onClick={onEncrypt}>
           {tr.encrypt}
-        </ViewButton>
+        </UiButton>
       </label>
     </div>
   );

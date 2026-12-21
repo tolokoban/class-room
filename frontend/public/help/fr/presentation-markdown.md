@@ -53,7 +53,8 @@ Une image insérée s'écrit ainsi : `![description](image:12)`, où `12` est so
 Écrivez une courte description entre les crochets : elle est lue par les lecteurs d'écran.
 
 Un clic droit sur une image de la colonne permet de l'afficher en grand, de la remplacer
-(**Mettre à jour**) ou de la supprimer.
+(**Mettre à jour**) ou de la supprimer. Seules les images qu'aucune diapositive ni aucun
+[style](#/help/presentation-styles) n'utilise peuvent être supprimées.
 
 ### Taille et style d'une image
 

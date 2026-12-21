@@ -1,4 +1,6 @@
-import { IconDelete, Theme, ViewButton } from "@tolokoban/ui";
+import { IconDelete, Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useActionDelete } from "./hooks";
 
@@ -31,7 +33,7 @@ export function UiActionDelete({
   const handleClick = useActionDelete(confirm, onDelete);
 
   return (
-    <ViewButton
+    <UiButton
       className={$.join(className, Styles.uiActionDelete)}
       variant="text"
       color="error"

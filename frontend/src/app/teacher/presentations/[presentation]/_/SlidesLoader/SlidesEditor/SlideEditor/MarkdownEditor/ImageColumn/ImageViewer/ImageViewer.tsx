@@ -1,6 +1,7 @@
-import { IconClose, Theme, ViewButton } from "@tolokoban/ui";
+import { IconClose, Theme } from "@tolokoban/ui";
 
 import { ModalDialog } from "@/components/ModalDialog";
+import { UiButton } from "@/components/UiButton";
 import { getPresentationImageUrl } from "@/service/calls/presentation";
 
 import { useImageViewer } from "./hooks";
@@ -31,9 +32,9 @@ export function ImageViewer({ className, imageId, onClose }: ImageViewerProps) {
           {viewer.size && tr.dimensions$(String(viewer.size.width), String(viewer.size.height))}
         </strong>
         <span>{tr.hint}</span>
-        <ViewButton icon={IconClose} onClick={onClose}>
+        <UiButton icon={IconClose} onClick={onClose}>
           {tr.close}
-        </ViewButton>
+        </UiButton>
       </header>
       <div
         ref={viewer.ref}

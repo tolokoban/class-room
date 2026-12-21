@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "./translation";
 
@@ -20,9 +22,7 @@ export function Header({ className, steps, onRestart }: HeaderProps) {
       <h1>{tr.title}</h1>
       <div>
         <strong>{tr.steps$(`${steps}`)}</strong>
-        <ViewButton color="secondary-5" onClick={onRestart}>
-          {tr.restart}
-        </ViewButton>
+        <UiButton onClick={onRestart}>{tr.restart}</UiButton>
       </div>
     </header>
   );

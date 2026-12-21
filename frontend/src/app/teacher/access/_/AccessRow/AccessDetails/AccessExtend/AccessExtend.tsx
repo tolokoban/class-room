@@ -1,5 +1,6 @@
-import { IconHistory, Theme, ViewButton, ViewInputNumber } from "@tolokoban/ui";
+import { IconHistory, Theme, ViewInputNumber } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { AccessItem } from "@/service/calls/access";
 
 import { useAccessExtend } from "./hooks";
@@ -30,9 +31,9 @@ export function AccessExtend({ className, item }: AccessExtendProps) {
         value={form.days}
         onChange={form.setDays}
       />
-      <ViewButton icon={IconHistory} waiting={form.isPending} onClick={form.submit}>
+      <UiButton icon={IconHistory} waiting={form.isPending} onClick={form.submit}>
         {tr.extend}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

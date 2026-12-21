@@ -547,6 +547,14 @@ export class ApiError extends Error {
   static PRESENTATION_BROADCAST_CLASS_NOT_FOUND = -81502;
   static PRESENTATION_BROADCAST_NONE = -81503;
 
+  // presentation/duplicate (08-16)
+  static PRESENTATION_DUPLICATE_INVALID_INPUT = -81601;
+  static PRESENTATION_DUPLICATE_NOT_FOUND = -81602;
+  static PRESENTATION_DUPLICATE_FORBIDDEN = -81603;
+  static PRESENTATION_DUPLICATE_NAME_USED = -81604;
+  static PRESENTATION_DUPLICATE_STORAGE_ERROR = -81605;
+  static PRESENTATION_DUPLICATE_DATABASE_ERROR = -81606;
+
   // presentation/tree (08-01): no error code.
   // written/list (06-01): no error code.
   // written/download (06-11), written/zip (06-12) and written/attachment-get (06-23): only used as links.

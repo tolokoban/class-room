@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { Theme, ViewSpinner } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { type Scores, useExerciseScores } from "./hooks";
 import { ScoreCell } from "./ScoreCell";
@@ -48,9 +50,7 @@ export function ExerciseScores({
     <div className={$.join(className, Styles.exerciseScores)}>
       <header>
         <h1>{title}</h1>
-        <ViewButton color="secondary-5" onClick={onBack}>
-          {tr.back}
-        </ViewButton>
+        <UiButton onClick={onBack}>{tr.back}</UiButton>
       </header>
       <main>
         {isLoading && <ViewSpinner />}

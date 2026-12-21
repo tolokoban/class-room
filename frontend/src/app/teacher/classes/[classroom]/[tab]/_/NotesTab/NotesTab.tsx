@@ -1,6 +1,7 @@
-import { Theme, ViewButton, ViewSpinner, ViewTab, ViewTabs } from "@tolokoban/ui";
+import { Theme, ViewSpinner, ViewTab, ViewTabs } from "@tolokoban/ui";
 
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 
 import { useNotesTab } from "./hooks";
 import { useTranslation } from "./translation";
@@ -43,9 +44,9 @@ export function NotesTab({ className, classroom }: NotesTabProps) {
       </ViewTabs>
       <footer>
         {notes.isModified && <em>{tr.modified}</em>}
-        <ViewButton enabled={notes.isModified} waiting={notes.isPending} onClick={notes.save}>
+        <UiButton enabled={notes.isModified} waiting={notes.isPending} onClick={notes.save}>
           {tr.save}
-        </ViewButton>
+        </UiButton>
       </footer>
     </div>
   );

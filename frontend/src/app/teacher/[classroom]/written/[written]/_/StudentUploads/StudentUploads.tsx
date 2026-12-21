@@ -1,7 +1,8 @@
-import { IconDelete, IconExport, Theme, ViewButton } from "@tolokoban/ui";
+import { IconDelete, IconExport, Theme } from "@tolokoban/ui";
 
 import { useConfirm } from "@/components/Confirm";
 import { HumanSize } from "@/components/HumanSize";
+import { UiButton } from "@/components/UiButton";
 import { getWrittenUploadUrl, WrittenRef, WrittenTeacherUpload } from "@/service/calls/written";
 
 import { useStudentUploads } from "./hooks";
@@ -66,7 +67,7 @@ export function StudentUploads({ className, writtenRef, uploads }: StudentUpload
         ))}
       </div>
       <footer>
-        <ViewButton
+        <UiButton
           variant="text"
           color="error"
           icon={IconDelete}
@@ -75,10 +76,10 @@ export function StudentUploads({ className, writtenRef, uploads }: StudentUpload
           onClick={handleDeleteAll}
         >
           {tr.deleteAll}
-        </ViewButton>
-        <ViewButton icon={IconExport} enabled={uploads.length > 0} onClick={list.zipUrl}>
+        </UiButton>
+        <UiButton icon={IconExport} enabled={uploads.length > 0} onClick={list.zipUrl}>
           {tr.zip}
-        </ViewButton>
+        </UiButton>
       </footer>
     </section>
   );

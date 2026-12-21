@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewSwitch } from "@tolokoban/ui";
+import { Theme, ViewSwitch } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useRestart } from "./hooks";
 import { useTranslation } from "./translation";
@@ -34,9 +36,7 @@ export function Header({
         <ViewSwitch value={simple} onChange={onSimpleChange}>
           {tr.simple}
         </ViewSwitch>
-        <ViewButton color="secondary-5" onClick={handleRestart}>
-          {tr.restart}
-        </ViewButton>
+        <UiButton onClick={handleRestart}>{tr.restart}</UiButton>
       </div>
     </header>
   );

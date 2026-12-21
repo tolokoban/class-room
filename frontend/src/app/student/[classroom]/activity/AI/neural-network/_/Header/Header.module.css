@@ -6,6 +6,10 @@ header.header {
   gap: 1em;
   padding: 0.5em 1em;
   background: var(--theme-color-primary-5);
+  /* Primary background: secondary buttons and links. */
+  --theme-color-action: var(--theme-color-secondary-5);
+  --theme-color-on-action: var(--theme-color-on-secondary-5);
+  --theme-color-link: var(--theme-color-secondary-7);
   color: var(--theme-color-on-primary-5);
 
   > div {
@@ -21,6 +25,10 @@ header.header {
       border: none;
       border-radius: 0.25em;
       background: var(--theme-color-primary-7);
+      /* Primary background: secondary buttons and links. */
+      --theme-color-action: var(--theme-color-secondary-5);
+      --theme-color-on-action: var(--theme-color-on-secondary-5);
+      --theme-color-link: var(--theme-color-secondary-3);
       color: var(--theme-color-on-primary-7);
       cursor: pointer;
 

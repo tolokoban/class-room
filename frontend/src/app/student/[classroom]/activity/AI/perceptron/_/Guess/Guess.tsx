@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { DIGITS } from "../model";
 import { useTranslation } from "./translation";
@@ -23,9 +25,9 @@ export function Guess({ className, guess, onAnswer }: GuessProps) {
       <p>{tr.question}</p>
       <div>
         {Array.from({ length: DIGITS }, (_, digit) => (
-          <ViewButton key={digit} color="secondary-5" onClick={() => onAnswer(digit)}>
+          <UiButton key={digit} onClick={() => onAnswer(digit)}>
             {`${digit}`}
-          </ViewButton>
+          </UiButton>
         ))}
       </div>
     </div>

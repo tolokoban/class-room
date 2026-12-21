@@ -6,7 +6,7 @@ $ROLE = "teacher";
 
 /**
  * Permanently delete an image of a presentation of the current user.
- * It must not be used by any (saved) slide of the presentation.
+ * It must not be used by any (saved) slide of the presentation, nor by its styles.
  *
  * @param mixed $input
  * ```ts
@@ -18,7 +18,7 @@ $ROLE = "teacher";
  * * -81401: Invalid input.
  * * -81402: There is no image with this ID.
  * * -81403: You are not the owner of this image.
- * * -81404: This image is used by a slide.
+ * * -81404: This image is used by a slide, or by the styles.
  * * -81405: Database error (reported in the logs).
  */
 function entrypoint($input)
@@ -35,7 +35,7 @@ function entrypoint($input)
         return $image;
     }
     if (isPresentationImageUsed($image["presentation"], $imageId)) {
-        error_log("[presentation/image-delete] Image #$imageId is used by a slide.");
+        error_log("[presentation/image-delete] Image #$imageId is used by a slide or the styles.");
         return -81404;
     }
     try {

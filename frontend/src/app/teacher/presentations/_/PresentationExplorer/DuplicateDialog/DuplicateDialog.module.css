@@ -1,0 +1,15 @@
+div.duplicateDialog {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  width: min(28em, 80vw);
+
+  > p {
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    &.error {
+      color: var(--theme-color-error);
+    }
+  }
+}

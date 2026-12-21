@@ -1,4 +1,6 @@
-import { Icon, Theme, ViewButton, ViewInputText } from "@tolokoban/ui";
+import { Icon, Theme, ViewInputText } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useNameForm } from "./hooks";
 
@@ -43,9 +45,9 @@ export function NameForm({
         onChange={form.setValue}
         onEnterKeyPressed={form.submit}
       />
-      <ViewButton icon={icon} enabled={form.canSubmit} waiting={form.pending} onClick={form.submit}>
+      <UiButton icon={icon} enabled={form.canSubmit} waiting={form.pending} onClick={form.submit}>
         {action}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

@@ -5,6 +5,10 @@ div.notesTab {
   grid-template-rows: minmax(0, 1fr) auto;
 
   > .tabs > main {
+    /* Primary background (`color="primary-3"` of the tabs): secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     flex: 1 1 0;
     min-height: 0;
     overflow: auto;

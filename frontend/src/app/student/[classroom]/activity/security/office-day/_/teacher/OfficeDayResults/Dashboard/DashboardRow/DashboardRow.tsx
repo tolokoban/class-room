@@ -1,4 +1,6 @@
-import { IconRefresh, Theme, ViewButton } from "@tolokoban/ui";
+import { IconRefresh, Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import type { StepDef } from "../../../../engine/scenario";
 import type { StudentRowData } from "../../hooks";
@@ -32,12 +34,12 @@ export function DashboardRow({ className, row, steps, onRestart, onPauseCode }: 
       <td className={Styles.password}>{row.password ?? tr.passwordUnknown}</td>
       <td className={Styles.alerts}>{alerts.join(" · ")}</td>
       <td className={Styles.actions}>
-        <ViewButton icon={IconRefresh} variant="text" onClick={onRestart}>
+        <UiButton icon={IconRefresh} variant="text" onClick={onRestart}>
           {tr.restartButton}
-        </ViewButton>
-        <ViewButton enabled={Boolean(row.result?.pause)} onClick={onPauseCode}>
+        </UiButton>
+        <UiButton enabled={Boolean(row.result?.pause)} onClick={onPauseCode}>
           {tr.pauseCode}
-        </ViewButton>
+        </UiButton>
       </td>
     </tr>
   );

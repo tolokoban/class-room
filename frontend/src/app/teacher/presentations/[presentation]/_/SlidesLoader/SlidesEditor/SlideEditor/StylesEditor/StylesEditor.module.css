@@ -5,6 +5,13 @@ div.stylesEditor {
   grid-template-columns: minmax(10em, 1fr) 2fr;
   background: var(--theme-color-neutral-8);
   color: var(--theme-color-on-neutral-8);
+  /*
+   * Neutral background inside the tabs, whose content is a primary context (see
+   * `SlideEditor.module.css`): primary buttons and links again.
+   */
+  --theme-color-action: var(--theme-color-primary-5);
+  --theme-color-on-action: var(--theme-color-on-primary-5);
+  --theme-color-link: var(--theme-color-primary-3);
 
   > * {
     min-width: 0;

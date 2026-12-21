@@ -1,5 +1,6 @@
-import { IconDelete, Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconDelete, Theme, ViewSpinner } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { getWrittenActivityCode } from "@/service/calls/written";
 
 import { AssignWritten } from "./AssignWritten";
@@ -50,7 +51,7 @@ export function WrittenProductions({ className, classroom }: WrittenProductionsP
       </div>
       <AssignWritten classroom={classroom} assigned={section.items.map((item) => item.id)} />
       <footer>
-        <ViewButton
+        <UiButton
           variant="text"
           color="error"
           icon={IconDelete}
@@ -59,7 +60,7 @@ export function WrittenProductions({ className, classroom }: WrittenProductionsP
           onClick={section.deleteAll}
         >
           {tr.deleteAll}
-        </ViewButton>
+        </UiButton>
       </footer>
     </section>
   );

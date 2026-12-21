@@ -10,6 +10,10 @@ div.monoalphabetPage {
   > header {
     padding: 0 1em;
     background: var(--theme-color-primary-5);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-5);
 
     > h1 {
@@ -29,6 +33,10 @@ div.monoalphabetPage {
     padding: 0.2em;
     min-height: 0;
     background: var(--theme-color-primary-3);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-3);
 
     /* Portrait screens: the text above the tables. */

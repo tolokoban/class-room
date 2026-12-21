@@ -2,10 +2,11 @@ import {
   IconArrowLeft,
   IconArrowRight,
   Theme,
-  ViewButton,
   ViewFloatingButton,
   ViewTooltip,
 } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "../../translation";
 
@@ -72,9 +73,9 @@ export function StepLayout({
         {/* Same action as the arrow in the header, for those who read the step to the end. */}
         {onNext && (
           <div className={Styles.next}>
-            <ViewButton iconRight={IconArrowRight} enabled={nextEnabled} onClick={onNext}>
+            <UiButton iconRight={IconArrowRight} enabled={nextEnabled} onClick={onNext}>
               {tr.next}
-            </ViewButton>
+            </UiButton>
           </div>
         )}
       </div>

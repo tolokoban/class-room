@@ -1,7 +1,8 @@
-import { IconReset, Theme, ViewButton, ViewSwitch } from "@tolokoban/ui";
+import { IconReset, Theme, ViewSwitch } from "@tolokoban/ui";
 import React from "react";
 
 import { CodeEditor } from "@/components/CodeEditor";
+import { UiButton } from "@/components/UiButton";
 
 import { type NodePath } from "../markdown";
 import { Preview } from "../Preview";
@@ -35,9 +36,9 @@ export function CodePane({ className, value, onChange, onReset, highlight }: Cod
         <ViewSwitch value={preview} onChange={setPreview}>
           {tr.preview}
         </ViewSwitch>
-        <ViewButton variant="text" icon={IconReset} onClick={onReset}>
+        <UiButton variant="text" icon={IconReset} onClick={onReset}>
           {tr.reset}
-        </ViewButton>
+        </UiButton>
       </header>
       <div>
         {preview ? (

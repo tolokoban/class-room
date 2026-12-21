@@ -1,12 +1,12 @@
-import { IconAdd, Theme, ViewButton } from "@tolokoban/ui";
+import { IconAdd, Theme } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { SlideStyle } from "@/components/ViewSlide";
 
-import { EditedLayer, StyleItem } from "../layers";
-import { HeadingList } from "./HeadingList";
+import { changeLayerStyle, EditedLayer, StyleItem } from "../layers";
 import { useStyleTree } from "./hooks";
 import { LayerSection } from "./LayerSection";
-import { PageItem } from "./PageItem";
+import { StyleItems } from "./StyleItems";
 import { useTranslation } from "./translation";
 
 import Styles from "./StyleTree.module.css";
@@ -28,8 +28,8 @@ export interface StyleTreeProps {
 }
 
 /**
- * Collapsible sections of the styles: the default one, always first, then the layers, that can
- * be reordered with drag & drop, deleted, and added with the button at the bottom.
+ * Collapsible sections of the styles (each one with its backgrounds, titles, page, classes and overlays):
+ * the default one, always first, then the layers, that can be reordered with drag & drop, deleted, and added with the button at the bottom.
  * The sections of a same level share a `name`: expanding one collapses the others.
  */
 export function StyleTree({
@@ -49,15 +49,13 @@ export function StyleTree({
       <div>
         <details name={tree.group} open onDragOver={tree.dragOverDefault} onDrop={tree.drop}>
           <summary>{defaultCaption}</summary>
-          <HeadingList
+          <StyleItems
             name={`${tree.group}-default`}
+            preview={value}
             value={value}
             selected={selection.layer === null ? selection.item : null}
-            onSelect={(level) => onSelect(null, level)}
-          />
-          <PageItem
-            selected={selection.layer === null && selection.item === "page"}
-            onSelect={() => onSelect(null, "page")}
+            onSelect={(item) => onSelect(null, item)}
+            onChange={(update) => onChange((style) => changeLayerStyle(style, null, update))}
           />
         </details>
         {tree.layers.map(({ key, layer, preview }, index) => (
@@ -70,14 +68,15 @@ export function StyleTree({
             autoOpen={key === tree.added}
             drag={tree.getDrag(key, index)}
             onSelect={(level) => onSelect(key, level)}
+            onChange={(update) => onChange((style) => changeLayerStyle(style, key, update))}
             onDelete={() => void tree.remove(key, layer.rules)}
           />
         ))}
       </div>
       <footer>
-        <ViewButton icon={IconAdd} onClick={tree.add}>
+        <UiButton icon={IconAdd} onClick={tree.add}>
           {tr.add}
-        </ViewButton>
+        </UiButton>
       </footer>
       {tree.dialogElement}
     </nav>

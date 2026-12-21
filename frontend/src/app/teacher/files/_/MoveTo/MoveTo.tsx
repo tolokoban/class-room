@@ -1,4 +1,6 @@
-import { IconMove, Theme, ViewButton, ViewCombo } from "@tolokoban/ui";
+import { IconMove, Theme, ViewCombo } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { Library } from "../../hooks";
 import { ROOT, useMoveTo } from "./hooks";
@@ -31,9 +33,9 @@ export function MoveTo({ className, library, item }: MoveToProps) {
           ...move.targets.map((target) => <div key={String(target.id)}>{target.label}</div>),
         ]}
       </ViewCombo>
-      <ViewButton icon={IconMove} enabled={move.canMove} waiting={move.pending} onClick={move.move}>
+      <UiButton icon={IconMove} enabled={move.canMove} waiting={move.pending} onClick={move.move}>
         {tr.move}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

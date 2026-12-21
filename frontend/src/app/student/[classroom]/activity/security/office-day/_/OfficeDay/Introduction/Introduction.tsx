@@ -1,6 +1,7 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
 
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 import { useRuntime, useText } from "../../context";
 import { useTranslation } from "../../translation";
 import { OS_KINDS } from "../../types";
@@ -33,7 +34,7 @@ export function Introduction({ className, onResults }: IntroductionProps) {
         {isTeacher && (
           <div className={Styles.teacher}>
             <span>{tr.teacherPreview}</span>
-            {onResults && <ViewButton onClick={onResults}>{tr.results}</ViewButton>}
+            {onResults && <UiButton onClick={onResults}>{tr.results}</UiButton>}
           </div>
         )}
         <Md value={t(runtime.scenario.introduction)} />

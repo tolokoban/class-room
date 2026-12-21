@@ -1,6 +1,7 @@
-import { IconLogout, Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconLogout, Theme, ViewSpinner } from "@tolokoban/ui";
 
 import { SectionHeader } from "@/components/SectionHeader";
+import { UiButton } from "@/components/UiButton";
 
 import { useSeatsList } from "./hooks";
 import { useTranslation } from "./translation";
@@ -45,7 +46,7 @@ export function SeatsList({ className, classroom }: SeatsListProps) {
                   <strong>{seat.nickname}</strong>
                   <small>{tr.lastSeen$(list.formatTime(seat.time))}</small>
                   {seat.uploads > 0 && <small>{tr.uploads$(String(seat.uploads))}</small>}
-                  <ViewButton
+                  <UiButton
                     variant="text"
                     icon={IconLogout}
                     waiting={list.isKicking}
@@ -54,13 +55,13 @@ export function SeatsList({ className, classroom }: SeatsListProps) {
                     }
                   >
                     {tr.kick}
-                  </ViewButton>
+                  </UiButton>
                 </li>
               ))}
             </ul>
           </div>
           <footer>
-            <ViewButton
+            <UiButton
               color="error"
               icon={IconLogout}
               enabled={(list.data?.seats.length ?? 0) > 0}
@@ -68,7 +69,7 @@ export function SeatsList({ className, classroom }: SeatsListProps) {
               onClick={() => list.kickAfterConfirm(tr.kickAllConfirm)}
             >
               {tr.kickAll}
-            </ViewButton>
+            </UiButton>
           </footer>
         </>
       )}

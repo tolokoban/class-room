@@ -1,6 +1,7 @@
-import { IconBack, Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconBack, Theme, ViewSpinner } from "@tolokoban/ui";
 
 import { makeGoto } from "@/app/routes";
+import { UiButton } from "@/components/UiButton";
 import { useServicePresentationSlides } from "@/service/hooks/presentation";
 
 import { SlidesEditor } from "./SlidesEditor";
@@ -35,9 +36,9 @@ export function SlidesLoader({ className, presentationId }: SlidesLoaderProps) {
     <div className={$.join(className, Styles.slidesLoader)}>
       {isLoading && <ViewSpinner />}
       {error && <p>{error.message}</p>}
-      <ViewButton icon={IconBack} onClick={makeGoto("/teacher/presentations")}>
+      <UiButton icon={IconBack} onClick={makeGoto("/teacher/presentations")}>
         {tr.back}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

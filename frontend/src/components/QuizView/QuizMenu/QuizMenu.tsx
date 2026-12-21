@@ -1,5 +1,6 @@
-import { Theme, ViewButton, ViewDialog, ViewSwitch } from "@tolokoban/ui";
+import { Theme, ViewDialog, ViewSwitch } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { State } from "@/state";
 import { StudentsList } from "./StudentsList";
 import { useClearResults, useQuizMenu, useStudentsAnswers } from "./hooks";
@@ -29,16 +30,16 @@ export function QuizMenu({ className, classroom, activity, title, onClose }: Qui
   return (
     <ViewDialog className={$.join(className, Styles.quizMenu)} title={title}>
       <div className={Styles.content}>
-        <ViewButton variant="text" color="secondary-5" onClick={menu.results}>
+        <UiButton variant="text" onClick={menu.results}>
           {tr.results}
-        </ViewButton>
+        </UiButton>
         <ViewSwitch value={showAnswers} onChange={setShowAnswers}>
           {tr.showAnswers}
         </ViewSwitch>
         {menu.canSelect && (
-          <ViewButton color="secondary-5" waiting={menu.isPending} onClick={menu.select}>
+          <UiButton waiting={menu.isPending} onClick={menu.select}>
             {tr.select}
-          </ViewButton>
+          </UiButton>
         )}
         <StudentsList
           className={Styles.students}
@@ -48,9 +49,9 @@ export function QuizMenu({ className, classroom, activity, title, onClose }: Qui
           onRefresh={refresh}
         />
         {hasAnswers && (
-          <ViewButton color="error" onClick={handleClear}>
+          <UiButton color="error" onClick={handleClear}>
             {tr.clear}
-          </ViewButton>
+          </UiButton>
         )}
       </div>
     </ViewDialog>

@@ -1,4 +1,6 @@
-import { IconLanguageMarkdown, Theme, ViewButton } from "@tolokoban/ui";
+import { IconLanguageMarkdown, Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useShowMarkdownEditor } from "./hooks";
 import { useTranslation } from "./translation";
@@ -21,9 +23,9 @@ export function MarkdownEditorButton({ className, writtenId }: MarkdownEditorBut
   const showEditor = useShowMarkdownEditor(writtenId);
   return (
     <div className={$.join(className, Styles.markdownEditorButton)}>
-      <ViewButton color="secondary-5" icon={IconLanguageMarkdown} onClick={showEditor}>
+      <UiButton icon={IconLanguageMarkdown} onClick={showEditor}>
         {tr.label}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

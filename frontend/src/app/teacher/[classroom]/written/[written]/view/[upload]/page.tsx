@@ -1,7 +1,8 @@
-import { IconArrowLeft, IconExport, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconArrowLeft, IconExport, ViewSpinner } from "@tolokoban/ui";
 
 import { MarkdownViewer } from "@/components/MarkdownViewer";
 import { TeacherOnly } from "@/components/TeacherOnly";
+import { UiButton } from "@/components/UiButton";
 import { isTeacher, State } from "@/state";
 
 import { useUploadViewerPage } from "./hooks";
@@ -23,12 +24,12 @@ export default function Page() {
   return (
     <div className={Styles.page}>
       <nav>
-        <ViewButton variant="text" icon={IconArrowLeft} onClick={page.backUrl}>
+        <UiButton variant="text" icon={IconArrowLeft} onClick={page.backUrl}>
           {tr.back}
-        </ViewButton>
-        <ViewButton variant="text" icon={IconExport} onClick={page.openUrl}>
+        </UiButton>
+        <UiButton variant="text" icon={IconExport} onClick={page.openUrl}>
           {tr.download}
-        </ViewButton>
+        </UiButton>
       </nav>
       {page.isLoading && <ViewSpinner />}
       {page.error && <div className={Styles.error}>{page.error}</div>}

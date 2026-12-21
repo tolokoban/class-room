@@ -9,6 +9,7 @@ const EN: typeof FR = {
   create: "Create",
   edit: "Edit",
   rename: "Rename",
+  duplicate: "Duplicate",
   renamePresentation: "Rename the presentation",
   delete: "Delete",
   deleteConfirm: "Permanently delete the presentation “$1” and all its slides?",

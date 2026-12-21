@@ -1,0 +1,14 @@
+/* The whole slide (see `div.slide` in `ViewSlide.module.css`). */
+span.slidePlanes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  > span {
+    position: absolute;
+  }
+
+  &.overlay {
+    pointer-events: none;
+  }
+}

@@ -1,4 +1,6 @@
-import { IconImport, Theme, ViewInputFile } from "@tolokoban/ui";
+import { IconImport, Theme } from "@tolokoban/ui";
+
+import { UiInputFile } from "@/components/UiInputFile";
 
 import { UploadProgress, useFileUploader } from "../../UploadProgress";
 import { useTranslation } from "./translation";
@@ -22,7 +24,7 @@ export function FolderUpload({ className, folderId }: FolderUploadProps) {
   return (
     <div className={$.join(className, Styles.folderUpload)}>
       {uploader.progress && <UploadProgress progress={uploader.progress} />}
-      <ViewInputFile
+      <UiInputFile
         multiple
         icon={IconImport}
         enabled={uploader.progress === null}
@@ -30,7 +32,7 @@ export function FolderUpload({ className, folderId }: FolderUploadProps) {
         onLoad={(files) => void uploader.upload({ folderId }, files)}
       >
         {tr.add}
-      </ViewInputFile>
+      </UiInputFile>
     </div>
   );
 }

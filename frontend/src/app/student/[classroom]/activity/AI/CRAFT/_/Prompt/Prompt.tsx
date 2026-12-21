@@ -1,4 +1,6 @@
-import { IconCopy, Theme, ViewButton } from "@tolokoban/ui";
+import { IconCopy, Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useCopyHandler } from "./hooks";
 import { useTranslation } from "./translation";
@@ -20,9 +22,9 @@ export function Prompt({ className, children }: PromptProps) {
     <div className={$.join(className, Styles.prompt)}>
       <pre>{children}</pre>
       <footer>
-        <ViewButton variant="text" icon={IconCopy} onClick={handleCopy}>
+        <UiButton variant="text" icon={IconCopy} onClick={handleCopy}>
           {tr.copy}
-        </ViewButton>
+        </UiButton>
       </footer>
     </div>
   );

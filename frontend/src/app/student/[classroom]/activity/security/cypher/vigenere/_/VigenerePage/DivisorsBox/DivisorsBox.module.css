@@ -4,6 +4,10 @@ div.divisorsBox {
   padding: 0.5em 1em;
   border-radius: 0.25em;
   background: var(--theme-color-primary-8);
+  /* Primary background: secondary buttons and links. */
+  --theme-color-action: var(--theme-color-secondary-5);
+  --theme-color-on-action: var(--theme-color-on-secondary-5);
+  --theme-color-link: var(--theme-color-secondary-3);
   color: var(--theme-color-on-primary-8);
   box-shadow: 0 0.25em 0.5em color-mix(in srgb, var(--theme-color-neutral-1) 40%, transparent);
   animation: appear 0.2s ease-out both;

@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "./translation";
 
@@ -16,9 +18,7 @@ export function Done({ className, onRestart }: DoneProps) {
   return (
     <div className={$.join(className, Styles.done)}>
       <p>{tr.congratulations}</p>
-      <ViewButton color="secondary-5" onClick={onRestart}>
-        {tr.restart}
-      </ViewButton>
+      <UiButton onClick={onRestart}>{tr.restart}</UiButton>
     </div>
   );
 }

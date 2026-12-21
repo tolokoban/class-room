@@ -5,5 +5,15 @@
 @value Dialog from "@tolokoban/ui/lib/dist/view/Dialog/Dialog.module.css";
 
 :global(.Dialog) > footer {
-    padding: 0.25em;
+  padding: 0.25em;
+}
+
+/*
+ * The body and the footer of a dialog are neutral, even when the dialog is put on a primary
+ * background: its buttons and links are primary (see "Buttons and links colors" in `STYLES.md`).
+ */
+:global(.Dialog) {
+  --theme-color-action: var(--theme-color-primary-5);
+  --theme-color-on-action: var(--theme-color-on-primary-5);
+  --theme-color-link: var(--theme-color-primary-3);
 }

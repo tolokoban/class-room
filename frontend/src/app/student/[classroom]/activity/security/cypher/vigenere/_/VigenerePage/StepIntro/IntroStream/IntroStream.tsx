@@ -1,8 +1,9 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
 
 import { INTRO_KEY_LENGTH, type IntroProgress, shiftOfKeyLetter } from "../../../intro";
 import { useTranslation } from "../../../translation";
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 
 import Styles from "./IntroStream.module.css";
 
@@ -50,7 +51,7 @@ export function IntroStream({
         <p className={Styles.progress}>{tr.introShifting$(`${shift}`, `${total}`)}</p>
       ) : (
         <div className={Styles.actions}>
-          <ViewButton onClick={onContinue}>{tr.introContinue}</ViewButton>
+          <UiButton onClick={onContinue}>{tr.introContinue}</UiButton>
         </div>
       )}
     </div>

@@ -12,6 +12,8 @@ import { isBoolean, isNumber, isObject, isString } from "@tolokoban/type-guards"
 
 import { sanitizeSlideTag } from "@/service/calls/presentation-tags";
 
+import { sanitizePlanes, SlidePlane } from "./planes";
+
 export const HEADING_LEVELS = [1, 2, 3, 4, 5] as const;
 
 /** Level of a title: 1 for `#`, 2 for `##`… */
@@ -79,6 +81,35 @@ export interface HeadingsStyle {
    * and rules nested with `&` (`& > div { padding: 0 }`). See `sanitizePageCss()`.
    */
   page?: string;
+  /**
+   * CSS classes, in order: each one acts like the pragma `@class .name { css }` of a slide
+   * (see `deck.ts`). Their names never start with a dot. See `SlideStyleClass`.
+   */
+  classes?: SlideStyleClass[];
+  /**
+   * `false` to not center the content of the slide vertically (the header, made of the breadcrumb
+   * and the first titles, always stays at the top). `true` by default: in a layer, `undefined`
+   * keeps the value of the previous styles. See `isSlideCentered()`.
+   */
+  centered?: boolean;
+  /**
+   * Planes under the content of the slide, above its background (see `SlidePlane`): the first
+   * one is at the bottom. The ones of the layers are added above the ones of the default style.
+   */
+  backgrounds?: SlidePlane[];
+  /**
+   * Planes above the content of the slide (a logo, for instance): they can't be clicked. The first
+   * one is at the bottom. The ones of the layers are added above the ones of the default style.
+   */
+  overlays?: SlidePlane[];
+}
+
+/** A CSS class of a style: its rules apply to the elements of the slide with this class. */
+export interface SlideStyleClass {
+  /** Name of the class, without the dot: `jaune` for `.jaune` (see `isStyleClassName()`). */
+  name: string;
+  /** Declarations, and rules nested with `&`, like the CSS of the page (can be empty). */
+  css: string;
 }
 
 /**
@@ -145,8 +176,18 @@ const MAX_LENGTH = 10;
 
 const RX_COLOR = /^#[\da-f]{6}$/i;
 
-/** Maximum length of the CSS of the page of a style. */
+/** Maximum length of the CSS of the page of a style, and of each of its classes. */
 export const MAX_PAGE_CSS_LENGTH = 4000;
+
+/** Maximum number of CSS classes of a style. */
+export const MAX_STYLE_CLASSES = 50;
+
+const RX_CLASS_NAME = /^-?[A-Za-z_][\w-]*$/;
+
+/** @returns `true` if `name` is a valid name of a CSS class (without the dot): `jaune`, `box-1`… */
+export function isStyleClassName(name: unknown): name is string {
+  return isString(name) && name.length <= 64 && RX_CLASS_NAME.test(name);
+}
 
 /**
  * @returns A valid style made of the valid attributes of `value` (the others are dropped).
@@ -158,6 +199,9 @@ export function sanitizeSlideStyle(value: unknown): SlideStyle {
   const style: SlideStyle = {
     ...sanitizeHeadings(value.headings, true),
     ...sanitizePage(value.page),
+    ...sanitizeClasses(value.classes),
+    ...sanitizeCentered(value.centered),
+    ...sanitizePlaneLists(value),
   };
   const layers = sanitizeLayers(value.layers);
   if (layers.length > 0) style.layers = layers;
@@ -181,7 +225,14 @@ function sanitizeLayers(value: unknown): SlideStyleLayer[] {
     if (rules.length === 0 || keys.has(key)) continue;
 
     keys.add(key);
-    layers.push({ rules, ...sanitizeHeadings(item.headings, false), ...sanitizePage(item.page) });
+    layers.push({
+      rules,
+      ...sanitizeHeadings(item.headings, false),
+      ...sanitizePage(item.page),
+      ...sanitizeClasses(item.classes),
+      ...sanitizeCentered(item.centered),
+      ...sanitizePlaneLists(item),
+    });
   }
   return layers;
 }
@@ -269,13 +320,61 @@ export function mergeHeadingsStyles(
   // It is sanitized again: while it is edited, it is not sanitized yet.
   const page = [base?.page, over.page].map(sanitizePageCss).filter(Boolean).join("\n;\n");
   if (page !== "") result.page = page;
+  const classes = [...(base?.classes ?? []), ...(over.classes ?? [])];
+  if (classes.length > 0) result.classes = classes;
+  const centered = over.centered ?? base?.centered;
+  if (centered !== undefined) result.centered = centered;
+  for (const key of ["backgrounds", "overlays"] as const) {
+    const planes = [...(base?.[key] ?? []), ...(over[key] ?? [])];
+    if (planes.length > 0) result[key] = planes;
+  }
   return result;
+}
+
+/**
+ * @returns `true` if the content of the slides with this style (the result of
+ * `resolveSlideStyle()`) is centered vertically: the default.
+ */
+export function isSlideCentered(style: HeadingsStyle | undefined): boolean {
+  return style?.centered !== false;
+}
+
+/** @returns `{ backgrounds, overlays }` with the valid planes of `value`, without the empty lists. */
+function sanitizePlaneLists(value: Record<string, unknown>): HeadingsStyle {
+  const result: HeadingsStyle = {};
+  for (const key of ["backgrounds", "overlays"] as const) {
+    const planes = sanitizePlanes(value[key]);
+    if (planes.length > 0) result[key] = planes;
+  }
+  return result;
+}
+
+/** @returns `{ centered }` if `value` is a boolean, `{}` otherwise. */
+function sanitizeCentered(value: unknown): HeadingsStyle {
+  return isBoolean(value) ? { centered: value } : {};
 }
 
 /** @returns `{ page }` with the sanitized CSS of `value`, or `{}` if there is none. */
 function sanitizePage(value: unknown): HeadingsStyle {
   const page = sanitizePageCss(value);
   return page === "" ? {} : { page };
+}
+
+/**
+ * @returns `{ classes }` with the valid classes of `value` (with a valid name, and not already
+ * defined), or `{}` if there is none. A class without CSS is kept: it has just been added.
+ */
+function sanitizeClasses(value: unknown): HeadingsStyle {
+  if (!Array.isArray(value)) return {};
+
+  const classes: SlideStyleClass[] = [];
+  for (const item of value) {
+    if (!isObject(item) || !isStyleClassName(item.name)) continue;
+    if (classes.some(({ name }) => name === item.name)) continue;
+
+    classes.push({ name: item.name, css: sanitizePageCss(item.css) });
+  }
+  return classes.length > 0 ? { classes: classes.slice(0, MAX_STYLE_CLASSES) } : {};
 }
 
 /**
@@ -453,8 +552,39 @@ export function slideStyleToCss(
       );
     }
   }
+  // Like the pragma `@class` (see `scopeStyles()` in `hooks.ts`), with the same specificity:
+  // the classes of the slides, that come after, win.
+  for (const { name, css } of style?.classes ?? []) {
+    const content = sanitizePageCss(css);
+    if (content === "" || !isStyleClassName(name)) continue;
+
+    rules.push(`[data-slide-scope=${JSON.stringify(scope)}] .${name} {\n${content}\n}`);
+  }
   const css = rules.filter((rule) => rule !== "").join("\n");
   return css === "" ? undefined : css;
+}
+
+/** `url(image:12)`, `url("image:12")` or `url('image:12')` in CSS. */
+const RX_CSS_IMAGE_URL = /url\(\s*(["']?)(image:\d+)\1\s*\)/g;
+
+/**
+ * @returns `css` where the URLs `url(image:12)` of the images of a presentation (pasted
+ * in the CSS of the page, see `CssEditor`) are replaced by the real ones given by `resolve`.
+ * The URLs that `resolve` doesn't know (`undefined`) are left as they are.
+ */
+export function resolveCssImageUrls(
+  css: string,
+  resolve: ((url: string) => string | undefined) | undefined,
+): string {
+  if (!resolve) return css;
+
+  return css.replace(RX_CSS_IMAGE_URL, (match, _quote: string, url: string) => {
+    const resolved = resolve(url);
+    // `<` is escaped, to never close the element `<style>`.
+    return resolved === undefined
+      ? match
+      : `url(${JSON.stringify(resolved).replace(/</g, "\\3c ")})`;
+  });
 }
 
 /** @returns A CSS rule, or "" if it has no declaration. */

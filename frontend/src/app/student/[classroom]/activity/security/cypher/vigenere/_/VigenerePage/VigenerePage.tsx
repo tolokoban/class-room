@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "../translation";
 import { CipherSearch } from "./CipherSearch";
@@ -35,7 +37,7 @@ export function VigenerePage({ className }: VigenerePageProps) {
       <header>
         <h1>
           <div>{tr.title}</div>
-          <ViewButton onClick={() => void page.restart()}>{tr.restart}</ViewButton>
+          <UiButton onClick={() => void page.restart()}>{tr.restart}</UiButton>
         </h1>
       </header>
       {state ? (

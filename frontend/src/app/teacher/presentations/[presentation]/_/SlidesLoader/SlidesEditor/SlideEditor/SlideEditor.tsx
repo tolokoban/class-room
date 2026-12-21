@@ -85,7 +85,14 @@ export function SlideEditor({
         onSaveNow={onSaveNow}
       />
     ),
-    styles: <StylesEditor value={slideStyle} tags={tags} onChange={onSlideStyleChange} />,
+    styles: (
+      <StylesEditor
+        presentationId={presentationId}
+        value={slideStyle}
+        tags={tags}
+        onChange={onSlideStyleChange}
+      />
+    ),
   };
   return (
     <ViewTabs

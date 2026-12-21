@@ -12,8 +12,23 @@ import {
  */
 export type EditedLayer = string | null;
 
-/** What is edited in a style: a title, or the container of the slide (`"page"`). */
-export type StyleItem = HeadingLevel | "page";
+/**
+ * What is edited in a style: a title, the container of the slide (`"page"`), its backgrounds
+ * or its overlays (see `PlaneList`), or a CSS class (its name preceded by a dot: `".jaune"`,
+ * see `toClassItem()`).
+ */
+export type StyleItem = HeadingLevel | "page" | PlaneListKey | ClassItem;
+
+/** The lists of planes of a style, as a `StyleItem`. */
+export type PlaneListKey = "backgrounds" | "overlays";
+
+/** @returns `true` if `item` is a list of planes (backgrounds or overlays). */
+export function isPlaneListKey(item: StyleItem | null): item is PlaneListKey {
+  return item === "backgrounds" || item === "overlays";
+}
+
+/** A CSS class of a style, as a `StyleItem`: its name preceded by a dot. */
+export type ClassItem = `.${string}`;
 
 /** @returns The layer of `style` whose key is `key`, or `undefined` (always for `null`). */
 export function findLayer(style: SlideStyle, key: EditedLayer): SlideStyleLayer | undefined {
@@ -28,7 +43,7 @@ export function formatStyleRules(rules: readonly string[]): string {
 }
 
 /**
- * @returns `style` where the styles (titles and page) of the default style (`key` is `null`)
+ * @returns `style` where the styles (titles, page and classes) of the default style (`key` is `null`)
  * or of a layer have been changed by `update`. The other layers are kept as they are.
  */
 export function changeLayerStyle(
@@ -93,10 +108,18 @@ function withLayers(style: HeadingsStyle, layers: SlideStyleLayer[] | undefined)
   return result;
 }
 
-/** @returns The styles of the titles and of the page of `style` (without the empty ones). */
-function getContent({ headings, page }: HeadingsStyle): HeadingsStyle {
+/**
+ * @returns The styles of the titles, of the page, the classes, the vertical centering, the
+ * backgrounds and the overlays of `style` (without the empty ones).
+ */
+function getContent(style: HeadingsStyle): HeadingsStyle {
+  const { headings, page, classes, centered, backgrounds, overlays } = style;
   const content: HeadingsStyle = {};
   if (headings) content.headings = headings;
   if (page) content.page = page;
+  if (classes && classes.length > 0) content.classes = classes;
+  if (centered !== undefined) content.centered = centered;
+  if (backgrounds && backgrounds.length > 0) content.backgrounds = backgrounds;
+  if (overlays && overlays.length > 0) content.overlays = overlays;
   return content;
 }

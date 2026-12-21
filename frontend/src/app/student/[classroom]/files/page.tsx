@@ -1,7 +1,8 @@
-import { IconBack, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconBack, ViewSpinner } from "@tolokoban/ui";
 
 import { FileExplorer } from "@/components/FileExplorer";
 import { FilePreview } from "@/components/FilePreview";
+import { UiButton } from "@/components/UiButton";
 
 import { useClassroomFiles } from "./hooks";
 import { useTranslation } from "./translation";
@@ -20,9 +21,9 @@ export default function Page() {
     <div className={Styles.page}>
       <section>
         <header>
-          <ViewButton variant="text" icon={IconBack} onClick={() => globalThis.history.back()}>
+          <UiButton variant="text" icon={IconBack} onClick={() => globalThis.history.back()}>
             {tr.back}
-          </ViewButton>
+          </UiButton>
           <span>{tr.title}</span>
         </header>
         <div>

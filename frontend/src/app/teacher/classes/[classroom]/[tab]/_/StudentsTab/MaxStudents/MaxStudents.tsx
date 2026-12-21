@@ -1,4 +1,6 @@
-import { IconOk, Theme, ViewButton, ViewInputNumber } from "@tolokoban/ui";
+import { IconOk, Theme, ViewInputNumber } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useMaxStudents } from "./hooks";
 import { useTranslation } from "./translation";
@@ -32,9 +34,9 @@ export function MaxStudents({ className, classroom }: MaxStudentsProps) {
         onChange={max.setMaxStudents}
         onEnterKeyPressed={max.save}
       />
-      <ViewButton icon={IconOk} enabled={max.isModified} waiting={max.isPending} onClick={max.save}>
+      <UiButton icon={IconOk} enabled={max.isModified} waiting={max.isPending} onClick={max.save}>
         {tr.save}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

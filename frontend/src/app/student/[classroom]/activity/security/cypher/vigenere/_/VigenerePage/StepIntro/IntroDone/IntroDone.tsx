@@ -1,7 +1,8 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
 
 import { useTranslation } from "../../../translation";
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 
 import Styles from "./IntroDone.module.css";
 
@@ -24,7 +25,7 @@ export function IntroDone({ className, introKey, onStart }: IntroDoneProps) {
       <h3>{tr.introYourTurn}</h3>
       <p>{tr.introYourTurnHow}</p>
       <div>
-        <ViewButton onClick={onStart}>{tr.start}</ViewButton>
+        <UiButton onClick={onStart}>{tr.start}</UiButton>
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
-import { IconDelete, IconMenu, Theme, ViewButton, ViewTooltip } from "@tolokoban/ui";
+import { IconDelete, IconMenu, Theme, ViewTooltip } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { getStyleLayerKey, HeadingsStyle, SlideStyleLayer } from "@/components/ViewSlide";
 
 import { StyleItem } from "../../layers";
-import { HeadingList } from "../HeadingList";
-import { PageItem } from "../PageItem";
+import { StyleItems } from "../StyleItems";
 import { useAutoOpen } from "./hooks";
 import { useTranslation } from "./translation";
 
@@ -37,12 +37,14 @@ export interface LayerSectionProps {
   autoOpen: boolean;
   drag: LayerDrag;
   onSelect(this: void, item: StyleItem): void;
+  /** Changes the styles of this layer (its classes). */
+  onChange(this: void, update: (style: HeadingsStyle) => HeadingsStyle): void;
   onDelete(this: void): void;
 }
 
 /**
  * Collapsible section of a layer of styles: its rules in the summary (that can be dragged
- * to reorder the layers), the list of its titles, its page, and a button to delete it.
+ * to reorder the layers), its items (see `StyleItems`), and a button to delete it.
  */
 export function LayerSection({
   className,
@@ -53,10 +55,12 @@ export function LayerSection({
   autoOpen,
   drag,
   onSelect,
+  onChange,
   onDelete,
 }: LayerSectionProps) {
   const tr = useTranslation();
   const ref = useAutoOpen(autoOpen);
+  const name = `${group}-${getStyleLayerKey(layer.rules)}`;
 
   return (
     <details
@@ -79,20 +83,18 @@ export function LayerSection({
           ))}
         </span>
       </summary>
-      <HeadingList
-        name={`${group}-${getStyleLayerKey(layer.rules)}`}
-        value={preview}
+      <StyleItems
+        name={name}
+        preview={preview}
+        value={layer}
         selected={selected}
         onSelect={onSelect}
-      />
-      <PageItem
-        selected={selected === "page"}
-        onSelect={() => onSelect("page")}
+        onChange={onChange}
       />
       <footer>
-        <ViewButton variant="text" icon={IconDelete} onClick={onDelete}>
+        <UiButton variant="text" icon={IconDelete} onClick={onDelete}>
           {tr.delete}
-        </ViewButton>
+        </UiButton>
       </footer>
     </details>
   );

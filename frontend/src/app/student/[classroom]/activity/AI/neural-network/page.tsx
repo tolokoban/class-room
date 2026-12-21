@@ -1,10 +1,9 @@
-import { ViewButton } from "@tolokoban/ui";
-
 import { GuessTable } from "./_/GuessTable";
 import { Header } from "./_/Header";
 import { getVisibleSteps, useGame } from "./_/hooks";
 import { NetworkSvg } from "./_/NetworkSvg";
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 
 import Styles from "./page.module.css";
 
@@ -40,9 +39,9 @@ export default function Page() {
             {step.guesses && <GuessTable array={array} guesses={step.guesses} />}
           </section>
         ))}
-        <ViewButton className={Styles.addRounds} color="secondary-5" onClick={handleAddRounds}>
+        <UiButton className={Styles.addRounds} onClick={handleAddRounds}>
           {tr.addRounds$(`${rounds}`)}
-        </ViewButton>
+        </UiButton>
       </main>
     </div>
   );

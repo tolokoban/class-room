@@ -116,8 +116,8 @@ export function useSlidesEditor(presentationId: number, initial: PresentationSli
       change((current) =>
         current.map((slide) => (slide.key === key ? { ...slide, ...update(slide) } : slide)),
       ),
-    /** IDs of the images used by the slides, even the ones that are not saved yet. */
-    usedImages: useUsedImages(slides),
+    /** IDs of the images used by the slides and the styles, even the ones that are not saved yet. */
+    usedImages: useUsedImages(slides, style),
     saveState,
     saveNow: () => void saver.flush(),
     /** Save the slides now. */
@@ -158,11 +158,15 @@ function useSortedTags(slides: EditorSlide[]): string[] {
   return React.useMemo(() => collectTags(slides).sort(), [slides]);
 }
 
-/** @returns The IDs of the images used by the slides. */
-function useUsedImages(slides: EditorSlide[]): ReadonlySet<number> {
+/** @returns The IDs of the images used by the slides, and by the CSS of the pages of the styles. */
+function useUsedImages(slides: EditorSlide[], style: SlideStyle): ReadonlySet<number> {
   return React.useMemo(
-    () => new Set(slides.flatMap(({ markdown }) => getPresentationImageIds(markdown ?? ""))),
-    [slides],
+    () =>
+      new Set([
+        ...slides.flatMap(({ markdown }) => getPresentationImageIds(markdown ?? "")),
+        ...getPresentationImageIds(JSON.stringify(style)),
+      ]),
+    [slides, style],
   );
 }
 

@@ -1,4 +1,6 @@
-import { IconDelete, IconMove, Theme, ViewButton, ViewDialog } from "@tolokoban/ui";
+import { IconDelete, IconMove, Theme, ViewDialog } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "./translation";
 
@@ -41,12 +43,12 @@ export function DeleteDialog({
     >
       <div className={Styles.deleteDialog}>
         <p>{tr.content$(String(presentationCount), String(folderCount))}</p>
-        <ViewButton icon={IconMove} onClick={() => onDelete(true)}>
+        <UiButton icon={IconMove} onClick={() => onDelete(true)}>
           {parentName === null ? tr.keepInRoot : tr.keepInParent$(parentName)}
-        </ViewButton>
-        <ViewButton icon={IconDelete} color="error" onClick={() => onDelete(false)}>
+        </UiButton>
+        <UiButton icon={IconDelete} color="error" onClick={() => onDelete(false)}>
           {tr.deleteAll}
-        </ViewButton>
+        </UiButton>
       </div>
     </ViewDialog>
   );

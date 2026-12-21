@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useRuntime } from "../../context";
 import { useTranslation } from "../../translation";
@@ -26,7 +28,7 @@ export function DayReport({ className, onResults }: DayReportProps) {
       <article>
         <h1>{tr.reportTitle}</h1>
         <p>{tr.reportIntro}</p>
-        {onResults && <ViewButton onClick={onResults}>{tr.results}</ViewButton>}
+        {onResults && <UiButton onClick={onResults}>{tr.results}</UiButton>}
         {steps.map((step) => (
           <ReportStep key={step.id} step={step} record={runtime.result?.steps[step.id]} />
         ))}

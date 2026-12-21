@@ -19,5 +19,6 @@ de vos élèves.
   présentation.
 - [Diffuser aux élèves](#/help/presentation-broadcast) : présenter le diaporama en classe.
 
-> Dans l'éditeur de diapositives, le bouton **?** en haut à gauche ouvre directement la page
-> d'aide qui correspond à ce que vous êtes en train de faire.
+> Sur chaque page qui a une aide, la touche **F1** l'ouvre dans un nouvel onglet. Dans l'éditeur
+> de diapositives, le bouton **?** en haut à gauche ouvre aussi directement la page d'aide qui
+> correspond à ce que vous êtes en train de faire.

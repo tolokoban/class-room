@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewTooltip } from "@tolokoban/ui";
+import { Theme, ViewTooltip } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { type SheetController } from "../../hooks";
 import { useMergeButton } from "./hooks";
@@ -21,14 +23,13 @@ export function MergeButton({ className, sheet }: MergeButtonProps) {
   const { tooltip, action, handleClick } = useMergeButton(sheet);
   return (
     <ViewTooltip className={$.join(className, Styles.mergeButton)} content={tooltip}>
-      <ViewButton
+      <UiButton
         variant={action === "unmerge" ? "filled" : "outlined"}
-        color="primary-5"
         enabled={action !== "none"}
         onClick={handleClick}
       >
         <MergeIcon />
-      </ViewButton>
+      </UiButton>
     </ViewTooltip>
   );
 }

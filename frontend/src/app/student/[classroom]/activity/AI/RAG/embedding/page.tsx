@@ -1,4 +1,6 @@
-import { IconHelp, ViewButton, ViewFloatingButton } from "@tolokoban/ui";
+import { IconHelp, ViewFloatingButton } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { LoadingOverlay } from "../_/LoadingOverlay";
 import { VectorsView } from "../_/VectorsView";
@@ -54,12 +56,10 @@ export default function Page() {
             </div>
           </main>
           <footer>
-            <ViewButton color="neutral-5" enabled={ready && !over} onClick={handleGiveUp}>
+            <UiButton color="neutral-5" enabled={ready && !over} onClick={handleGiveUp}>
               {tr.giveUp}
-            </ViewButton>
-            <ViewButton color="secondary-5" onClick={handleNewGame}>
-              {tr.newGame}
-            </ViewButton>
+            </UiButton>
+            <UiButton onClick={handleNewGame}>{tr.newGame}</UiButton>
           </footer>
         </section>
         <VectorsView scene={scene} projection={projection} probe={probe} />

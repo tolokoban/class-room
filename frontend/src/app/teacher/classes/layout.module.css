@@ -14,6 +14,10 @@ div.layout {
 
     > header {
       background: var(--theme-color-primary-5);
+      /* Primary background: secondary buttons and links. */
+      --theme-color-action: var(--theme-color-secondary-5);
+      --theme-color-on-action: var(--theme-color-on-secondary-5);
+      --theme-color-link: var(--theme-color-secondary-7);
       color: var(--theme-color-on-primary-5);
       padding: 0.5em;
       font-weight: bold;
@@ -21,6 +25,10 @@ div.layout {
 
     > footer {
       background: var(--theme-color-primary-2);
+      /* Primary background: secondary buttons and links. */
+      --theme-color-action: var(--theme-color-secondary-5);
+      --theme-color-on-action: var(--theme-color-on-secondary-5);
+      --theme-color-link: var(--theme-color-secondary-7);
       color: var(--theme-color-on-primary-2);
       padding: 0.5em;
     }

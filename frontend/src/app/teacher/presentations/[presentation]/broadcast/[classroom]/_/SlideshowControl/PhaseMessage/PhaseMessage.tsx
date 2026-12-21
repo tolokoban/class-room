@@ -1,4 +1,6 @@
-import { IconClose, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconClose, ViewSpinner } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "./translation";
 
@@ -16,9 +18,9 @@ export function PhaseMessage({ phase }: PhaseMessageProps) {
     <>
       <p>{tr.ended}</p>
       {/* Only works for a tab opened by a script, like this one (see `BroadcastButton`). */}
-      <ViewButton icon={IconClose} onClick={() => globalThis.close()}>
+      <UiButton icon={IconClose} onClick={() => globalThis.close()}>
         {tr.close}
-      </ViewButton>
+      </UiButton>
     </>
   );
 }

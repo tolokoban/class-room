@@ -1,4 +1,4 @@
-import { ViewButton } from "@tolokoban/ui";
+import { UiButton } from "@/components/UiButton";
 
 import { CopyButton } from "./_/CopyButton";
 import { Done } from "./_/Done";
@@ -48,9 +48,7 @@ export default function Page() {
           <section>
             <header>
               {tr.expected}
-              <ViewButton color="secondary-5" onClick={activity.handleCheck}>
-                {tr.check}
-              </ViewButton>
+              <UiButton onClick={activity.handleCheck}>{tr.check}</UiButton>
             </header>
             <Sheet
               key={progress.index}

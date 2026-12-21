@@ -1,7 +1,8 @@
-import { IconBook, IconPlay, IconStar, Theme, ViewButton } from "@tolokoban/ui";
+import { IconBook, IconPlay, IconStar, Theme } from "@tolokoban/ui";
 
 import { HumanSize } from "@/components/HumanSize";
 import { UiActionDelete } from "@/components/UiActionDelete";
+import { UiButton } from "@/components/UiButton";
 import { WrittenTimer } from "@/components/WrittenTimer";
 import { WrittenClassroomItem } from "@/service/calls/written";
 
@@ -69,15 +70,15 @@ export function WrittenRow({
               </span>
             ) : (
               <span title={tr.activate}>
-                <ViewButton icon={IconPlay} waiting={row.isActivating} onClick={row.activate}>
+                <UiButton icon={IconPlay} waiting={row.isActivating} onClick={row.activate}>
                   {tr.activateLabel}
-                </ViewButton>
+                </UiButton>
               </span>
             )}
             <span title={tr.results}>
-              <ViewButton icon={IconBook} onClick={row.resultsUrl}>
+              <UiButton icon={IconBook} onClick={row.resultsUrl}>
                 {tr.resultsLabel}
-              </ViewButton>
+              </UiButton>
             </span>
             <UiActionDelete
               label={tr.unassignLabel}

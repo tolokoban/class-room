@@ -7,6 +7,10 @@
   > header {
     padding: 0.5em 1em;
     background: var(--theme-color-primary-5);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-5);
 
     > h1 {
@@ -28,6 +32,10 @@
     padding: 1em;
     min-height: 0;
     background: var(--theme-color-primary-3);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-3);
 
     > * {
@@ -64,6 +72,10 @@
     gap: 1em;
     padding: 0.5em 1em;
     background: var(--theme-color-primary-2);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-2);
 
     /* The button stays on the right, even without a message. */

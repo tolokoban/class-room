@@ -1,5 +1,6 @@
-import { IconAdd, Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconAdd, Theme, ViewSpinner } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { ApiError } from "@/service/calls/service";
 import { WrittenItem } from "@/service/calls/written";
 
@@ -57,9 +58,9 @@ export function WrittenList({
         )}
       </div>
       <footer>
-        <ViewButton icon={IconAdd} enabled={selected !== null} onClick={() => onSelect(null)}>
+        <UiButton icon={IconAdd} enabled={selected !== null} onClick={() => onSelect(null)}>
           {tr.new}
-        </ViewButton>
+        </UiButton>
       </footer>
     </section>
   );

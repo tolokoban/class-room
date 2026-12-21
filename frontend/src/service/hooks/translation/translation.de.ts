@@ -400,13 +400,21 @@ const DE: typeof FR = {
   all81401: "Ungültige Daten.",
   all81402: "Dieses Bild existiert nicht.",
   all81403: "Sie sind nicht der Eigentümer dieses Bildes.",
-  all81404: "Dieses Bild wird von einer Folie verwendet.",
+  all81404: "Dieses Bild wird von einer Folie oder von den Stilen verwendet.",
   all81405: "Datenbankfehler beim Löschen des Bildes.",
 
   // presentation/broadcast
   all81501: "Ungültige Daten.",
   all81502: "Dieses Klassenzimmer existiert nicht.",
   all81503: "In diesem Klassenzimmer wird keine Präsentation übertragen.",
+
+  // presentation/duplicate
+  all81601: "Ungültige Eingabe.",
+  all81602: "Diese Präsentation existiert nicht.",
+  all81603: "Sie sind nicht der Eigentümer dieser Präsentation.",
+  all81604: "Dieser Ordner enthält bereits eine Präsentation mit diesem Namen.",
+  all81605: "Die Bilder konnten auf dem Server nicht kopiert werden.",
+  all81606: "Datenbankfehler beim Duplizieren der Präsentation.",
 };
 
 export default DE;

@@ -1,5 +1,7 @@
-import { IconAdd, Theme, ViewButton } from "@tolokoban/ui";
+import { IconAdd, Theme } from "@tolokoban/ui";
 import React from "react";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTagInput } from "./hooks";
 import { useTranslation } from "./translation";
@@ -50,9 +52,9 @@ export function TagInput({ className, value, suggestions, enabled, ...handlers }
           onChange={input.handleChange}
           onKeyDown={input.handleKeyDown}
         />
-        <ViewButton icon={IconAdd} enabled={enabled && value !== ""} onClick={input.addValue}>
+        <UiButton icon={IconAdd} enabled={enabled && value !== ""} onClick={input.addValue}>
           {tr.add}
-        </ViewButton>
+        </UiButton>
       </div>
       <ul id={id} role="listbox" aria-label={tr.suggestions} hidden={input.matches.length === 0}>
         {input.matches.map((tag, index) => (

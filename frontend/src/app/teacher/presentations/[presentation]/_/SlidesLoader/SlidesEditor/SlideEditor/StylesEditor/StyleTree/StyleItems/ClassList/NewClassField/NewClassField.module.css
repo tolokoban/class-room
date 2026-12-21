@@ -1,0 +1,18 @@
+div.newClassField {
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+
+    > :first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  > small {
+    display: block;
+    margin: 0.25em 0.5em 0;
+    color: var(--theme-color-error);
+  }
+}

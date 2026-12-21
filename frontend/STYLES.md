@@ -13,7 +13,7 @@ Teachers can do statistics with students anwers.
 - React + TypeScript, bundled with rspack.
 - UI toolkit: `@tolokoban/ui` (theme, `Theme.classNames`, base components).
 - Styling: **CSS Modules** (`Xxx.module.css`) with native CSS nesting.
-- Font: `dosis` (see `src/fonts/dosis.css`), root font size `3vmin` (see `src/index.css`).
+- Font: `dosis` (see `src/fonts/dosis.css`), root font size from 12px to 20px, depending on the viewport width (see `src/index.css`).
 - Units: prefer `em` for spacing, padding, radius and gaps.
 - For typeguards, always use the `@tolokoban/type-guards` library.
 - We use `oxlint` for linting and `oxfmt` for formatting.
@@ -33,6 +33,8 @@ Global overrides of `<ViewDialog>` (from `@tolokoban/ui`, used by every modal) l
 - `@/components/CodeEditor`: plain `<textarea>` where `Tab` indents.
 - `@/components/CssEditor`: CodeMirror 6 editor of CSS declarations (and rules nested with `&`),
   with syntax highlighting (theme colors) and autocompletion (`Ctrl+Space`).
+  In the value of `background`/`background-image`, optional `onPasteImage` (pasted images) and
+  `imagePicker` (a hint after the cursor, and `Tab` opens a picker) insert images.
 
 ## Confirmation dialogs
 
@@ -84,7 +86,7 @@ export function MyComp({ className, children }: MyCompProps) {
 - Root CSS class is the camelCase component name (`div.layoutSection`).
 - Style inner elements through the root selector with nesting (`> header`, `> div`)
   rather than creating many extra classes.
-- When a button is needed, use one of existing `<UiButton* />`.
+- When a button is needed, use `<UiButton />` from `@/components/UiButton`, never `<ViewButton />` directly.
 - Use the property `footer` as soon as there is need of buttons.
 - Put only one component definition per file.
 - If a component is only used in another component, it must be defined in a subfolder of the folder of that parent component.
@@ -114,6 +116,36 @@ Typical usage (see `LayoutSection`):
 | Section header  | `primary-5`  |
 | Section body    | `primary-3`  |
 | Section footer  | `primary-2`  |
+
+## Buttons and links colors
+
+The color of the buttons and the links depends on the background they are put on:
+
+- On a **neutral** background: **primary**.
+- On a **primary** background: **secondary**.
+
+It works with three cascading variables, defined on `body` in `src/index.css` for the neutral background
+(not on `:root`: `Theme.apply()` puts the theme colors on `body`, so they would not resolve there):
+`--theme-color-action`, `--theme-color-on-action` (background and text of `<UiButton />`)
+and `--theme-color-link` (color of the `<a>`).
+**Every rule that paints a primary background must override them**:
+
+```css
+background: var(--theme-color-primary-3);
+/* Primary background: secondary buttons and links. */
+--theme-color-action: var(--theme-color-secondary-5);
+--theme-color-on-action: var(--theme-color-on-secondary-5);
+--theme-color-link: var(--theme-color-secondary-7); /* secondary-3 on primary-6..9 */
+```
+
+- Don't set `color` on a `<UiButton />` unless it has a meaning (`error`, `tertiary-5`…):
+  without `color`, it takes the colors of its context.
+- Links use `color: var(--theme-color-link)`, never a hardcoded primary/secondary shade.
+- File pickers: `<UiInputFile />` from `@/components/UiInputFile` instead of `<ViewInputFile />`.
+- The footer buttons of `<ViewDialog>` (`buttonValidate`, `buttonCancel`) are created by the library:
+  their color is the prop `buttonsColor` of `<ViewDialog>` (default `primary-5`, for the neutral footer).
+  `src/styles/dialog.module.css` resets the context to neutral inside the dialogs.
+- The shared class of `<UiButton />` and `<UiInputFile />` is `contextual` in `src/styles/button.module.css`.
 
 ## Spacing & shapes
 

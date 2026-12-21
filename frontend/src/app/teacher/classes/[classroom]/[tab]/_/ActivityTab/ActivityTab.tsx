@@ -1,6 +1,7 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
 
 import { ActivitiesList } from "@/components/ActivitiesList";
+import { UiButton } from "@/components/UiButton";
 
 import { CurrentActivity } from "../CurrentActivity";
 import { useActivityTab } from "./hooks";
@@ -26,9 +27,9 @@ export function ActivityTab({ className, classroom }: ActivityTabProps) {
       <header>
         <CurrentActivity classroom={classroom} />
         {hasActivity && (
-          <ViewButton color="secondary-5" waiting={isPending} onClick={clear}>
+          <UiButton waiting={isPending} onClick={clear}>
             {tr.clear}
-          </ViewButton>
+          </UiButton>
         )}
       </header>
       <ActivitiesList />

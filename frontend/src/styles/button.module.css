@@ -1,0 +1,15 @@
+/*
+ * Colors of a `<ViewButton>` taken from its background context (see "Buttons and links colors"
+ * in `STYLES.md`), used by `<UiButton>` and `<UiInputFile>` when they have no `color`.
+ * `<ViewButton>` puts its colors in inline custom properties:
+ * `!important` is needed to replace them.
+ */
+.contextual {
+  --custom-color-main: var(--theme-color-action) !important;
+  --custom-color-main-alpha: color-mix(
+    in srgb,
+    var(--theme-color-action) 50%,
+    transparent
+  ) !important;
+  --custom-color-text: var(--theme-color-on-action) !important;
+}

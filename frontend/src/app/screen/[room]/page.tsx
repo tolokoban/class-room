@@ -1,12 +1,7 @@
-import {
-  IconFullscreen,
-  IconReload,
-  ViewButton,
-  ViewFloatingButton,
-  ViewSpinner,
-} from "@tolokoban/ui";
+import { IconFullscreen, IconReload, ViewFloatingButton, ViewSpinner } from "@tolokoban/ui";
 
 import { useRouteParamAsString } from "@/app/routes";
+import { UiButton } from "@/components/UiButton";
 
 import { ZoomableScreen } from "./_/ZoomableScreen";
 import { useScreenViewer } from "./hooks";
@@ -38,9 +33,9 @@ export default function Page() {
       {isOver && (
         <div className={Styles.message}>
           <p>{getOverMessage(viewer.status, tr)}</p>
-          <ViewButton icon={IconReload} onClick={viewer.retry}>
+          <UiButton icon={IconReload} onClick={viewer.retry}>
             {tr.retry}
-          </ViewButton>
+          </UiButton>
         </div>
       )}
       {viewer.status === "connected" && (

@@ -1,8 +1,9 @@
 import FR from "./translation.fr";
 
 const DE: typeof FR = {
-  title: "Seite",
-  reset: "Zurücksetzen",
+  autoCenter: "Automatische vertikale Zentrierung",
+  uploading: "$1 wird hochgeladen…",
+  tabHint: "Tab: Bild auswählen",
 };
 
 export default DE;

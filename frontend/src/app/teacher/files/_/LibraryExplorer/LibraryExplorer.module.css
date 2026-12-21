@@ -2,11 +2,19 @@ section.libraryExplorer {
   border-radius: 0.25em;
   overflow: hidden;
   background: var(--theme-color-primary-3);
+  /* Primary background: secondary buttons and links. */
+  --theme-color-action: var(--theme-color-secondary-5);
+  --theme-color-on-action: var(--theme-color-on-secondary-5);
+  --theme-color-link: var(--theme-color-secondary-7);
   color: var(--theme-color-on-primary-3);
 
   > header {
     padding: 0.125em 0.5em;
     background: var(--theme-color-primary-5);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-5);
     font-weight: bold;
   }
@@ -18,6 +26,10 @@ section.libraryExplorer {
   > footer {
     padding: 0.5em;
     background: var(--theme-color-primary-2);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-2);
   }
 }

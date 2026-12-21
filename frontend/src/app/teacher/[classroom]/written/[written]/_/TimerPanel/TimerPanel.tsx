@@ -1,13 +1,6 @@
-import {
-  IconAdd,
-  IconPause,
-  IconPlay,
-  IconReset,
-  Theme,
-  ViewButton,
-  ViewInputNumber,
-} from "@tolokoban/ui";
+import { IconAdd, IconPause, IconPlay, IconReset, Theme, ViewInputNumber } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { WrittenTimer } from "@/components/WrittenTimer";
 import { WrittenRef, WrittenTimer as WrittenTimerData } from "@/service/calls/written";
 
@@ -42,9 +35,9 @@ export function TimerPanel({ className, writtenRef, timer, now, duration }: Time
       <footer>
         {state === "idle" && panel.isCurrent === false && (
           <span title={tr.launchTooltip}>
-            <ViewButton icon={IconPlay} waiting={panel.isLaunching} onClick={panel.launch}>
+            <UiButton icon={IconPlay} waiting={panel.isLaunching} onClick={panel.launch}>
               {tr.launch}
-            </ViewButton>
+            </UiButton>
           </span>
         )}
         {state === "idle" && panel.isCurrent === true && (
@@ -56,20 +49,20 @@ export function TimerPanel({ className, writtenRef, timer, now, duration }: Time
               value={panel.duration}
               onChange={panel.setDuration}
             />
-            <ViewButton icon={IconPlay} waiting={panel.isPending} onClick={panel.start}>
+            <UiButton icon={IconPlay} waiting={panel.isPending} onClick={panel.start}>
               {tr.start}
-            </ViewButton>
+            </UiButton>
           </div>
         )}
         {state === "running" && (
-          <ViewButton icon={IconPause} waiting={panel.isPending} onClick={panel.pause}>
+          <UiButton icon={IconPause} waiting={panel.isPending} onClick={panel.pause}>
             {tr.pause}
-          </ViewButton>
+          </UiButton>
         )}
         {state === "paused" && (
-          <ViewButton icon={IconPlay} waiting={panel.isPending} onClick={panel.resume}>
+          <UiButton icon={IconPlay} waiting={panel.isPending} onClick={panel.resume}>
             {tr.resume}
-          </ViewButton>
+          </UiButton>
         )}
         {state !== "idle" && (
           <div>
@@ -80,13 +73,13 @@ export function TimerPanel({ className, writtenRef, timer, now, duration }: Time
               value={panel.minutes}
               onChange={panel.setMinutes}
             />
-            <ViewButton icon={IconAdd} waiting={panel.isPending} onClick={panel.add}>
+            <UiButton icon={IconAdd} waiting={panel.isPending} onClick={panel.add}>
               {tr.add}
-            </ViewButton>
+            </UiButton>
           </div>
         )}
         {state !== "idle" && (
-          <ViewButton
+          <UiButton
             variant="text"
             color="error"
             icon={IconReset}
@@ -94,7 +87,7 @@ export function TimerPanel({ className, writtenRef, timer, now, duration }: Time
             onClick={panel.reset}
           >
             {tr.reset}
-          </ViewButton>
+          </UiButton>
         )}
       </footer>
     </section>

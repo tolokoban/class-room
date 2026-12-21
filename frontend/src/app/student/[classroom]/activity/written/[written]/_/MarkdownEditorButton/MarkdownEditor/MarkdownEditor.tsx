@@ -1,7 +1,8 @@
-import { IconClose, IconCopy, Theme, ViewButton } from "@tolokoban/ui";
+import { IconClose, IconCopy, Theme } from "@tolokoban/ui";
 
 import { CodeEditor } from "@/components/CodeEditor";
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 
 import { useMarkdownEditor, useScrollSync } from "./hooks";
 
@@ -26,17 +27,17 @@ export function MarkdownEditor({ className, storageKey, onClose }: MarkdownEdito
     <div className={$.join(className, Styles.markdownEditor)}>
       <header>
         <h1>{tr.title}</h1>
-        <ViewButton variant="text" icon={IconClose} onClick={onClose}>
+        <UiButton variant="text" icon={IconClose} onClick={onClose}>
           {tr.close}
-        </ViewButton>
+        </UiButton>
       </header>
       <main>
         <section>
           <header>
             <span>{tr.code}</span>
-            <ViewButton variant="text" icon={IconCopy} onClick={handleCopy}>
+            <UiButton variant="text" icon={IconCopy} onClick={handleCopy}>
               {tr.copy}
-            </ViewButton>
+            </UiButton>
           </header>
           <div>
             <CodeEditor

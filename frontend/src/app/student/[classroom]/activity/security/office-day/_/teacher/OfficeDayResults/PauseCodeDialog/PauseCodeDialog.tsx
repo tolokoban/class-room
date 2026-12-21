@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewPanel } from "@tolokoban/ui";
+import { Theme, ViewPanel } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "../translation";
 
@@ -25,7 +27,7 @@ export function PauseCodeDialog({ className, nickname, code, onClose }: PauseCod
       <strong>{code}</strong>
       <p>{tr.pauseCodeHint}</p>
       <footer>
-        <ViewButton onClick={onClose}>{tr.close}</ViewButton>
+        <UiButton onClick={onClose}>{tr.close}</UiButton>
       </footer>
     </ViewPanel>
   );

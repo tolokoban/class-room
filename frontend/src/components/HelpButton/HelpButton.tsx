@@ -1,16 +1,13 @@
 import { IconHelp, Theme, ViewFloatingButton, ViewTooltip } from "@tolokoban/ui";
 
 import type { HelpPageId } from "@/app/help/_/pages";
-import { gotoTarget } from "@/app/routes";
 
+import { openHelpPage, useMountedHelpPage } from "./current";
 import { useTranslation } from "./translation";
 
 import Styles from "./HelpButton.module.css";
 
 const $ = Theme.classNames;
-
-/** Name of the tab of the help: all the help buttons open their page in the same tab. */
-const HELP_TARGET = "HELP";
 
 export interface HelpButtonProps {
   className?: string;
@@ -18,17 +15,17 @@ export interface HelpButtonProps {
   page: HelpPageId;
 }
 
-/** Floating button that opens a page of the help in the tab `HELP`. */
+/**
+ * Floating button that opens a page of the help in the tab `HELP`.
+ * As long as it is mounted, the key `F1` opens the same page (see `useHelpKey()`).
+ */
 export function HelpButton({ className, page }: HelpButtonProps) {
   const tr = useTranslation();
+  useMountedHelpPage(page);
 
   return (
     <ViewTooltip className={$.join(className, Styles.helpButton)} content={tr.help}>
-      <ViewFloatingButton
-        size="S"
-        icon={IconHelp}
-        onClick={() => gotoTarget(HELP_TARGET, "/help/[page]", page)}
-      />
+      <ViewFloatingButton size="S" icon={IconHelp} onClick={() => openHelpPage(page)} />
     </ViewTooltip>
   );
 }

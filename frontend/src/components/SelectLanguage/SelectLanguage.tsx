@@ -1,6 +1,9 @@
 import { useLang } from "@tolokoban/react-state";
-import { Theme, useModal, ViewButton } from "@tolokoban/ui";
+import { Theme, useModal } from "@tolokoban/ui";
 import React from "react";
+
+import { UiButton } from "@/components/UiButton";
+
 import Styles from "./SelectLanguage.module.css";
 
 const $ = Theme.classNames;
@@ -24,7 +27,7 @@ export default function SelectLanguage({ className }: SelectLanguageProps) {
       content: (
         <div className={Styles.column}>
           {["en", "fr", "de", "it"].map((flag) => (
-            <ViewButton
+            <UiButton
               key={flag}
               className={Styles.modalButton}
               onClick={() => {
@@ -34,7 +37,7 @@ export default function SelectLanguage({ className }: SelectLanguageProps) {
             >
               <div className={$.join(Styles.icon, Styles[flag])} />
               <div>{TEXT[flag]}</div>
-            </ViewButton>
+            </UiButton>
           ))}
         </div>
       ),

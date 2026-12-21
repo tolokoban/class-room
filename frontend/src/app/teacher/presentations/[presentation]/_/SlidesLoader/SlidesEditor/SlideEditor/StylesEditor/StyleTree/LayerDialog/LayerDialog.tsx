@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewChip, ViewDialog } from "@tolokoban/ui";
+import { Theme, ViewChip, ViewDialog } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { TagInput } from "../../../../TagInput";
 import { useLayerDialog } from "./hooks";
@@ -57,13 +59,13 @@ export function LayerDialog({
         </div>
         <div className={Styles.sign}>
           {(["+", "-"] as const).map((sign) => (
-            <ViewButton
+            <UiButton
               key={sign}
               variant={dialog.sign === sign ? "filled" : "outlined"}
               onClick={() => dialog.setSign(sign)}
             >
               {sign === "+" ? tr.include : tr.exclude}
-            </ViewButton>
+            </UiButton>
           ))}
         </div>
         <TagInput

@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { FrequencyList } from "../../../../monoalphabet/_/MonoalphabetPage/FrequencyTabs/FrequencyList";
 import { MAX_KEY_LENGTH, MIN_KEY_LENGTH } from "../../vigenere";
@@ -41,7 +43,7 @@ export function StepDistances({ className, page }: StepDistancesProps) {
       <p>{tr.step2}</p>
       <p>{tr.step2How}</p>
       {!revealed && (
-        <ViewButton onClick={() => page.update({ revealed: true })}>{tr.compute}</ViewButton>
+        <UiButton onClick={() => page.update({ revealed: true })}>{tr.compute}</UiButton>
       )}
       {revealed && (
         <>

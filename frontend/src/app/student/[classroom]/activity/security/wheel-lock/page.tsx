@@ -1,4 +1,4 @@
-import { ViewButton } from "@tolokoban/ui";
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "./_/translation";
 import { WheelLockView } from "./_/WheelLockView";
@@ -12,13 +12,13 @@ export default function Page() {
       <header>
         <h1>
           <div>{tr.title}</div>
-          <ViewButton
+          <UiButton
             onClick={() => {
               window.location.reload();
             }}
           >
             {tr.reset}
-          </ViewButton>
+          </UiButton>
         </h1>
       </header>
       <WheelLockView className={Styles.view} />

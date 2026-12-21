@@ -15,6 +15,10 @@ div.functionsHelp {
     gap: 1em;
     padding: 0.5em;
     background: var(--theme-color-primary-5);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-5);
 
     > h1 {
@@ -30,6 +34,10 @@ div.functionsHelp {
     padding: 0.5em;
     overflow: auto;
     background: var(--theme-color-primary-2);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-7);
     color: var(--theme-color-on-primary-2);
 
     > button {
@@ -45,11 +53,19 @@ div.functionsHelp {
 
       &:hover {
         background: var(--theme-color-primary-3);
+        /* Primary background: secondary buttons and links. */
+        --theme-color-action: var(--theme-color-secondary-5);
+        --theme-color-on-action: var(--theme-color-on-secondary-5);
+        --theme-color-link: var(--theme-color-secondary-7);
         color: var(--theme-color-on-primary-3);
       }
 
       &[data-selected="true"] {
         background: var(--theme-color-primary-5);
+        /* Primary background: secondary buttons and links. */
+        --theme-color-action: var(--theme-color-secondary-5);
+        --theme-color-on-action: var(--theme-color-on-secondary-5);
+        --theme-color-link: var(--theme-color-secondary-7);
         color: var(--theme-color-on-primary-5);
       }
     }

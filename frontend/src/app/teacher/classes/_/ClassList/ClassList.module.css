@@ -1,5 +1,9 @@
 .classList {
   background: var(--theme-color-primary-3);
+  /* Primary background: secondary buttons and links. */
+  --theme-color-action: var(--theme-color-secondary-5);
+  --theme-color-on-action: var(--theme-color-on-secondary-5);
+  --theme-color-link: var(--theme-color-secondary-7);
   color: var(--theme-color-on-primary-3);
   padding: 0.5em;
   overflow: auto;
@@ -24,11 +28,15 @@
         flex: 1 1 auto;
         padding: 0.25em 0;
         text-decoration: none;
-        color: var(--theme-color-secondary-5);
+        color: var(--theme-color-link);
       }
 
       &:hover {
         background: var(--theme-color-primary-4);
+        /* Primary background: secondary buttons and links. */
+        --theme-color-action: var(--theme-color-secondary-5);
+        --theme-color-on-action: var(--theme-color-on-secondary-5);
+        --theme-color-link: var(--theme-color-secondary-7);
         color: var(--theme-color-on-primary-4);
       }
 

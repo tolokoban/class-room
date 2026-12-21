@@ -346,4 +346,38 @@ describe("demo/presentation", () => {
     expect(await get("A")).toBeInstanceOf(Blob);
     expect(await get("B")).toBe(-81103);
   });
+
+  it("should duplicate a presentation, with or without its slides", async () => {
+    const { ctx, call } = await makeTree();
+    const data = btoa("\x89PNG\r\n\x1a\n");
+    await call("presentation/image-add", { presentationId: 1, data });
+    await ctx.db.update("presentation", 1, { style: '{"background":"url(image:1)"}' });
+    await ctx.db.update("presentation_slide", 1, { markdown: "![](image:1) image:7", tags: "A B" });
+    const duplicate = (name: string, slides: boolean) =>
+      call("presentation/duplicate", { presentationId: 1, name, slides });
+
+    expect(await duplicate("TCP/IP", true)).toBe(-81604);
+    expect(await duplicate("Copy", "yes" as unknown as boolean)).toBe(-81601);
+    expect(await duplicate("Copy", true)).toEqual({ presentationId: 2 });
+    expect(await call("presentation/slides", { presentationId: 2 })).toEqual({
+      name: "Copy",
+      revision: 0,
+      slides: [
+        { markdown: "![](image:2) image:7", activity: null, enabled: true, tags: ["A", "B"] },
+      ],
+      style: { background: "url(image:2)" },
+    });
+    expect(await ctx.db.getContent("presentation_image", 2)).toBeInstanceOf(Blob);
+
+    expect(await duplicate("Empty", false)).toEqual({ presentationId: 3 });
+    expect(await call("presentation/slides", { presentationId: 3 })).toMatchObject({
+      slides: [],
+      style: { background: "url(image:3)" },
+    });
+    expect(await call("presentation/tree")).toMatchObject({
+      presentations: [{ folder: 2 }, { folder: 2, name: "Copy" }, { folder: 2, name: "Empty" }],
+    });
+    ctx.user = { ...ctx.user, id: ctx.user.id + 1 };
+    expect(await duplicate("Other", true)).toBe(-81603);
+  });
 });

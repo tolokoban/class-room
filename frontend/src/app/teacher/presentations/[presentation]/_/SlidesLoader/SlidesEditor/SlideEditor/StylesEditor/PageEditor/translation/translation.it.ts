@@ -1,8 +1,9 @@
 import FR from "./translation.fr";
 
 const IT: typeof FR = {
-  title: "Pagina",
-  reset: "Reimposta",
+  autoCenter: "Centratura verticale automatica",
+  uploading: "Invio di $1…",
+  tabHint: "Tab: scegli un'immagine",
 };
 
 export default IT;

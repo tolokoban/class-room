@@ -1,0 +1,57 @@
+details.classList {
+  > em {
+    display: block;
+    margin: 0.5em 0.5em 0;
+    opacity: 0.7;
+  }
+
+  > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    margin: 0.5em 0 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+
+      /* Same look as the titles of `HeadingList`. */
+      > button {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0.125em 0.5em;
+        border: none;
+        border-radius: 0.25em;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        cursor: pointer;
+
+        &:hover {
+          background: var(--theme-color-neutral-7);
+          color: var(--theme-color-on-neutral-7);
+        }
+
+        &[aria-pressed="true"] {
+          background: var(--theme-color-primary-5);
+          /* Primary background: secondary buttons and links. */
+          --theme-color-action: var(--theme-color-secondary-5);
+          --theme-color-on-action: var(--theme-color-on-secondary-5);
+          --theme-color-link: var(--theme-color-secondary-7);
+          color: var(--theme-color-on-primary-5);
+        }
+      }
+    }
+  }
+
+  > div {
+    margin: 0.5em 0 0;
+  }
+}

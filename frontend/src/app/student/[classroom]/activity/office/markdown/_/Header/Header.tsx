@@ -1,4 +1,6 @@
-import { IconHelp, Theme, ViewButton, ViewFloatingButton } from "@tolokoban/ui";
+import { IconHelp, Theme, ViewFloatingButton } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useShowHelp } from "./hooks";
 import { useTranslation } from "./translation";
@@ -40,18 +42,16 @@ export function Header(props: HeaderProps) {
         {done && <em title={tr.done}>✓</em>}
       </h1>
       {onResults && (
-        <ViewButton color="tertiary-5" onClick={onResults}>
+        <UiButton color="tertiary-5" onClick={onResults}>
           {tr.results}
-        </ViewButton>
+        </UiButton>
       )}
       {onNext && (
         <>
-          <ViewButton color="secondary-5" enabled={Boolean(onPrevious)} onClick={onPrevious}>
+          <UiButton enabled={Boolean(onPrevious)} onClick={onPrevious}>
             {tr.previous}
-          </ViewButton>
-          <ViewButton color="secondary-5" onClick={onNext}>
-            {tr.next}
-          </ViewButton>
+          </UiButton>
+          <UiButton onClick={onNext}>{tr.next}</UiButton>
         </>
       )}
       <ViewFloatingButton size="S" icon={IconHelp} onClick={showHelp} />

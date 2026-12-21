@@ -1,5 +1,6 @@
-import { IconReset, Theme, ViewButton } from "@tolokoban/ui";
+import { IconReset, Theme } from "@tolokoban/ui";
 
+import { UiButton } from "@/components/UiButton";
 import { HeadingLevel, HeadingsStyle } from "@/components/ViewSlide";
 
 import { BoxFields } from "./BoxFields";
@@ -48,14 +49,14 @@ export function HeadingEditor({
           <p>{caption}</p>
           <h2>{tr.title$(String(level), `h${level}`)}</h2>
         </hgroup>
-        <ViewButton
+        <UiButton
           variant="text"
           icon={IconReset}
           enabled={heading.canReset}
           onClick={heading.reset}
         >
           {tr.reset}
-        </ViewButton>
+        </UiButton>
       </header>
       <FontFields
         value={heading.value}

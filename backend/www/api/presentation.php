@@ -440,16 +440,25 @@ function getPresentationImageIds(string $markdown): array
 }
 
 /**
- * Is this image used by a (saved) slide of its presentation?
+ * Is this image used by a (saved) slide of its presentation, or by its styles
+ * (`url(image:12)` in the CSS of a page)?
  */
 function isPresentationImageUsed(int $presentation, int $imageId): bool
 {
+    global $DB;
+
     foreach (listPresentationSlides($presentation) as $slide) {
         if (in_array($imageId, getPresentationImageIds($slide["markdown"] ?? ""), true)) {
             return true;
         }
     }
-    return false;
+    $stmt = $DB->query(
+        "SELECT `style` FROM `{$DB->table("presentation")}` WHERE `id` = ?",
+        $presentation
+    );
+    $row = $stmt === false ? false : $stmt->fetch();
+    $style = is_array($row) ? $row["style"] ?? "" : "";
+    return in_array($imageId, getPresentationImageIds($style), true);
 }
 
 /**
@@ -478,4 +487,91 @@ function getBroadcastPresentationId(?string $activity): ?int
     }
     $prefix = preg_quote(PRESENTATION_ACTIVITY_PREFIX, "#");
     return preg_match("#^$prefix(\d+)(/\d+)?$#", $activity, $matches) ? (int) $matches[1] : null;
+}
+
+/**
+ * Replace the rows of table `presentation_slide`. Call it inside a transaction.
+ *
+ * @param array $slides See `listPresentationSlides()`.
+ */
+function replacePresentationSlides(int $presentation, array $slides): void
+{
+    global $DB;
+
+    $table = $DB->table("presentation_slide");
+    $DB->query("DELETE FROM `$table` WHERE `presentation` = ?", $presentation);
+    foreach ($slides as $position => $slide) {
+        $DB->query(
+            "INSERT INTO `$table` (`presentation`, `position`, `markdown`, `activity`, `enabled`, `tags`)
+             VALUES (?, ?, ?, ?, ?, ?)",
+            $presentation,
+            $position,
+            $slide["markdown"],
+            $slide["activity"],
+            $slide["enabled"] ? 1 : 0,
+            encodePresentationSlideTags($slide["tags"])
+        );
+    }
+}
+
+/**
+ * Is there already a presentation with this name in this folder of the current user?
+ *
+ * @param int|null $folder `null` for the root.
+ */
+function isPresentationNameUsed(?int $folder, string $name): bool
+{
+    global $DB;
+
+    $stmt = $DB->query(
+        "SELECT `name` FROM `{$DB->table("presentation")}` WHERE `user` = ? AND `folder` <=> ?",
+        $_SESSION["USER"]["id"],
+        $folder
+    );
+    // Compared in PHP: the collation of the database may ignore the case or the accents.
+    foreach ($stmt === false ? [] : $stmt->fetchAll() as $row) {
+        if ($row["name"] === $name) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Replace the IDs of the images in a markdown, or in the JSON of the styles (`image:12`).
+ *
+ * @param array $ids New IDs indexed by the old ones. The other images are left unchanged.
+ */
+function replacePresentationImageIds(string $text, array $ids): string
+{
+    return preg_replace_callback(
+        '/\bimage:(\d+)/',
+        fn($matches) => "image:" . ($ids[(int) $matches[1]] ?? $matches[1]),
+        $text
+    );
+}
+
+/**
+ * Copy the content of an image, and its preview if it has one.
+ * Errors are logged.
+ *
+ * @param string[] $written The paths of the files written are appended to it, to delete them
+ * if something fails.
+ * @return bool `false` if a file could not be copied.
+ */
+function copyPresentationImageFiles(int $from, int $to, string $mime, array &$written): bool
+{
+    $files = [getPresentationImagePath($from, $mime) => getPresentationImagePath($to, $mime)];
+    if (is_file(getPresentationPreviewPath($from))) {
+        $files[getPresentationPreviewPath($from)] = getPresentationPreviewPath($to);
+    }
+    foreach ($files as $source => $destination) {
+        $dir = dirname($destination);
+        if ((!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) || !@copy($source, $destination)) {
+            error_log("[presentation] Unable to copy \"$source\" to \"$destination\".");
+            return false;
+        }
+        $written[] = $destination;
+    }
+    return true;
 }

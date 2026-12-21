@@ -1,7 +1,8 @@
-import { IconCopy, IconExport, Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconCopy, IconExport, Theme, ViewSpinner } from "@tolokoban/ui";
 
 import { FileIcon } from "@/components/FileIcon";
 import { useHumanSize } from "@/components/HumanSize";
+import { UiButton } from "@/components/UiButton";
 import { ClassroomReader } from "@/service/calls/file";
 import { TreeFile } from "@/utils/library";
 
@@ -37,13 +38,13 @@ export function FilePanel({ className, file, reader }: FilePanelProps) {
         <small>{formatSize(file.size)}</small>
         <div>
           {panel.text !== undefined && (
-            <ViewButton variant="text" icon={IconCopy} onClick={panel.copy}>
+            <UiButton variant="text" icon={IconCopy} onClick={panel.copy}>
               {tr.copy}
-            </ViewButton>
+            </UiButton>
           )}
-          <ViewButton icon={IconExport} onClick={panel.download}>
+          <UiButton icon={IconExport} onClick={panel.download}>
             {tr.download}
-          </ViewButton>
+          </UiButton>
         </div>
       </header>
       <div>

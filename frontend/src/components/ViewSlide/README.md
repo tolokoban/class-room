@@ -5,21 +5,24 @@ Displays one slide of a deck of markdown slides.
 ```tsx
 import { ViewSlide } from "@/components/ViewSlide";
 
-const SLIDES = ["slides/intro/slide1.md", { fr: "slides/intro/slide2.md", en: "slides/intro/slide2.en.md" }];
+const SLIDES = [
+  "slides/intro/slide1.md",
+  { fr: "slides/intro/slide2.md", en: "slides/intro/slide2.en.md" },
+];
 
 <ViewSlide value={SLIDES} index={1} />;
 ```
 
 ## Attributes
 
-| Attribute   | Type            | Description                                                                 |
-| ----------- | --------------- | --------------------------------------------------------------------------- |
-| `value`     | `SlideSource[]` | **All** the slides of the deck, in order (see below).                        |
-| `index`     | `number`        | Index (starting at 0) of the slide to display. Clamped to the deck's range. |
-| `resolveUrl` | `(url) => string?` | Custom resolution of the URLs of the images and links (`image:12`).      |
+| Attribute           | Type               | Description                                                                                                                                  |
+| ------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`             | `SlideSource[]`    | **All** the slides of the deck, in order (see below).                                                                                        |
+| `index`             | `number`           | Index (starting at 0) of the slide to display. Clamped to the deck's range.                                                                  |
+| `resolveUrl`        | `(url) => string?` | Custom resolution of the URLs of the images and links (`image:12`), also of `url(image:12)` in the CSS of the styles and of `@class`.        |
 | `resolvePreviewUrl` | `(src) => string?` | URL of a small preview of an image (`src` given by `resolveUrl`), displayed until the image is loaded, then it fades to the image in 100 ms. |
-| `slideStyle` | `SlideStyle?`  | Style of the titles of the whole deck (see below). It must be sanitized with `sanitizeSlideStyle()`. |
-| `className` | `string?`       | Extra CSS class for the root element.                                       |
+| `slideStyle`        | `SlideStyle?`      | Style of the titles of the whole deck (see below). It must be sanitized with `sanitizeSlideStyle()`.                                         |
+| `className`         | `string?`          | Extra CSS class for the root element.                                                                                                        |
 
 A `SlideSource` is either:
 
@@ -44,6 +47,9 @@ remaining space and is centered vertically.
 The font size is relative to the size of the slide (4.725% of its smallest side), never to its
 content: the sizes of the titles, of the deck style and of the classes are in `em` of it.
 If the content doesn't fit, the slide scrolls.
+The root element is a size container: in the CSS of the styles and of `@class`, the units
+`cqw`, `cqh`, `cqmin`… are relative to the size of the slide (never use `vw`/`vh`: the previews
+are smaller than the screen).
 
 ## Markdown syntax
 
@@ -160,10 +166,11 @@ The cells are centered (`place-items: center`), with a gap of `1em`.
 
 ```md
 @.yellow-box.big{
+
 ### Control
 
 - Keeps the current selection
-@}
+  @}
 ```
 
 The lines between `@{` and `@}` form a box: a `<div>` around their content.
@@ -175,13 +182,13 @@ this is how several paragraphs, titles and lists end up in the same column.
 
 ```md
 @class .yellow-box {
-  box-shadow: 0 .25em .5em #000;
-  border: 10px solid yellow;
-  padding: 1em;
+box-shadow: 0 .25em .5em #000;
+border: 10px solid yellow;
+padding: 1em;
 
-  h3 {
-    margin-top: 0;
-  }
+h3 {
+margin-top: 0;
+}
 }
 ```
 

@@ -1,4 +1,6 @@
-import { ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { ViewSpinner } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { HighlightedMd } from "./_/HighlightedMd";
 import { useAnonymous, useLoadingMessage } from "./_/hooks";
@@ -29,14 +31,13 @@ export default function Page() {
             <span className={Styles.error}>{tr.error$(detector.message)}</span>
           )}
         </div>
-        <ViewButton
-          color="secondary-5"
+        <UiButton
           enabled={detector.status === "ready" && !busy}
           waiting={busy}
           onClick={handleAnonymize}
         >
           {tr.anonymize}
-        </ViewButton>
+        </UiButton>
       </footer>
     </div>
   );

@@ -1,4 +1,6 @@
-import { IconHelp, Theme, ViewButton } from "@tolokoban/ui";
+import { IconHelp, Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { countVisibleColors } from "../../state";
 import { useTranslation } from "../../translation";
@@ -62,9 +64,9 @@ export function StepGroups({ className, page }: StepGroupsProps) {
         </p>
       )}
       <div className={Styles.hint}>
-        <ViewButton variant="outlined" icon={IconHelp} onClick={selection.handleHint}>
+        <UiButton variant="outlined" icon={IconHelp} onClick={selection.handleHint}>
           {tr.hintButton}
-        </ViewButton>
+        </UiButton>
       </div>
     </StepLayout>
   );

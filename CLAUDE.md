@@ -59,6 +59,12 @@ contents, are listed in `frontend/src/app/help/_/pages.ts`; their titles are in
 right page with `<HelpButton page="…" />` (`frontend/src/components/HelpButton`), in the tab `HELP`.
 When a feature changes, update its help page.
 
+On every page, the key `F1` opens its help page in the tab `HELP` (`useHelpKey()` in `frontend/src/app/hooks.ts`,
+called by the root layout). The page is the one of the mounted `<HelpButton />` if any (more precise, e.g. the tab
+of the slides editor), else the one of the route in `HELP_PAGE_OF_ROUTE` (`frontend/src/app/help/_/pages.ts`).
+Whenever you add a help page, map the routes it documents in `HELP_PAGE_OF_ROUTE` (or mount a `<HelpButton />`).
+A component handling `F1` itself (with `preventDefault()`) keeps the priority.
+
 ### Route params
 
 Always retrieve route params with the hooks of `frontend/src/app/routes.ts`:

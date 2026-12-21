@@ -1,4 +1,6 @@
-import { IconAdd, Theme, ViewButton, ViewCombo } from "@tolokoban/ui";
+import { IconAdd, Theme, ViewCombo } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useAssignWritten } from "./hooks";
 import { useTranslation } from "./translation";
@@ -35,9 +37,9 @@ export function AssignWritten({ className, classroom, assigned }: AssignWrittenP
               <div key={item.id}>{item.name}</div>
             ))}
           </ViewCombo>
-          <ViewButton icon={IconAdd} waiting={assign.isPending} onClick={assign.assign}>
+          <UiButton icon={IconAdd} waiting={assign.isPending} onClick={assign.assign}>
             {tr.assign}
-          </ViewButton>
+          </UiButton>
         </>
       )}
     </div>

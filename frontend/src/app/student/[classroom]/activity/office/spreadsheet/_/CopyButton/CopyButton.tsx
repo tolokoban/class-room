@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { type Cells } from "../Sheet/engine/address";
 import { type SheetFormat } from "../Sheet/engine/format";
@@ -22,12 +24,12 @@ export function CopyButton({ className, cells, format }: CopyButtonProps) {
   if (!visible) return null;
 
   return (
-    <ViewButton
+    <UiButton
       className={$.join(className, Styles.copyButton)}
       color="tertiary-5"
       onClick={handleCopy}
     >
       {tr.copy}
-    </ViewButton>
+    </UiButton>
   );
 }

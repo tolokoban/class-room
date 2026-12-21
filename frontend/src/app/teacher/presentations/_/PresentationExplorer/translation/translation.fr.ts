@@ -8,6 +8,7 @@ const FR = {
   create: "Créer",
   edit: "Éditer",
   rename: "Renommer",
+  duplicate: "Dupliquer",
   renamePresentation: "Renommer la présentation",
   delete: "Supprimer",
   deleteConfirm: "Supprimer définitivement la présentation « $1 » et toutes ses diapositives ?",

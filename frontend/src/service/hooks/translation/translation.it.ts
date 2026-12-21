@@ -394,13 +394,21 @@ const IT: typeof FR = {
   all81401: "Dati non validi.",
   all81402: "Questa immagine non esiste.",
   all81403: "Non sei il proprietario di questa immagine.",
-  all81404: "Questa immagine è usata da una diapositiva.",
+  all81404: "Questa immagine è usata da una diapositiva, o dagli stili.",
   all81405: "Errore del database durante l'eliminazione dell'immagine.",
 
   // presentation/broadcast
   all81501: "Dati non validi.",
   all81502: "Questa aula non esiste.",
   all81503: "Nessuna presentazione è trasmessa in quest'aula.",
+
+  // presentation/duplicate
+  all81601: "Dati non validi.",
+  all81602: "Questa presentazione non esiste.",
+  all81603: "Non sei il proprietario di questa presentazione.",
+  all81604: "Questa cartella contiene già una presentazione con questo nome.",
+  all81605: "Impossibile copiare le immagini sul server.",
+  all81606: "Errore del database durante la duplicazione della presentazione.",
 };
 
 export default IT;

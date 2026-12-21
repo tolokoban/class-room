@@ -16,6 +16,10 @@ nouveau à l'intérieur.
 
 - **Déplacer** : faites glisser une présentation ou un répertoire sur un autre répertoire.
 - **Renommer** : clic droit, puis **Renommer**.
+- **Dupliquer** : clic droit sur une présentation, puis **Dupliquer**. La copie est créée dans le
+  même répertoire, sous un nom qu'aucune autre présentation de ce répertoire ne porte.
+  Désactivez **Dupliquer toutes les diapositives** pour repartir d'une présentation vide qui
+  garde les images, les tags et les styles de l'originale : pratique pour en faire un modèle.
 - **Prévisualiser** : un simple clic sur une présentation affiche ses diapositives à droite.
   Cliquez sur l'une d'elles pour l'afficher en plein écran.
 - **Éditer** : clic droit, puis **Éditer**, pour ouvrir

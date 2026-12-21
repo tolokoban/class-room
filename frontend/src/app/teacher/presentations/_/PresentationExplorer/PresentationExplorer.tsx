@@ -1,6 +1,7 @@
-import { IconAdd, ViewButton } from "@tolokoban/ui";
+import { IconAdd } from "@tolokoban/ui";
 
 import { FileExplorer } from "@/components/FileExplorer";
+import { UiButton } from "@/components/UiButton";
 
 import { Presentations } from "../../hooks";
 import { Panel } from "../Panel";
@@ -28,9 +29,9 @@ export function PresentationExplorer({ className, presentations }: PresentationE
       className={className}
       title={tr.title}
       footer={
-        <ViewButton variant="text" icon={IconAdd} onClick={createRootFolder}>
+        <UiButton variant="text" icon={IconAdd} onClick={createRootFolder}>
           {tr.newFolder}
-        </ViewButton>
+        </UiButton>
       }
     >
       {index.folders.size + index.files.size === 0 && <em>{tr.empty}</em>}

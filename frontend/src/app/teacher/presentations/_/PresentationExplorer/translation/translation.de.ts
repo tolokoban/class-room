@@ -10,6 +10,7 @@ const DE: typeof FR = {
   create: "Erstellen",
   edit: "Bearbeiten",
   rename: "Umbenennen",
+  duplicate: "Duplizieren",
   renamePresentation: "Präsentation umbenennen",
   delete: "Löschen",
   deleteConfirm: "Die Präsentation „$1“ mit allen Folien endgültig löschen?",

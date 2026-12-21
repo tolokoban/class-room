@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewSpinner, ViewTab, ViewTabs } from "@tolokoban/ui";
+import { Theme, ViewSpinner, ViewTab, ViewTabs } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useText } from "../../context";
 import type { Scenario } from "../../engine/scenario";
@@ -38,9 +40,7 @@ export function OfficeDayResults({
     <div className={$.join(className, Styles.officeDayResults)}>
       <header>
         <h1>{t(scenario.title)}</h1>
-        <ViewButton color="secondary-5" onClick={onBack}>
-          {tr.back}
-        </ViewButton>
+        <UiButton onClick={onBack}>{tr.back}</UiButton>
       </header>
       {data.isLoading && <ViewSpinner />}
       {!data.isLoading && data.rows.length === 0 && <p>{tr.none}</p>}

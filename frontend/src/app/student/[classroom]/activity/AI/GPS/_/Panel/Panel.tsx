@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import type { AStar } from "../astar";
 import type { Maze } from "../maze";
@@ -39,12 +41,12 @@ export function Panel({
   return (
     <section className={$.join(className, Styles.panel)}>
       <div>
-        <ViewButton color="secondary-5" enabled={enabled} onClick={onNextStep}>
+        <UiButton enabled={enabled} onClick={onNextStep}>
           {tr.nextStep}
-        </ViewButton>
-        <ViewButton color="secondary-5" enabled={enabled} onClick={onAddSteps}>
+        </UiButton>
+        <UiButton enabled={enabled} onClick={onAddSteps}>
           {tr.addSteps$(`${steps}`)}
-        </ViewButton>
+        </UiButton>
       </div>
       <p className={Styles.counters}>
         <span>{tr.steps$(`${astar.steps}`)}</span>

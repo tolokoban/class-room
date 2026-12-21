@@ -1,4 +1,4 @@
-import { IconDelete, IconEdit, IconLayout } from "@tolokoban/ui";
+import { IconCopy, IconDelete, IconEdit, IconLayout } from "@tolokoban/ui";
 import React from "react";
 
 import { makeGoto } from "@/app/routes";
@@ -11,6 +11,7 @@ import { useApiAction } from "@/service/hooks/apiAction";
 import {
   useServicePresentationAdd,
   useServicePresentationDelete,
+  useServicePresentationDuplicate,
   useServicePresentationFolderAdd,
   useServicePresentationFolderUpdate,
   useServicePresentationUpdate,
@@ -19,6 +20,7 @@ import { TreeFile, TreeFolder } from "@/utils/library";
 
 import { Presentations } from "../../hooks";
 import { useDeleteFolder } from "../DeleteFolder";
+import { DuplicateDialog } from "./DuplicateDialog";
 import { NameDialog } from "./NameDialog";
 import { useTranslation } from "./translation";
 
@@ -95,6 +97,39 @@ function useRename() {
   };
 }
 
+/**
+ * Duplication of a presentation, in the same folder, after a dialog that asks the name of the copy.
+ * The copy is selected.
+ */
+function useDuplicate({ index, setSelection }: Presentations) {
+  const run = useApiAction();
+  const duplication = useServicePresentationDuplicate();
+  const dialog = useModalDialog();
+  const duplicate = (presentationId: number, name: string, slides: boolean) => {
+    dialog.hide();
+    void run(async () => {
+      const id = await duplication.mutate({ presentationId, name, slides });
+      setSelection({ type: "file", id });
+    });
+  };
+
+  return {
+    askDuplicate: ({ id, name, folder }: TreeFile) => {
+      const usedNames = (index.folderFiles.get(folder) ?? []).map((file) => file.name);
+      dialog.show(
+        <DuplicateDialog
+          source={name}
+          usedNames={usedNames}
+          onCancel={dialog.hide}
+          onSubmit={(copyName, slides) => duplicate(id, copyName, slides)}
+        />,
+      );
+    },
+    /** Must be rendered, see `useModalDialog()`. */
+    dialog: dialog.element,
+  };
+}
+
 /** @returns A function to delete a presentation, after a confirmation. */
 function useDeletePresentation() {
   const tr = useTranslation();
@@ -122,6 +157,7 @@ export function useExplorerActions(presentations: Presentations) {
   const { askCreate, dialog } = useCreate(presentations);
   const deletion = useDeleteFolder(presentations.index);
   const { askRename, dialog: renameDialog } = useRename();
+  const { askDuplicate, dialog: duplicateDialog } = useDuplicate(presentations);
   const deletePresentation = useDeletePresentation();
   const menu = useContextMenu();
 
@@ -139,6 +175,7 @@ export function useExplorerActions(presentations: Presentations) {
           icon: <IconEdit />,
           onClick: () => askRename({ type: "file", id: file.id }, file.name),
         },
+        { label: tr.duplicate, icon: <IconCopy />, onClick: () => askDuplicate(file) },
         "separator",
         { label: tr.delete, icon: <IconDelete />, onClick: () => deletePresentation(file) },
       ]);
@@ -177,6 +214,7 @@ export function useExplorerActions(presentations: Presentations) {
         {dialog}
         {deletion.dialog}
         {renameDialog}
+        {duplicateDialog}
       </>
     ),
   };

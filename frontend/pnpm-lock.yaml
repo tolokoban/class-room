@@ -45,8 +45,8 @@ importers:
         specifier: npm:tolokoban.type-guards@^0.9.1
         version: tolokoban.type-guards@0.9.1
       '@tolokoban/ui':
-        specifier: npm:tolokoban.ui@^0.26.3
-        version: tolokoban.ui@0.26.3(react@19.3.1)
+        specifier: npm:tolokoban.ui@^0.26.4
+        version: tolokoban.ui@0.26.4(react@19.3.1)
       codemirror:
         specifier: ^6.0.2
         version: 6.0.2
@@ -4003,8 +4003,8 @@ packages:
   tolokoban.type-guards@0.9.1:
     resolution: {integrity: sha512-exI7SnRV0km6UNAmYMBw9h7Uwa5Q2xSzwIQJRk0emYQuppXYhs7n0K6eYVg/DkdF05bg7Z4GgzYBTjj2VA3ihA==}
 
-  tolokoban.ui@0.26.3:
-    resolution: {integrity: sha512-gPgdXliwQnXqgLaO8wZlB9uzgFDT+RXFGCzNgDNpGvbhwe2i+2mZ8l14ZoTxpdVsIfF5hyXVGi56an6QfxYK6w==}
+  tolokoban.ui@0.26.4:
+    resolution: {integrity: sha512-UEIb/TVGeoAOIx9FDxRmtY+5ZflnzI09N8GswGsuGGtIbjtmzxUP9xJVNtTWounx8r3mq66pDXkg5rl6bgJK+w==}
     peerDependencies:
       react: ^19.2.4
 
@@ -8373,7 +8373,7 @@ snapshots:
 
   tolokoban.type-guards@0.9.1: {}
 
-  tolokoban.ui@0.26.3(react@19.3.1):
+  tolokoban.ui@0.26.4(react@19.3.1):
     dependencies:
       json5: 2.2.3
       oxfmt: 0.79.0

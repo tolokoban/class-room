@@ -1,6 +1,7 @@
-import { IconClose, Theme, ViewButton } from "@tolokoban/ui";
+import { IconClose, Theme } from "@tolokoban/ui";
 
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 
 import { FUNCTION_NAMES } from "../../../Sheet/engine/locale";
 import { useFunctionsHelp } from "./hooks";
@@ -25,9 +26,9 @@ export function FunctionsHelp({ className, onClose }: FunctionsHelpProps) {
     <div className={$.join(className, Styles.functionsHelp)}>
       <header>
         <h1>{tr.title}</h1>
-        <ViewButton variant="text" icon={IconClose} onClick={onClose}>
+        <UiButton variant="text" icon={IconClose} onClick={onClose}>
           {tr.close}
-        </ViewButton>
+        </UiButton>
       </header>
       <nav>
         {FUNCTION_NAMES.map((fn) => (

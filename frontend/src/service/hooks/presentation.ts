@@ -66,6 +66,11 @@ export function useServicePresentationDelete() {
   return usePresentationMutation(API.presentation.delete);
 }
 
+/** Duplicate a presentation in the same folder (see `API.presentation.duplicate()`). */
+export function useServicePresentationDuplicate() {
+  return usePresentationMutation(API.presentation.duplicate);
+}
+
 /** Create a folder (see `API.presentation.folderAdd()`). */
 export function useServicePresentationFolderAdd() {
   return usePresentationMutation(API.presentation.folderAdd);

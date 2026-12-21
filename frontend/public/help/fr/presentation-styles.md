@@ -9,16 +9,72 @@ L'onglet est divisé en deux :
   les [étiquettes](#/help/presentation-editor) des diapositives ;
 - à droite, le **détail** de l'élément sélectionné dans l'arbre.
 
-Chaque style contient deux rubriques :
+Chaque style contient cinq rubriques :
 
+- **Arrière-plan** : des calques de couleur ou d'image, sous le contenu des diapositives ;
 - **Titres** : les cinq niveaux de titres, de `#` à `#####`, avec un aperçu de chacun ;
-- **Page** : le CSS du conteneur des diapositives.
+- **Page** : le CSS du conteneur des diapositives ;
+- **Classes** : le CSS de vos propres classes, comme le ferait `@class` dans une diapositive ;
+- **Overlay** : des calques au-dessus du contenu des diapositives (un logo, par exemple).
 
 Toutes les modifications s'affichent immédiatement dans les aperçus de la colonne de gauche.
 
 ## Le style « Par défaut »
 
 Il s'applique à toutes les diapositives. Il est toujours en premier dans l'arbre.
+
+## L'arrière-plan et l'overlay
+
+Ces deux rubriques empilent des **calques** sur toute la diapositive :
+
+- ceux de l'**Arrière-plan** sont **sous** le contenu : un fond dégradé, une photo, un cadre… ;
+- ceux de l'**Overlay** sont **au-dessus** du contenu : un logo dans un coin, un filigrane…
+  Ils ne gênent pas les clics : les liens et les boutons de la diapositive restent utilisables.
+
+### Ajouter un calque
+
+- **Couleur** : un calque blanc, dont vous choisissez ensuite la couleur ;
+- **Image** : choisissez une image déjà dans la présentation ;
+- **Importer** : choisissez un fichier sur votre ordinateur ;
+- ou **collez** une image (Ctrl + V) n'importe où dans la page.
+
+Les images importées ou collées sont ajoutées aux images de la présentation. Une image utilisée
+par un calque ne peut pas être supprimée, comme celles des diapositives.
+
+### L'ordre des calques
+
+Le **premier** calque de la liste est **devant** les autres. Les flèches le font avancer ou
+reculer d'un cran. La corbeille le supprime.
+
+### Les réglages d'un calque
+
+- **Couleur**, ou **Changer d'image** pour prendre une autre image de la présentation ;
+- **Ajustement de l'image** :
+  - **Couvrir** (par défaut) : l'image remplit tout le calque, quitte à être rognée ;
+  - **Contenir** : l'image est entière dans le calque, quitte à laisser des bords vides ;
+  - **Étirer** : l'image prend exactement la taille du calque, quitte à être déformée ;
+- **Opacité** : de 0 % (invisible) à 100 % (par défaut) ;
+- **Position** (gauche, haut, droite, bas) et **Taille** (largeur, hauteur), comme en CSS.
+  Les unités sont `%`, `cqw`, `cqh`, `cqmin` et `cqmax` (voir « Les unités », plus bas).
+
+Un champ vide prend sa valeur par défaut : `0` pour la position, `100%` pour la taille. Ainsi,
+sans réglage, le calque couvre toute la diapositive. Sur chaque axe :
+
+- sans **largeur**, le calque va de **gauche** à **droite** ;
+- avec une **largeur**, il part de la **gauche**… sauf si seule la **droite** est remplie :
+  il est alors placé depuis la droite. De même pour la hauteur, le haut et le bas.
+
+Par exemple, un logo en bas à droite : **Droite** `2 cqmin`, **Bas** `2 cqmin`, **Largeur**
+`10 cqw`, **Hauteur** `10 cqh`, et l'ajustement **Contenir**.
+
+### Dans un style par étiquettes
+
+Les calques d'un style par étiquettes s'**ajoutent au-dessus** de ceux des styles qui le
+précèdent : ils ne les remplacent pas. Pour masquer l'arrière-plan du style « Par défaut »,
+ajoutez un calque opaque qui couvre toute la diapositive.
+
+L'arrière-plan défini dans une diapositive avec `@background` est au-dessus des calques de
+l'arrière-plan, mais sous le contenu et l'overlay.
 
 ## Les titres
 
@@ -52,6 +108,58 @@ color: #224;
 background: #fffbe8;
 ```
 
+### Le centrage vertical
+
+Au-dessus de l'éditeur, l'interrupteur **Auto centrage vertical** (activé par défaut) centre
+verticalement le contenu des diapositives dans l'espace laissé libre sous les titres : le fil
+d'Ariane et les titres du haut (`#`, `##`…) restent toujours en haut. Désactivez-le pour que le
+contenu commence juste sous les titres.
+
+Dans une couche, l'interrupteur montre d'abord la valeur du style par défaut : changez-le pour
+que les diapositives de cette couche fassent autrement.
+
+### Les unités
+
+Une diapositive s'affiche en grand pendant la présentation, mais aussi en petit dans les
+aperçus de l'éditeur, de la liste des présentations ou de l'export. Pour qu'elle ait le même
+aspect partout, les tailles doivent dépendre de la **diapositive**, jamais de l'écran :
+
+- `em` : relatif à la taille du texte, qui dépend elle-même de la taille de la diapositive.
+  C'est l'unité à préférer ;
+- `cqw` et `cqh` : 1 % de la **largeur** et de la **hauteur** de la diapositive ;
+- `cqmin` et `cqmax` : 1 % de son plus **petit** et de son plus **grand** côté ;
+- `%` : relatif à l'élément parent, comme d'habitude en CSS.
+
+```css
+/* Une bordure qui fait toujours 1 % du plus petit côté de la diapositive. */
+border: 1cqmin solid #224;
+```
+
+N'utilisez **jamais** les unités `vw`, `vh`, `vmin` ou `vmax` : elles dépendent de la taille de
+l'écran, pas de celle de la diapositive. Le résultat serait faux dans les aperçus, et
+différent d'un écran à l'autre. Évitez aussi les `px`, qui ne suivent pas la taille de la
+diapositive.
+
+### Une image de fond
+
+Les images de la présentation (celles de la colonne des images de l'onglet **Diapositive**)
+peuvent servir de fond, après `background:` ou `background-image:` :
+
+- **Collez** une image (Ctrl + V) : elle est ajoutée aux images de la présentation, et son
+  adresse est écrite au curseur. Pendant l'envoi, un commentaire `/* Envoi de… */` la remplace.
+- Ou appuyez sur **Tab** pour **choisir** une image déjà dans la présentation. Quand c'est
+  possible, l'indication « Tab : choisir une image » s'affiche après le curseur : juste après
+  les deux-points, une virgule ou une espace, et seulement si la présentation a des images.
+  Ailleurs, **Tab** indente le texte, comme d'habitude.
+
+L'image s'écrit `url(image:12)`, où `12` est son numéro :
+
+```css
+background: url(image:12) center / cover no-repeat;
+```
+
+Une image utilisée par un style ne peut pas être supprimée, comme celles des diapositives.
+
 ### Atteindre le contenu de la diapositive
 
 Les règles imbriquées commencent par `&`. Elles atteignent les éléments à l'intérieur de la
@@ -81,10 +189,50 @@ conteneur : pour les changer, utilisez une règle imbriquée comme ci-dessus.
 
 - Le CSS de chaque style qui s'applique à une diapositive est ajouté dans l'ordre de l'arbre :
   le dernier l'emporte.
-- L'arrière-plan défini dans une diapositive avec `@background` l'emporte sur le CSS de la page.
+- L'arrière-plan défini dans une diapositive avec `@background` l'emporte sur le CSS de la page,
+  et sur les calques de l'**Arrière-plan**.
 - Les classes définies dans une diapositive avec `@class` s'appliquent après les styles.
+- Pour le centrage vertical, la dernière couche qui le change l'emporte.
 
-Le bouton **Réinitialiser** efface le CSS de la page de ce style.
+## Les classes
+
+La rubrique **Classes** définit des classes CSS pour toutes les diapositives du style, sans
+répéter le même `@class` dans chacune d'elles.
+
+1. Ouvrez la rubrique **Classes** du style.
+2. Tapez le **nom** de la classe, **sans le point** : `jaune`, pas `.jaune`. Il contient des
+   lettres, des chiffres, `-` et `_`, et ne commence pas par un chiffre.
+3. Appuyez sur **Entrée**, ou cliquez sur le bouton **+**.
+4. Cliquez sur la classe pour écrire son **CSS** à droite, avec le même éditeur que la page
+   (couleurs, propositions, images collées ou choisies avec **Tab**).
+
+Une classe `jaune` dont le CSS est :
+
+```css
+background: #ff06;
+& p {
+  margin: 0;
+}
+```
+
+fait exactement comme ce pragma, écrit au début de chaque diapositive :
+
+```
+@class .jaune {
+  background: #ff06;
+  & p {
+    margin: 0;
+  }
+}
+```
+
+Elle s'applique aux boîtes de cette classe (`@.jaune{` … `@}`, voir la
+[mise en page](#/help/presentation-layout)).
+
+- Dans un style par étiquettes, les classes s'ajoutent à celles des styles au-dessus : une
+  classe du même nom complète la précédente, et l'emporte sur elle.
+- Un `@class` écrit dans une diapositive l'emporte sur les classes des styles.
+- Pour supprimer une classe, cliquez sur la corbeille à côté de son nom.
 
 ## Les styles par étiquettes
 

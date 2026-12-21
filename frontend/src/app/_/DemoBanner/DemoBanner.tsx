@@ -1,4 +1,6 @@
-import { IconMail, Theme, ViewButton } from "@tolokoban/ui";
+import { IconMail, Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { contactAdmin } from "./contact";
 import { useCopyrightReminder } from "./CopyrightReminder";
@@ -25,9 +27,9 @@ export function DemoBanner({ className }: DemoBannerProps) {
       <div>
         <strong>{tr.title}</strong> {tr.message}
       </div>
-      <ViewButton icon={IconMail} color="neutral-9" onClick={contactAdmin}>
+      <UiButton icon={IconMail} color="neutral-9" onClick={contactAdmin}>
         {tr.contact}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

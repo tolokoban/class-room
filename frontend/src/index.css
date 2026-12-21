@@ -1,3 +1,7 @@
+html {
+    font-size: 16px;
+}
+
 body,
 html {
     position: absolute;
@@ -8,10 +12,12 @@ html {
     margin: 0;
     padding: 0;
     overflow: hidden;
+}
+
+body {
     background-color: var(--theme-color-neutral-5);
     color: var(--theme-color-on-neutral-5);
     font-family: Dosis, sans-serif;
-    font-size: 3vmin;
 }
 
 div#app {
@@ -48,7 +54,7 @@ body>canvas#canvas {
     height: 1rem;
     margin-top: -0.5rem;
     width: calc(100% - 2rem);
-    box-shadow: 0 0 1rem .5rem #0007;
+    box-shadow: 0 0 1rem 0.5rem #0007;
     overflow: visible;
 }
 
@@ -71,70 +77,66 @@ progress[value] {
     appearance: none;
     border: none;
     height: 0.5rem;
-    background-image: linear-gradient(to top,
-            transparent,
-            transparent 50%,
-            #fff7 50%,
-            #fff7),
+    background-image:
+        linear-gradient(to top, transparent, transparent 50%, #fff7 50%, #fff7),
         linear-gradient(var(--theme-color-screen), var(--theme-color-screen));
     border-radius: 0.5rem;
-    box-shadow: 0 0.125rem 0.25rem #0007 inset, 0 -0.125rem 0.25rem #fff7 inset;
+    box-shadow:
+        0 0.125rem 0.25rem #0007 inset,
+        0 -0.125rem 0.25rem #fff7 inset;
     position: relative;
     overflow: hidden;
 }
 
 progress[value]::-webkit-progress-bar {
-    background-image: linear-gradient(to top,
-            transparent,
-            transparent 50%,
-            #fff7 50%,
-            #fff7),
+    background-image:
+        linear-gradient(to top, transparent, transparent 50%, #fff7 50%, #fff7),
         linear-gradient(var(--theme-color-screen), var(--theme-color-screen));
     border-radius: 0.5rem;
-    box-shadow: 0 0.125rem 0.25rem #0007 inset, 0 -0.125rem 0.25rem #fff7 inset;
+    box-shadow:
+        0 0.125rem 0.25rem #0007 inset,
+        0 -0.125rem 0.25rem #fff7 inset;
 }
 
 progress[value]::-webkit-progress-value {
-    background-size: 100% 100%, 1.5rem 1rem, 100% 100%;
+    background-size:
+        100% 100%,
+        1.5rem 1rem,
+        100% 100%;
     border-radius: 0.5rem;
     box-shadow: 0 0 0.5rem var(--theme-color-primary);
-    background-image: linear-gradient(to top,
-            transparent,
-            transparent 50%,
-            #fff7 50%,
-            #fff7),
-        linear-gradient(135deg,
-            transparent,
-            transparent 33%,
-            #0002 33%,
-            #0002 66%,
-            transparent 66%),
-        linear-gradient(to top,
-            var(--theme-color-primary-light),
-            var(--theme-color-primary-dark));
+    background-image:
+        linear-gradient(to top, transparent, transparent 50%, #fff7 50%, #fff7),
+        linear-gradient(135deg, transparent, transparent 33%, #0002 33%, #0002 66%, transparent 66%),
+        linear-gradient(to top, var(--theme-color-primary-light), var(--theme-color-primary-dark));
 }
 
 progress[value]::-moz-progress-bar {
-    background-image: linear-gradient(to top,
-            transparent,
-            transparent 50%,
-            #fff7 50%,
-            #fff7),
-        linear-gradient(135deg,
-            transparent,
-            transparent 33%,
-            #0002 33%,
-            #0002 66%,
-            transparent 66%),
-        linear-gradient(to top,
-            var(--theme-color-primary-light),
-            var(--theme-color-primary-dark));
-    background-size: 100% 100%, 1.5rem 1rem, 100% 100%;
+    background-image:
+        linear-gradient(to top, transparent, transparent 50%, #fff7 50%, #fff7),
+        linear-gradient(135deg, transparent, transparent 33%, #0002 33%, #0002 66%, transparent 66%),
+        linear-gradient(to top, var(--theme-color-primary-light), var(--theme-color-primary-dark));
+    background-size:
+        100% 100%,
+        1.5rem 1rem,
+        100% 100%;
     border-radius: 0.5rem;
-    box-shadow: 0 0 .5rem .5rem #ff8e;
+    box-shadow: 0 0 0.5rem 0.5rem #ff8e;
+}
+
+/*
+ * Colors of the buttons (see `UiButton`) and the links, which depend on the background:
+ * `primary` on a neutral background (default), `secondary` on a primary background.
+ * Every rule that paints a primary background overrides these three variables.
+ * They are on `body`, not `:root`, because `Theme.apply()` puts the theme colors on `body`.
+ */
+body {
+    --theme-color-action: var(--theme-color-primary-5);
+    --theme-color-on-action: var(--theme-color-on-primary-5);
+    --theme-color-link: var(--theme-color-primary-3);
 }
 
 a,
 a:visited {
-    color: var(--theme-color-secondary-5);
+    color: var(--theme-color-link);
 }

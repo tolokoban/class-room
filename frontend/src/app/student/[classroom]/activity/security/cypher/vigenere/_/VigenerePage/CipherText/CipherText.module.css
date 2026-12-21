@@ -27,6 +27,10 @@ div.cipherText {
     /* Colors of the groups (step 1). */
     &[data-color="0"] {
       background: var(--theme-color-primary-7);
+      /* Primary background: secondary buttons and links. */
+      --theme-color-action: var(--theme-color-secondary-5);
+      --theme-color-on-action: var(--theme-color-on-secondary-5);
+      --theme-color-link: var(--theme-color-secondary-3);
       color: var(--theme-color-on-primary-7);
     }
     &[data-color="1"] {
@@ -39,6 +43,10 @@ div.cipherText {
     }
     &[data-color="3"] {
       background: var(--theme-color-primary-4);
+      /* Primary background: secondary buttons and links. */
+      --theme-color-action: var(--theme-color-secondary-5);
+      --theme-color-on-action: var(--theme-color-on-secondary-5);
+      --theme-color-link: var(--theme-color-secondary-7);
       color: var(--theme-color-on-primary-4);
     }
     &[data-color="4"] {
@@ -72,6 +80,10 @@ div.cipherText {
     /* Letters of the stream whose key letter has the focus (step 3). */
     &[data-stream="true"] {
       background: var(--theme-color-primary-7);
+      /* Primary background: secondary buttons and links. */
+      --theme-color-action: var(--theme-color-secondary-5);
+      --theme-color-on-action: var(--theme-color-on-secondary-5);
+      --theme-color-link: var(--theme-color-secondary-3);
       color: var(--theme-color-on-primary-7);
 
       &[data-decoded="true"] {

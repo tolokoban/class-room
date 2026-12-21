@@ -3,10 +3,11 @@ import {
   IconPlay,
   IconStop,
   Theme,
-  ViewButton,
   ViewFloatingButton,
   ViewTooltip,
 } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useBroadcastButton } from "./hooks";
 import { useTranslation } from "./translation";
@@ -43,9 +44,9 @@ export function BroadcastButton({ className, presentationId }: BroadcastButtonPr
       </ViewTooltip>
       {broadcast.rooms.map((room) => (
         <ViewTooltip key={room.id} content={tr.open}>
-          <ViewButton variant="text" icon={IconExternalLink} onClick={() => broadcast.open(room)}>
+          <UiButton variant="text" icon={IconExternalLink} onClick={() => broadcast.open(room)}>
             {room.name}
-          </ViewButton>
+          </UiButton>
         </ViewTooltip>
       ))}
       {broadcast.dialog}

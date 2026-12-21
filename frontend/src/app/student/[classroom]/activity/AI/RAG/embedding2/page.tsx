@@ -1,4 +1,4 @@
-import { ViewButton } from "@tolokoban/ui";
+import { UiButton } from "@/components/UiButton";
 
 import { LoadingOverlay } from "../_/LoadingOverlay";
 import { VectorsView } from "../_/VectorsView";
@@ -14,9 +14,7 @@ export default function Page() {
     <div className={Styles.page}>
       <header>
         <h1>{tr.title}</h1>
-        <ViewButton color="primary-7" onClick={showFablesList}>
-          {tr.showList}
-        </ViewButton>
+        <UiButton onClick={showFablesList}>{tr.showList}</UiButton>
       </header>
       <div className={Styles.columns}>
         <section className={Styles.search}>
@@ -33,9 +31,9 @@ export default function Page() {
               onChange={(event) => form.setInput(event.target.value)}
               onKeyDown={form.handleKeyDown}
             />
-            <ViewButton color="secondary-5" enabled={ready && !busy} onClick={form.handleSearch}>
+            <UiButton enabled={ready && !busy} onClick={form.handleSearch}>
               {tr.search}
-            </ViewButton>
+            </UiButton>
           </div>
           {embedder.status === "error" && (
             <p className={Styles.error}>{tr.error$(embedder.message)}</p>

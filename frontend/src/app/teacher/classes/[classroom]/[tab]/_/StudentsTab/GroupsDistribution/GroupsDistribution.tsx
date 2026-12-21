@@ -1,4 +1,6 @@
-import { IconRandom, Theme, ViewButton, ViewInputNumber } from "@tolokoban/ui";
+import { IconRandom, Theme, ViewInputNumber } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useGroupsDistribution } from "./hooks";
 import { useTranslation } from "./translation";
@@ -33,13 +35,13 @@ export function GroupsDistribution({ className, classroom }: GroupsDistributionP
             onChange={distribution.setSize}
             onEnterKeyPressed={distribution.distribute}
           />
-          <ViewButton
+          <UiButton
             icon={IconRandom}
             enabled={distribution.hasStudents}
             onClick={distribution.distribute}
           >
             {tr.shuffle}
-          </ViewButton>
+          </UiButton>
         </div>
         {!distribution.hasStudents && <em>{tr.empty}</em>}
         {distribution.hasStudents && distribution.groups.length === 0 && <em>{tr.noGroups}</em>}

@@ -13,6 +13,7 @@ import { FilesButton } from "./_/FilesButton";
 import { LogoutButton } from "./_/LogoutButton";
 import { TemporaryAccessButton } from "./_/TemporaryAccessButton";
 import { TemporaryAccessGuard } from "./_/TemporaryAccessGuard";
+import { useHelpKey } from "./hooks";
 import { makeGoto, useRouteContext, useRouteParamAsString } from "./routes";
 
 import Styles from "./layout.module.css";
@@ -23,7 +24,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const classroom = useRouteParamAsString("classroom");
   const route = useRouteContext()?.route;
   // The page of a temporary access, and the help, are displayed even if nobody is connected.
-  const isPublicPage = route === "/access/[access]" || route === "/help" || route === "/help/[page]";
+  useHelpKey();
+  const isPublicPage =
+    route === "/access/[access]" || route === "/help" || route === "/help/[page]";
 
   // An activity slide of a broadcast presentation (see `BroadcastStage`): no header.
   if (isEmbedded()) return <EmbeddedLayout>{children}</EmbeddedLayout>;

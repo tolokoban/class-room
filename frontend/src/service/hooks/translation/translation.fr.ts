@@ -392,13 +392,21 @@ const FR = {
   all81401: "Données invalides.",
   all81402: "Cette image n'existe pas.",
   all81403: "Vous n'êtes pas le propriétaire de cette image.",
-  all81404: "Cette image est utilisée par une diapositive.",
+  all81404: "Cette image est utilisée par une diapositive, ou par les styles.",
   all81405: "Erreur de base de données lors de la suppression de l'image.",
 
   // presentation/broadcast
   all81501: "Données invalides.",
   all81502: "Cette salle de classe n'existe pas.",
   all81503: "Aucune présentation n'est diffusée dans cette salle de classe.",
+
+  // presentation/duplicate
+  all81601: "Données invalides.",
+  all81602: "Cette présentation n'existe pas.",
+  all81603: "Vous n'êtes pas le propriétaire de cette présentation.",
+  all81604: "Ce répertoire contient déjà une présentation de ce nom.",
+  all81605: "Impossible de copier les images sur le serveur.",
+  all81606: "Erreur de base de données lors de la duplication de la présentation.",
 } satisfies Record<string, string>;
 
 export default FR;

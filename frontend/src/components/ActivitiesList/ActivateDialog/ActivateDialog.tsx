@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewDialog } from "@tolokoban/ui";
+import { Theme, ViewDialog } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useActivateDialog } from "./hooks";
 import { useTranslation } from "./translation";
@@ -47,12 +49,12 @@ export function ActivateDialog({
     >
       <p>{dialog.isCurrent ? tr.alreadyCurrent : tr.question}</p>
       <div className={Styles.links}>
-        <ViewButton variant="text" color="secondary-5" onClick={dialog.open}>
+        <UiButton variant="text" onClick={dialog.open}>
           {tr.open}
-        </ViewButton>
-        <ViewButton variant="text" color="secondary-5" onClick={dialog.results}>
+        </UiButton>
+        <UiButton variant="text" onClick={dialog.results}>
           {tr.results}
-        </ViewButton>
+        </UiButton>
       </div>
     </ViewDialog>
   );

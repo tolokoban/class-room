@@ -4,7 +4,9 @@ import { SlideStyle } from "@/components/ViewSlide";
 
 import { HeadingEditor } from "./HeadingEditor";
 import { useStylesEditor } from "./hooks";
+import { isPlaneListKey } from "./layers";
 import { PageEditor } from "./PageEditor";
+import { PlanesEditor } from "./PlanesEditor";
 import { StyleTree } from "./StyleTree";
 import { useTranslation } from "./translation";
 
@@ -14,6 +16,8 @@ const $ = Theme.classNames;
 
 export interface StylesEditorProps {
   className?: string;
+  /** The images pasted in the CSS of the page are added to the library of this presentation. */
+  presentationId: number;
   /** Styles of the whole presentation. */
   value: SlideStyle;
   /** All the tags of the slides, sorted: they are suggested for the rules of the layers. */
@@ -24,9 +28,16 @@ export interface StylesEditorProps {
 /**
  * Edition of the styles of the whole presentation: the tree of the styles on the left
  * (the default style, then the layers applied to the slides according to their tags),
- * and the details of the selected title, or the CSS of the page, on the right.
+ * and the details of the selected title, the CSS of the page or of a class, or the backgrounds
+ * or the overlays, on the right.
  */
-export function StylesEditor({ className, value, tags, onChange }: StylesEditorProps) {
+export function StylesEditor({
+  className,
+  presentationId,
+  value,
+  tags,
+  onChange,
+}: StylesEditorProps) {
   const tr = useTranslation();
   const editor = useStylesEditor(value, onChange, tr.default);
 
@@ -40,11 +51,21 @@ export function StylesEditor({ className, value, tags, onChange }: StylesEditorP
         onSelect={editor.select}
         onChange={onChange}
       />
-      {editor.selection.item === "page" ? (
-        <PageEditor
-          key={editor.selection.layer ?? ""}
+      {isPlaneListKey(editor.selection.item) ? (
+        <PlanesEditor
+          presentationId={presentationId}
           value={editor.edited}
+          listKey={editor.selection.item}
           caption={editor.caption}
+          onChange={editor.changeEdited}
+        />
+      ) : typeof editor.selection.item === "string" ? (
+        <PageEditor
+          key={`${editor.selection.layer ?? ""}|${editor.selection.item}`}
+          presentationId={presentationId}
+          value={editor.edited}
+          base={editor.base}
+          cssClass={editor.cssClass}
           onChange={editor.changeEdited}
         />
       ) : (

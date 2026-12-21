@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewTooltip } from "@tolokoban/ui";
+import { Theme, ViewTooltip } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "../../../translation";
 import type { StreamInfo } from "../../types";
@@ -55,9 +57,9 @@ export function StreamRow({
       <span>
         {tr.mostFrequent} <b>{stream.mostFrequent}</b>
       </span>
-      <ViewButton variant="text" onClick={() => showStream(index, stream)}>
+      <UiButton variant="text" onClick={() => showStream(index, stream)}>
         {tr.more}
-      </ViewButton>
+      </UiButton>
     </div>
   );
 }

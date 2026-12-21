@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "../translation";
 import { EncodedText } from "./EncodedText";
@@ -37,7 +39,7 @@ export function MonoalphabetPage({ className }: MonoalphabetPageProps) {
       <header>
         <h1>
           <div>{tr.title}</div>
-          <ViewButton onClick={reset}>{tr.reset}</ViewButton>
+          <UiButton onClick={reset}>{tr.reset}</UiButton>
         </h1>
       </header>
       <main>

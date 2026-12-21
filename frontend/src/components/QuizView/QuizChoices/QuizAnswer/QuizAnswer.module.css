@@ -13,7 +13,7 @@ div.quizAnswer {
   > div {
     a,
     a:visited {
-      color: var(--theme-color-secondary-3);
+      color: var(--theme-color-link);
     }
   }
 }

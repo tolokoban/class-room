@@ -1,11 +1,6 @@
 import React from "react";
 
-import { Notif } from "@/components/Notification";
-import { ApiError } from "@/service/calls/service";
-import { useApiErrorTranslator } from "@/service/hooks/apiError";
-import { useServicePresentationImageAdd } from "@/service/hooks/presentation";
-import { convertToWebp, createWebpPreview } from "@/utils/image";
-
+import { useImageUpload as useLibraryUpload } from "../hooks";
 import { useTranslation } from "./translation";
 
 export interface ImageInputOptions {
@@ -84,18 +79,10 @@ function useImageUpload(
   refText: React.RefObject<HTMLTextAreaElement | null>,
 ) {
   const tr = useTranslation();
-  const translateError = useApiErrorTranslator();
-  const imageAdd = useServicePresentationImageAdd(presentationId);
+  const addToLibrary = useLibraryUpload(presentationId);
   const upload = async (image: File, placeholder: string) => {
-    let markdown = "";
-    try {
-      const [webp, preview] = await Promise.all([convertToWebp(image), createWebpPreview(image)]);
-      const id = await imageAdd.mutate({ presentationId, image: webp, preview });
-      markdown = `![${getAltText(image.name)}](image:${id})`;
-    } catch (error) {
-      const reason = error instanceof ApiError ? ` ${translateError(error).message}` : "";
-      Notif.error(`${tr.failed$(image.name)}${reason}`);
-    }
+    const id = await addToLibrary(image);
+    const markdown = id === null ? "" : `![${getAltText(image.name)}](image:${id})`;
     placeholders.delete(placeholder);
     keepCursor(refText.current, placeholder, markdown);
     onChange(slideKey, (value) => value.replace(placeholder, () => markdown));

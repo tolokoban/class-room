@@ -1,4 +1,6 @@
-import { Theme, ViewButton, ViewDialog } from "@tolokoban/ui";
+import { Theme, ViewDialog } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useTranslation } from "./translation";
 
@@ -26,13 +28,9 @@ export function RestartDialog({
       title={tr.title}
       buttonCancel={{ children: tr.cancel, onClick: onCancel }}
     >
-      <ViewButton color="primary-5" onClick={onRandomGame}>
-        {tr.randomGame}
-      </ViewButton>
+      <UiButton onClick={onRandomGame}>{tr.randomGame}</UiButton>
       <p>{tr.randomGameHint}</p>
-      <ViewButton color="primary-5" onClick={onNewGame}>
-        {tr.newGame}
-      </ViewButton>
+      <UiButton onClick={onNewGame}>{tr.newGame}</UiButton>
       <p>{tr.newGameHint}</p>
     </ViewDialog>
   );

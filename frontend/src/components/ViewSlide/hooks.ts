@@ -11,9 +11,12 @@ import {
   type SlideFile,
   type SlideSource,
 } from "./deck";
+import { type SlidePlane } from "./planes";
 import {
   getNumberings,
+  isSlideCentered,
   type Numbering,
+  resolveCssImageUrls,
   resolveSlideStyle,
   type SlideStyle,
   slideStyleToCss,
@@ -69,6 +72,7 @@ export function useViewSlide(
     [customResolveUrl, base],
   );
   const scope = React.useId();
+  const resolvedStyle = resolveSlideStyle(slideStyle, tags ?? NO_TAGS);
   return {
     tr,
     slide,
@@ -83,16 +87,27 @@ export function useViewSlide(
       : undefined,
     /** Value of the attribute `data-slide-scope` of the root element. */
     scope,
-    styles: joinStyles(
-      slideStyleToCss(resolveSlideStyle(slideStyle, tags ?? NO_TAGS), scope),
-      slide ? scopeStyles(slide.styles, scope) : undefined,
+    styles: resolveStylesUrls(
+      joinStyles(
+        slideStyleToCss(resolvedStyle, scope),
+        slide ? scopeStyles(slide.styles, scope) : undefined,
+      ),
+      customResolveUrl,
     ),
     resolveUrl: handleResolveUrl,
+    /** `false` if the content must not be centered vertically (see `HeadingsStyle.centered`). */
+    centered: isSlideCentered(resolvedStyle),
+    /** The backgrounds and the overlays of the styles of the slide. */
+    planes: {
+      backgrounds: resolvedStyle?.backgrounds ?? NO_PLANES,
+      overlays: resolvedStyle?.overlays ?? NO_PLANES,
+    },
   };
 }
 
 const NO_CONTENTS: string[] = [];
 const NO_TAGS: string[] = [];
+const NO_PLANES: SlidePlane[] = [];
 
 /**
  * Decks without any file to load, already parsed, with the numberings of their titles
@@ -179,6 +194,14 @@ function scopeStyles(styles: string[], scope: string): string | undefined {
 function joinStyles(...styles: Array<string | undefined>): string | undefined {
   const defined = styles.filter((style) => style !== undefined);
   return defined.length > 0 ? defined.join("\n") : undefined;
+}
+
+/** @returns The CSS with the real URLs of the images `url(image:12)`, or `undefined` if none. */
+function resolveStylesUrls(
+  styles: string | undefined,
+  resolve: ((url: string) => string | undefined) | undefined,
+): string | undefined {
+  return styles === undefined ? undefined : resolveCssImageUrls(styles, resolve);
 }
 
 async function loadText(url: string): Promise<string> {

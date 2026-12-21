@@ -112,6 +112,36 @@ export async function presentationDelete(input: PresentationDeleteInput): Promis
   });
 }
 
+export interface PresentationDuplicateInput {
+  presentationId: number;
+  /** No other presentation of the same folder can have this name. */
+  name: string;
+  /** `false` to copy only the images and the styles (with their tags), without any slide. */
+  slides: boolean;
+}
+
+/**
+ * Duplicate a presentation in the same folder (see `presentation/duplicate`).
+ * @returns The ID of the copy.
+ */
+export async function presentationDuplicate(input: PresentationDuplicateInput): Promise<number> {
+  const result = await api("presentation/duplicate", input);
+  throwIfError(result, {
+    [ApiError.PRESENTATION_DUPLICATE_INVALID_INPUT]: "Invalid input.",
+    [ApiError.PRESENTATION_DUPLICATE_NOT_FOUND]: "This presentation does not exist.",
+    [ApiError.PRESENTATION_DUPLICATE_FORBIDDEN]: "You are not the owner of this presentation.",
+    [ApiError.PRESENTATION_DUPLICATE_NAME_USED]:
+      "There is already a presentation with this name in this folder.",
+    [ApiError.PRESENTATION_DUPLICATE_STORAGE_ERROR]: "Unable to copy the images on the server.",
+    [ApiError.PRESENTATION_DUPLICATE_DATABASE_ERROR]:
+      "Database error while duplicating the presentation.",
+  });
+  if (!isType(result, { presentationId: "number" })) {
+    throw new ApiErrorTypeAssertion('Invalid response for "presentation/duplicate"');
+  }
+  return result.presentationId;
+}
+
 export interface PresentationFolderAddInput {
   /** `null` for a root folder. */
   parent: number | null;
@@ -443,7 +473,7 @@ export async function presentationImageDelete(input: PresentationImageDeleteInpu
     [ApiError.PRESENTATION_IMAGE_DELETE_INVALID_INPUT]: "Invalid input.",
     [ApiError.PRESENTATION_IMAGE_DELETE_NOT_FOUND]: "This image does not exist.",
     [ApiError.PRESENTATION_IMAGE_DELETE_FORBIDDEN]: "You are not the owner of this image.",
-    [ApiError.PRESENTATION_IMAGE_DELETE_USED]: "This image is used by a slide.",
+    [ApiError.PRESENTATION_IMAGE_DELETE_USED]: "This image is used by a slide, or by the styles.",
     [ApiError.PRESENTATION_IMAGE_DELETE_DATABASE_ERROR]: "Database error while deleting the image.",
   });
 }

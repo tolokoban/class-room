@@ -1,7 +1,8 @@
-import { IconExport, Theme, ViewButton } from "@tolokoban/ui";
+import { IconExport, Theme } from "@tolokoban/ui";
 
 import { FileIcon } from "@/components/FileIcon";
 import { useHumanSize } from "@/components/HumanSize";
+import { UiButton } from "@/components/UiButton";
 import { ClassroomReader } from "@/service/calls/file";
 import { TreeFolder, TreeIndex } from "@/utils/library";
 
@@ -41,14 +42,14 @@ export function FolderPanel({ className, index, folder, reader }: FolderPanelPro
         )}
       </div>
       <footer>
-        <ViewButton
+        <UiButton
           icon={IconExport}
           enabled={zip.count > 0 && !zip.pending}
           waiting={zip.pending}
           onClick={zip.download}
         >
           {tr.download}
-        </ViewButton>
+        </UiButton>
       </footer>
     </section>
   );

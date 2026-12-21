@@ -6,7 +6,9 @@ import {
   getHeadingCss,
   getNumberings,
   getStyleLayerKey,
+  isSlideCentered,
   matchStyleRules,
+  resolveCssImageUrls,
   resolveSlideStyle,
   sanitizePageCss,
   sanitizeSlideStyle,
@@ -141,6 +143,30 @@ describe("layers of styles", () => {
   });
 });
 
+describe("vertical centering", () => {
+  it("should keep only a boolean", () => {
+    expect(sanitizeSlideStyle({ centered: false })).toEqual({ centered: false });
+    expect(sanitizeSlideStyle({ centered: "no" })).toEqual({});
+    expect(sanitizeSlideStyle({ layers: [{ rules: ["+A"], centered: true }] }).layers).toEqual([
+      { rules: ["+A"], centered: true },
+    ]);
+  });
+
+  it("should be centered by default, and inherit it in the layers", () => {
+    const style = {
+      centered: false,
+      layers: [
+        { rules: ["+A"], centered: true },
+        { rules: ["+B"], headings: { h1: { bold: false } } },
+      ],
+    };
+    expect(isSlideCentered(undefined)).toBe(true);
+    expect(isSlideCentered(resolveSlideStyle(style, []))).toBe(false);
+    expect(isSlideCentered(resolveSlideStyle(style, ["A"]))).toBe(true);
+    expect(isSlideCentered(resolveSlideStyle(style, ["B"]))).toBe(false);
+  });
+});
+
 describe("CSS of the page", () => {
   it("should keep the CSS of the page in the default style and in the layers", () => {
     expect(
@@ -169,5 +195,78 @@ describe("CSS of the page", () => {
     expect(slideStyleToCss({ page: "color: red;" }, "S")).toBe(
       'div[data-slide-scope="S"][data-slide-scope] {\ncolor: red;\n}',
     );
+  });
+});
+
+describe("CSS classes", () => {
+  it("should keep the valid classes, without duplicates", () => {
+    expect(
+      sanitizeSlideStyle({
+        classes: [
+          { name: "jaune", css: " color: yellow " },
+          { name: ".bad", css: "color: red" },
+          { name: "jaune", css: "color: blue" },
+          { name: "vide" },
+          "nope",
+        ],
+        layers: [{ rules: ["+A"], classes: [{ name: "1a", css: "" }] }],
+      }),
+    ).toEqual({
+      classes: [
+        { name: "jaune", css: "color: yellow" },
+        { name: "vide", css: "" },
+      ],
+      layers: [{ rules: ["+A"] }],
+    });
+  });
+
+  it("should append the classes of the matching layers to the default ones", () => {
+    const style = {
+      classes: [{ name: "a", css: "color: red" }],
+      layers: [{ rules: ["+A"], classes: [{ name: "a", css: "color: blue" }] }],
+    };
+    expect(resolveSlideStyle(style, ["A"])?.classes).toEqual([
+      { name: "a", css: "color: red" },
+      { name: "a", css: "color: blue" },
+    ]);
+  });
+
+  it("should scope the classes to the slide, like the pragma @class", () => {
+    expect(
+      slideStyleToCss(
+        {
+          classes: [
+            { name: "jaune", css: "color: yellow;" },
+            { name: "vide", css: "" },
+          ],
+        },
+        "S",
+      ),
+    ).toBe('[data-slide-scope="S"] .jaune {\ncolor: yellow;\n}');
+  });
+});
+
+describe("resolveCssImageUrls", () => {
+  const resolve = (url: string) => (url === "image:12" ? "https://x.org/img?id=12" : undefined);
+
+  it("should replace the URLs of the images, with or without quotes", () => {
+    expect(
+      resolveCssImageUrls(
+        "background: url(image:12) center, url( 'image:12' ); background-image: url(\"image:12\")",
+        resolve,
+      ),
+    ).toBe(
+      'background: url("https://x.org/img?id=12") center, url("https://x.org/img?id=12"); background-image: url("https://x.org/img?id=12")',
+    );
+  });
+
+  it("should keep the URLs that are not resolved", () => {
+    expect(resolveCssImageUrls("background: url(image:7), url(a.png)", resolve)).toBe(
+      "background: url(image:7), url(a.png)",
+    );
+  });
+
+  it("should never close the element <style>", () => {
+    expect(resolveCssImageUrls("background: url(image:1)", () => "</style>")).not.toContain("<");
   });
 });

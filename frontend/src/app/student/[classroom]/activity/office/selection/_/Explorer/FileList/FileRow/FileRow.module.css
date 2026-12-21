@@ -33,12 +33,20 @@ div.fileRow {
 
   [data-interactive="true"] > &:hover {
     background: var(--theme-color-primary-9);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-3);
     color: var(--theme-color-on-primary-9);
   }
 
   &[data-selected="true"],
   [data-interactive="true"] > &[data-selected="true"]:hover {
     background: var(--theme-color-primary-7);
+    /* Primary background: secondary buttons and links. */
+    --theme-color-action: var(--theme-color-secondary-5);
+    --theme-color-on-action: var(--theme-color-on-secondary-5);
+    --theme-color-link: var(--theme-color-secondary-3);
     color: var(--theme-color-on-primary-7);
     border-color: var(--theme-color-primary-5);
   }

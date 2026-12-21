@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { SlideStyle } from "@/components/ViewSlide";
+import { HeadingsStyle, SlideStyle } from "@/components/ViewSlide";
 
 import { addLayer, changeLayerStyle, moveLayer, removeLayer } from "./layers";
 
@@ -66,6 +66,15 @@ describe("layers", () => {
     ).toEqual({ ...style, headings: { h1: { bold: true } } });
     expect(changeLayerStyle(style, "+A", ({ page: _page, ...rest }) => rest).layers).toEqual([
       { rules: ["+A"] },
+    ]);
+  });
+
+  it("should keep the vertical centering of the default style and of the layers", () => {
+    const style: SlideStyle = { layers: [{ rules: ["+A"] }] };
+    const uncenter = (content: HeadingsStyle) => ({ ...content, centered: false });
+    expect(changeLayerStyle(style, null, uncenter)).toEqual({ ...style, centered: false });
+    expect(changeLayerStyle(style, "+A", uncenter).layers).toEqual([
+      { rules: ["+A"], centered: false },
     ]);
   });
 });

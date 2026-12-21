@@ -1,0 +1,39 @@
+div.fillFields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1em;
+
+  > label,
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+  }
+
+  > label > input {
+    width: 3em;
+    height: 2em;
+    padding: 0;
+    border: 1px solid var(--theme-color-neutral-5);
+    border-radius: 0.25em;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* The opacity: the label above, the slider and its value side by side. */
+  > div {
+    display: grid;
+    grid-template-columns: 8em auto;
+    align-items: center;
+    column-gap: 0.5em;
+
+    > label {
+      grid-column: 1 / -1;
+    }
+
+    > input {
+      accent-color: var(--theme-color-primary-5);
+    }
+  }
+}

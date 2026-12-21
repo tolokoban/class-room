@@ -1,11 +1,12 @@
 import { useLangValue } from "@tolokoban/react-state";
-import { Theme, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { Theme, ViewSpinner } from "@tolokoban/ui";
 
 import { Explorer } from "../../../_/Explorer/index";
 import { useTranslation as useSelectionTranslation } from "../../../_/translation";
 import { AllDone } from "./AllDone";
 import { useExercisePage } from "./hooks";
 import { useTranslation } from "./translation";
+import { UiButton } from "@/components/UiButton";
 import { MultiLang } from "@/utils/multilang";
 
 import Styles from "./ExercisePage.module.css";
@@ -41,9 +42,7 @@ export function ExercisePage({ className, exercises, checkMinClicks }: ExerciseP
         </span>
         <h2>{MultiLang.get(page.exercise.title, lang)}</h2>
         <div>{tr.clicks$(`${page.attempt.clicks}`)}</div>
-        <ViewButton color="secondary-5" onClick={page.handleRestart}>
-          {tr.restart}
-        </ViewButton>
+        <UiButton onClick={page.handleRestart}>{tr.restart}</UiButton>
       </header>
       <p>{tr.goal}</p>
       <main>

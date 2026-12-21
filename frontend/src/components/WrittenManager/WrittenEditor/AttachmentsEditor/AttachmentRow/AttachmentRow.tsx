@@ -1,8 +1,9 @@
-import { IconLink, Theme, ViewButton } from "@tolokoban/ui";
+import { IconLink, Theme } from "@tolokoban/ui";
 
 import { FileExtension } from "@/components/FileExtension";
 import { HumanSize } from "@/components/HumanSize";
 import { UiActionDelete } from "@/components/UiActionDelete";
+import { UiButton } from "@/components/UiButton";
 import { getWrittenAttachmentUrl, WrittenAttachment } from "@/service/calls/written";
 
 import { useAttachmentRow } from "./hooks";
@@ -32,9 +33,9 @@ export function AttachmentRow({ className, attachment }: AttachmentRowProps) {
       </a>
       <HumanSize bytes={attachment.size} />
       <span title={tr.copyLinkHint}>
-        <ViewButton variant="text" icon={IconLink} onClick={row.copyLink}>
+        <UiButton variant="text" icon={IconLink} onClick={row.copyLink}>
           {tr.copyLink}
-        </ViewButton>
+        </UiButton>
       </span>
       <UiActionDelete
         confirm={tr.deleteConfirm$(attachment.name)}

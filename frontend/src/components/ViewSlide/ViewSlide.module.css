@@ -1,125 +1,150 @@
+/*
+ * The slide is a size container: the units `cqw`, `cqh`, `cqmin`… are relative to its size,
+ * even in the CSS of the page of the styles, which is applied to `div.slide` (an element can't
+ * be the container of its own units). Never `vw` or `vh`: the previews are smaller than the screen.
+ */
 div.viewSlide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+
+  /*
+     * The element of the background, whose attribute `data-slide-scope` scopes the styles.
+     * `:where()` adds no specificity: the selectors stay as specific as `div.viewSlide …`, so the
+     * rules of the styles (`div[data-slide-scope=…][data-slide-scope]`, see `slideStyleToCss()`)
+     * and of `@class` override them.
+     */
+  > :where(div.slide) {
     position: relative;
     width: 100%;
     height: 100%;
     overflow: hidden;
-    /* The font size of the content is relative to the size of the slide (unit `cqmin`). */
-    container-type: size;
     background: var(--theme-color-neutral-9);
     color: var(--theme-color-on-neutral-9);
+    /*
+         * The font size only depends on the size of the slide, never on its content: 4.725% of its
+         * smallest side (90% of 1.75 × 3vmin in fullscreen). The titles, the deck style, the CSS
+         * of the page and the classes are relative to it (`em`).
+         */
+    font-size: 4cqmin;
 
     /*
-   * The font size only depends on the size of the slide, never on its content: 4.725% of its
-   * smallest side (90% of 1.75 × 3vmin in fullscreen). The titles, the deck style and
-   * the classes are relative to it (`em`). If the content is too big, it scrolls.
-   */
-    >div {
-        font-size: 4cqmin;
-        box-sizing: border-box;
-        height: 100%;
-        padding: 1em 2em;
-        overflow: auto;
+     * The content. If it is too big, it scrolls. It is positioned to be above the backgrounds
+     * of the style, and under its overlays (see `SlidePlanes`).
+     */
+    > div {
+      position: relative;
+      box-sizing: border-box;
+      height: 100%;
+      padding: 1em 2em;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5em;
+
+      /*
+         * The header (breadcrumb and first titles, see `SlideHeader`) stays at the top,
+         * and the rest of the content is centered in the remaining space
+         * (unless the style disables it, see `HeadingsStyle.centered`).
+         */
+      > div.body {
+        flex: 1 0 auto;
         display: flex;
         flex-direction: column;
-        gap: 0.5em;
 
-        /*
-     * The header (breadcrumb and first titles, see `SlideHeader`) stays at the top,
-     * and the rest of the content is centered in the remaining space.
-     */
-        >div.body {
-            flex: 1 0 auto;
-            display: flex;
-            flex-direction: column;
-            justify-content: safe center;
+        &.centered {
+          justify-content: safe center;
         }
+      }
 
-        h1 {
-            font-size: 2.2em;
-            margin: 0.25em 0;
-        }
+      h1 {
+        font-size: 2.2em;
+        margin: 0.25em 0;
+      }
 
-        h2 {
-            font-size: 1.6em;
-            margin: 0.25em 0;
-        }
+      h2 {
+        font-size: 1.6em;
+        margin: 0.25em 0;
+      }
 
-        /* Keep the titles in sync with `DEFAULT_HEADING_STYLES` (see `style.ts`). */
-        h3 {
-            font-size: 1.2em;
-            margin: 0.5em 0 0.25em;
-        }
+      /* Keep the titles in sync with `DEFAULT_HEADING_STYLES` (see `style.ts`). */
+      h3 {
+        font-size: 1.2em;
+        margin: 0.5em 0 0.25em;
+      }
 
-        h4 {
-            font-size: 1em;
-            margin: 0.5em 0 0.25em;
-        }
+      h4 {
+        font-size: 1em;
+        margin: 0.5em 0 0.25em;
+      }
 
-        h5 {
-            font-size: 0.9em;
-            margin: 0.5em 0 0.25em;
-        }
+      h5 {
+        font-size: 0.9em;
+        margin: 0.5em 0 0.25em;
+      }
 
-        p,
-        ul,
-        ol,
-        blockquote,
-        pre {
-            margin: 0.5em 0;
-        }
+      p,
+      ul,
+      ol,
+      blockquote,
+      pre {
+        margin: 0.5em 0;
+      }
 
-        /* No italic: another font tells the quotes apart. */
-        blockquote {
-            padding: 0.25em 1em;
-            border-left: 0.25em solid var(--theme-color-primary-5);
-            font-family: Georgia, "Times New Roman", serif;
-        }
+      /* No italic: another font tells the quotes apart. */
+      blockquote {
+        padding: 0.25em 1em;
+        border-left: 0.25em solid var(--theme-color-primary-5);
+        font-family: Georgia, "Times New Roman", serif;
+      }
 
-        /*
-     * Only the titles can be in italic: the emphasis (`_word_`) stays straight,
-     * and is highlighted as if with a fluorescent marker.
-     */
-        em,
-        i {
-            padding: 0 0.125em;
-            border-radius: 0.125em;
-            background: color-mix(in srgb, var(--theme-color-highlight) 85%, transparent);
-            color: var(--theme-color-on-highlight);
-            font-style: normal;
-            box-decoration-break: clone;
-        }
+      /*
+         * Only the titles can be in italic: the emphasis (`_word_`) stays straight,
+         * and is highlighted as if with a fluorescent marker.
+         */
+      em,
+      i {
+        padding: 0 0.125em;
+        border-radius: 0.125em;
+        background: color-mix(in srgb, var(--theme-color-highlight) 85%, transparent);
+        color: var(--theme-color-on-highlight);
+        font-style: normal;
+        box-decoration-break: clone;
+      }
 
-        :is(h1, h2, h3, h4, h5, h6) :is(em, i) {
-            padding: 0;
-            background: none;
-            color: inherit;
-            font-style: italic;
-        }
+      :is(h1, h2, h3, h4, h5, h6) :is(em, i) {
+        padding: 0;
+        background: none;
+        color: inherit;
+        font-style: italic;
+      }
 
-        code {
-            padding: 0 0.25em;
-            border-radius: 0.25em;
-            background: color-mix(in srgb, var(--theme-color-neutral-5) 25%, transparent);
-        }
+      code {
+        padding: 0 0.25em;
+        border-radius: 0.25em;
+        background: color-mix(in srgb, var(--theme-color-neutral-5) 25%, transparent);
+      }
 
-        pre>code {
-            display: block;
-            padding: 0.5em 1em;
-        }
+      pre > code {
+        display: block;
+        padding: 0.5em 1em;
+      }
 
-        hr {
-            margin: 1em 0;
-            border: none;
-            border-top: 1px solid currentColor;
-            opacity: 0.4;
-        }
+      hr {
+        margin: 1em 0;
+        border: none;
+        border-top: 1px solid currentColor;
+        opacity: 0.4;
+      }
 
-        img {
-            max-width: 100%;
-        }
+      img {
+        max-width: 100%;
+      }
     }
+  }
 }
 
 .error {
-    color: var(--theme-color-error);
+  color: var(--theme-color-error);
 }

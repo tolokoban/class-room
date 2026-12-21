@@ -10,6 +10,7 @@ const IT: typeof FR = {
   create: "Crea",
   edit: "Modifica",
   rename: "Rinomina",
+  duplicate: "Duplica",
   renamePresentation: "Rinomina la presentazione",
   delete: "Elimina",
   deleteConfirm: "Eliminare definitivamente la presentazione «$1» e tutte le sue diapositive?",

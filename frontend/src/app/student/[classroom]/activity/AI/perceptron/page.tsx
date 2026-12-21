@@ -1,4 +1,6 @@
-import { ViewButton, ViewFloatingButton, ViewSwitch } from "@tolokoban/ui";
+import { ViewFloatingButton, ViewSwitch } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { Guess } from "./_/Guess";
 import { Header } from "./_/Header";
@@ -38,9 +40,7 @@ export default function Page() {
               {tr.webcam}
             </ViewSwitch>
             {!webcam && <ViewFloatingButton icon={IconEraser} onClick={handleErase} />}
-            <ViewButton color="primary-5" onClick={handleRecognize}>
-              {tr.recognize}
-            </ViewButton>
+            <UiButton onClick={handleRecognize}>{tr.recognize}</UiButton>
           </footer>
         </div>
         <section>
@@ -53,9 +53,7 @@ export default function Page() {
           )}
           {!pretrained && (
             <footer>
-              <ViewButton color="secondary-5" onClick={handleUsePretrained}>
-                {tr.pretrained}
-              </ViewButton>
+              <UiButton onClick={handleUsePretrained}>{tr.pretrained}</UiButton>
             </footer>
           )}
         </section>

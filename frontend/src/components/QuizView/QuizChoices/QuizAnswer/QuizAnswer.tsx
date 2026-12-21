@@ -1,7 +1,8 @@
 import React from "react";
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
 
 import { Md } from "@/components/Md";
+import { UiButton } from "@/components/UiButton";
 import { QuizChoice } from "../QuizChoice";
 import { useTranslation } from "./translation";
 
@@ -23,9 +24,7 @@ export function QuizAnswer({ className, choice, answer, onBack }: QuizAnswerProp
     <div className={$.join(className, Styles.quizAnswer)}>
       <QuizChoice choice={choice} />
       <div>{typeof answer === "string" ? <Md value={answer} /> : answer}</div>
-      <ViewButton color="secondary-5" onClick={onBack}>
-        {tr.back}
-      </ViewButton>
+      <UiButton onClick={onBack}>{tr.back}</UiButton>
     </div>
   );
 }

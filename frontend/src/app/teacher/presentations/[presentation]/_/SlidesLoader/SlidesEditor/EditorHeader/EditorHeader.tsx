@@ -1,8 +1,9 @@
-import { IconBack, Theme, ViewButton } from "@tolokoban/ui";
+import { IconBack, Theme } from "@tolokoban/ui";
 
 import type { HelpPageId } from "@/app/help/_/pages";
 import { makeGoto } from "@/app/routes";
 import { HelpButton } from "@/components/HelpButton";
+import { UiButton } from "@/components/UiButton";
 
 import { SaveState } from "../saver";
 import { BroadcastButton } from "./BroadcastButton";
@@ -43,16 +44,16 @@ export function EditorHeader({
   return (
     <header className={$.join(className, Styles.editorHeader)}>
       <HelpButton page={helpPage} />
-      <ViewButton variant="text" icon={IconBack} onClick={makeGoto("/teacher/presentations")}>
+      <UiButton variant="text" icon={IconBack} onClick={makeGoto("/teacher/presentations")}>
         {tr.back}
-      </ViewButton>
+      </UiButton>
       <h1>{name}</h1>
       <div data-state={saveState} role="status">
         {tr[saveState]}
       </div>
       <BroadcastButton presentationId={presentationId} />
-      {saveState === "error" && <ViewButton onClick={onRetry}>{tr.retry}</ViewButton>}
-      {saveState === "conflict" && <ViewButton onClick={onReload}>{tr.reload}</ViewButton>}
+      {saveState === "error" && <UiButton onClick={onRetry}>{tr.retry}</UiButton>}
+      {saveState === "conflict" && <UiButton onClick={onReload}>{tr.reload}</UiButton>}
     </header>
   );
 }

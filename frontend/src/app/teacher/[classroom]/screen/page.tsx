@@ -1,8 +1,9 @@
-import { IconRefresh, IconShare, IconStop, ViewButton, ViewSpinner } from "@tolokoban/ui";
+import { IconRefresh, IconShare, IconStop, ViewSpinner } from "@tolokoban/ui";
 
 import { useRouteParamAsString } from "@/app/routes";
 import { ScreenVideo } from "@/components/ScreenVideo";
 import { TeacherOnly } from "@/components/TeacherOnly";
+import { UiButton } from "@/components/UiButton";
 import { isTeacher, State } from "@/state";
 
 import { useScreenControl } from "./hooks";
@@ -39,22 +40,18 @@ export default function Page() {
         <footer>
           <span>{tr.hint}</span>
           {control.status === "idle" && (
-            <ViewButton icon={IconShare} onClick={() => void control.start()}>
+            <UiButton icon={IconShare} onClick={() => void control.start()}>
               {tr.start}
-            </ViewButton>
+            </UiButton>
           )}
           {control.status === "sharing" && (
             <>
-              <ViewButton
-                color="secondary-5"
-                icon={IconRefresh}
-                onClick={() => void control.change()}
-              >
+              <UiButton icon={IconRefresh} onClick={() => void control.change()}>
                 {tr.change}
-              </ViewButton>
-              <ViewButton color="error" icon={IconStop} onClick={control.stop}>
+              </UiButton>
+              <UiButton color="error" icon={IconStop} onClick={control.stop}>
                 {tr.stop}
-              </ViewButton>
+              </UiButton>
             </>
           )}
         </footer>

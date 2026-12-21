@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { useActivateButton } from "./hooks";
 import { useTranslation } from "./translation";
@@ -19,8 +21,8 @@ export function ActivateButton({ className, activity }: ActivateButtonProps) {
   if (state.isCurrent) return <strong className={$.join(className)}>{tr.current}</strong>;
 
   return (
-    <ViewButton className={$.join(className)} waiting={state.isPending} onClick={state.activate}>
+    <UiButton className={$.join(className)} waiting={state.isPending} onClick={state.activate}>
       {tr.activate}
-    </ViewButton>
+    </UiButton>
   );
 }

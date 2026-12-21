@@ -135,25 +135,3 @@ function parsePresentationSlides($slides)
     return $result;
 }
 
-/**
- * Replace the rows of table `presentation_slide`. Call it inside a transaction.
- */
-function replacePresentationSlides(int $presentation, array $slides): void
-{
-    global $DB;
-
-    $table = $DB->table("presentation_slide");
-    $DB->query("DELETE FROM `$table` WHERE `presentation` = ?", $presentation);
-    foreach ($slides as $position => $slide) {
-        $DB->query(
-            "INSERT INTO `$table` (`presentation`, `position`, `markdown`, `activity`, `enabled`, `tags`)
-             VALUES (?, ?, ?, ?, ?, ?)",
-            $presentation,
-            $position,
-            $slide["markdown"],
-            $slide["activity"],
-            $slide["enabled"] ? 1 : 0,
-            encodePresentationSlideTags($slide["tags"])
-        );
-    }
-}

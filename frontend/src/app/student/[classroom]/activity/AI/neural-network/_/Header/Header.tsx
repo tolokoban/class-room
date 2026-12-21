@@ -1,4 +1,6 @@
-import { Theme, ViewButton } from "@tolokoban/ui";
+import { Theme } from "@tolokoban/ui";
+
+import { UiButton } from "@/components/UiButton";
 
 import { formatBinary, ICONS } from "../icons";
 import type { Item } from "../model";
@@ -35,9 +37,7 @@ export function Header({ className, array, trainings, onItemClick, onRestart }: 
         ))}
       </div>
       <strong>{tr.trainings$(`${trainings}`)}</strong>
-      <ViewButton color="secondary-5" onClick={onRestart}>
-        {tr.restart}
-      </ViewButton>
+      <UiButton onClick={onRestart}>{tr.restart}</UiButton>
     </header>
   );
 }

@@ -111,11 +111,15 @@ titres `###` dans les boîtes jaunes).
 - Elles ne s'appliquent qu'à l'intérieur des diapositives : elles ne peuvent pas changer le
   reste de l'application.
 - Pour une règle courte, une seule ligne suffit : `@class .rouge { color: red }`.
+- Pour les tailles, utilisez `em`, ou `cqw`, `cqh`, `cqmin` (des pourcentages de la taille de
+  la diapositive), mais **jamais** `vw` ni `vh` : ils dépendent de l'écran, et seraient faux
+  dans les aperçus (voir [les unités](#/help/presentation-styles)).
 - Attention aux accolades : une accolade dans un texte ou un commentaire CSS fausse le compte.
   Une `@class` qui n'est pas fermée avale la fin de la diapositive.
 
 Pour changer l'apparence de **toutes** les diapositives (ou de toutes celles qui ont une
-étiquette), utilisez plutôt les [styles](#/help/presentation-styles).
+étiquette), utilisez plutôt les [styles](#/help/presentation-styles). Leur rubrique **Classes**
+définit des classes une seule fois pour toute la présentation.
 
 ## Règles des conteneurs
 

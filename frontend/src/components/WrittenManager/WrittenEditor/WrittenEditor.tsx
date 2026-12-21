@@ -2,7 +2,6 @@ import {
   IconAdd,
   IconOk,
   Theme,
-  ViewButton,
   ViewInputNumber,
   ViewInputText,
   ViewTab,
@@ -11,6 +10,7 @@ import {
 
 import { Md } from "@/components/Md";
 import { UiActionDelete } from "@/components/UiActionDelete";
+import { UiButton } from "@/components/UiButton";
 import { WrittenItem } from "@/service/calls/written";
 
 import { AttachmentsEditor } from "./AttachmentsEditor";
@@ -88,9 +88,9 @@ export function WrittenEditor({ className, item, onSaved, onDeleted }: WrittenEd
             onRemove={() => editor.removeFile(file.key)}
           />
         ))}
-        <ViewButton variant="text" icon={IconAdd} onClick={editor.addFile}>
+        <UiButton variant="text" icon={IconAdd} onClick={editor.addFile}>
           {tr.addFile}
-        </ViewButton>
+        </UiButton>
       </div>
       <footer>
         {item && (
@@ -100,9 +100,9 @@ export function WrittenEditor({ className, item, onSaved, onDeleted }: WrittenEd
             onDelete={editor.remove}
           />
         )}
-        <ViewButton icon={IconOk} waiting={editor.isSaving} onClick={editor.save}>
+        <UiButton icon={IconOk} waiting={editor.isSaving} onClick={editor.save}>
           {tr.save}
-        </ViewButton>
+        </UiButton>
       </footer>
     </section>
   );
