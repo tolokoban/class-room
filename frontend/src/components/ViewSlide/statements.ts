@@ -22,9 +22,10 @@
  * - `@let name = expression` defines a variable for the lines that follow.
  *
  * The statements lines are removed, the other lines are kept as they are (no dedent).
- * A statement in fenced code is not one. A statement that is not valid (syntax, unknown name,
- * `@end` without block, block without `@end`…) is displayed as text, escaped as `\@…`, so the
- * teacher sees the error: like `\@for`, which is the way to display such a line.
+ * A statement in fenced code is not one, neither is an escaped one (`\@for`). A statement that
+ * is not valid (syntax, unknown name, `@end` without block, block without `@end`…) is replaced by
+ * an error, on its own line (see `template-error.ts`). The content of a block without `@end` is
+ * kept, as if the block was not there.
  *
  * The names of these statements must never be used by the pragmas of `deck.ts`.
  */
@@ -34,17 +35,26 @@ import {
   type ExpressionContext,
   ExpressionError,
   isTruthy,
+  toText,
 } from "./expression";
+import { encodeTemplateError, type TemplateErrorCode } from "./template-error";
 
 /** Maximum number of iterations of all the loops of a markdown: a template must never hang. */
 export const MAX_ITERATIONS = 10_000;
 
 export type TemplateNode =
   | { kind: "lines"; code: boolean; lines: string[] }
-  | { kind: "error"; line: string }
+  | ErrorNode
   | { kind: "let"; line: string; name: string; expression: string }
   | ForNode
   | IfNode;
+
+interface ErrorNode {
+  kind: "error";
+  line: string;
+  code: TemplateErrorCode;
+  args: string[];
+}
 
 interface ForNode {
   kind: "for";
@@ -110,12 +120,11 @@ export function parseStatements(markdown: string): TemplateNode[] {
   while (stack.length > 0) {
     const { node, parent } = stack.pop()!;
     parent.pop();
-    if (node.kind === "for") parent.push({ kind: "error", line: node.line }, ...node.body);
-    else {
-      for (const branch of node.branches) {
-        parent.push({ kind: "error", line: branch.line }, ...branch.body);
-      }
-    }
+    const line = node.kind === "for" ? node.line : node.branches[0].line;
+    parent.push(
+      { kind: "error", line, code: "missingEnd", args: [node.kind] },
+      ...(node.kind === "for" ? node.body : node.branches.flatMap((branch) => branch.body)),
+    );
   }
   return root;
 }
@@ -129,12 +138,11 @@ function parseStatement(
 ) {
   const top = stack[stack.length - 1]?.node;
   const ifNode = top?.kind === "if" && lastBranch(top).condition !== null ? top : null;
-  const blank = RX_BLANK.test(args);
-  const forArgs = RX_FOR.exec(args);
-  const letArgs = RX_LET.exec(args);
-  const condition = RX_CONDITION.exec(args)?.[1];
-  if (name === "for" && forArgs) {
-    const [, first, second, expression] = forArgs;
+  const error = getSyntaxError(name, args, top !== undefined, ifNode !== null);
+  if (error) {
+    body.push({ kind: "error", line, ...error });
+  } else if (name === "for") {
+    const [, first, second, expression] = RX_FOR.exec(args)!;
     const node: ForNode = {
       kind: "for",
       line,
@@ -145,20 +153,48 @@ function parseStatement(
     };
     body.push(node);
     stack.push({ node, parent: body });
-  } else if (name === "if" && condition) {
-    const node: IfNode = { kind: "if", branches: [{ line, condition, body: [] }] };
+  } else if (name === "if") {
+    const node: IfNode = { kind: "if", branches: [{ line, condition: args.trim(), body: [] }] };
     body.push(node);
     stack.push({ node, parent: body });
-  } else if (name === "elif" && condition && ifNode) {
-    ifNode.branches.push({ line, condition, body: [] });
-  } else if (name === "else" && blank && ifNode) {
-    ifNode.branches.push({ line, condition: null, body: [] });
-  } else if (name === "end" && blank && top) {
+  } else if (name === "elif" || name === "else") {
+    const condition = name === "elif" ? args.trim() : null;
+    ifNode!.branches.push({ line, condition, body: [] });
+  } else if (name === "end") {
     stack.pop();
-  } else if (name === "let" && letArgs) {
-    body.push({ kind: "let", line, name: letArgs[1], expression: letArgs[2] });
   } else {
-    body.push({ kind: "error", line });
+    const [, variable, expression] = RX_LET.exec(args)!;
+    body.push({ kind: "let", line, name: variable, expression });
+  }
+}
+
+/**
+ * @param hasBlock `true` if a block (`@for` or `@if`) is open.
+ * @param hasIf `true` if the open block is a `@if` that can get an `@elif` or an `@else`.
+ * @returns The error of the statement `@{name}{args}`, or `null` if it is valid.
+ */
+function getSyntaxError(
+  name: string,
+  args: string,
+  hasBlock: boolean,
+  hasIf: boolean,
+): Pick<ErrorNode, "code" | "args"> | null {
+  const blank = RX_BLANK.test(args);
+  switch (name) {
+    case "for":
+      return RX_FOR.test(args) ? null : { code: "forSyntax", args: [] };
+    case "let":
+      return RX_LET.test(args) ? null : { code: "letSyntax", args: [] };
+    case "if":
+    case "elif":
+      if (name === "elif" && !hasIf) return { code: "noOpenIf", args: [name] };
+      return RX_CONDITION.test(args) ? null : { code: "conditionExpected", args: [name] };
+    case "else":
+      if (!hasIf) return { code: "noOpenIf", args: [name] };
+      return blank ? null : { code: "nothingExpected", args: [name] };
+    default:
+      if (!hasBlock) return { code: "endWithoutBlock", args: [] };
+      return blank ? null : { code: "nothingExpected", args: [name] };
   }
 }
 
@@ -204,7 +240,7 @@ class Renderer {
           );
           break;
         case "error":
-          this.error(node.line);
+          this.error(node.line, node.code, node.args);
           break;
         case "let":
           this.attempt(node.line, () => {
@@ -237,14 +273,14 @@ class Renderer {
   private renderFor(node: ForNode, scope: ExpressionContext) {
     const list = this.attempt(node.line, () => {
       const value = evaluateExpression(node.expression, scope);
-      if (!Array.isArray(value)) throw new ExpressionError("A list is expected");
+      if (!Array.isArray(value)) throw new ExpressionError("listExpected", toText(value));
       return value;
     });
     if (!list) return;
 
     for (const [index, item] of list.entries()) {
       if (++this.iterations > MAX_ITERATIONS) {
-        this.error(node.line);
+        this.error(node.line, "tooManyIterations", [toText(MAX_ITERATIONS)]);
         return;
       }
       const variables = { ...scope.variables, [node.item]: item };
@@ -253,19 +289,24 @@ class Renderer {
     }
   }
 
-  /** @returns The result of `action`, or `false` if it fails: then `line` is displayed. */
+  /** @returns The result of `action`, or `false` if it fails: then its error is displayed. */
   private attempt<T>(line: string, action: () => T): T | false {
     try {
       return action();
     } catch (error) {
       if (!(error instanceof ExpressionError)) throw error;
-      this.error(line);
+      this.error(line, error.code, error.args);
       return false;
     }
   }
 
-  /** Displays the statement as text: `@for` becomes `\@for`. */
-  private error(line: string) {
-    this.output.push(line.replace("@", "\\@"));
+  /**
+   * Displays the error of the statement `line`, on its own line. Its indentation is kept (to stay
+   * in a list item), but at most 3 spaces: with 4, the line would be an indented code block.
+   */
+  private error(line: string, code: TemplateErrorCode, args: string[]) {
+    const indentation = /^\s*/.exec(line)![0].replace(/\t/g, "    ").slice(0, 3);
+    const source = line.trim();
+    this.output.push(indentation + encodeTemplateError({ kind: "statement", source, code, args }));
   }
 }

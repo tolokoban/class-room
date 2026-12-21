@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { evaluateExpression, ExpressionError } from "./expression";
 import { MAX_ITERATIONS } from "./statements";
 import { applyTemplates, makeTemplateContext } from "./template";
+import { decodeTemplateError, splitTemplateErrors } from "./template-error";
 
 const CONTEXT = makeTemplateContext({
   "--slide-index": "2",
@@ -11,6 +12,22 @@ const CONTEXT = makeTemplateContext({
   "--tag-EXERCISE-count": "4",
   "--tag-MY-TAG-count": "3",
 });
+
+/** @returns The text, with its errors written `⟦code arg1 arg2 | source⟧` (or `⟦@…⟧` for a statement). */
+function readable(text: string): string {
+  return splitTemplateErrors(text)
+    .map((part) => {
+      if ("text" in part) return part.text;
+      const error = decodeTemplateError(part.error)!;
+      const at = error.kind === "statement" ? "@" : "";
+      return `⟦${at}${[error.code, ...error.args].join(" ")} | ${error.source}⟧`;
+    })
+    .join("");
+}
+
+function apply(markdown: string): string {
+  return readable(applyTemplates(markdown, CONTEXT));
+}
 
 function run(expression: string) {
   return evaluateExpression(expression, CONTEXT);
@@ -89,14 +106,17 @@ describe("applyTemplates()", () => {
     ['${"}"}', "}"],
     ["${1 / 3}", "0.333333"],
     ["${0.1 + 0.2}", "0.3"],
-    ["Hello ${name}!", "Hello ${name}!"],
-    ["${1 / 0}", "${1 / 0}"],
+    ["Hello ${name}!", "Hello ⟦unknownVariable name | ${name}⟧!"],
+    ["${1 / 0}", "⟦divisionByZero | ${1 / 0}⟧"],
+    ["${3 * * 2}", "⟦unexpectedToken * | ${3 * * 2}⟧"],
+    ['${"a" + }', '⟦unexpectedEnd | ${"a" + }⟧'],
+    ["${[1, 2][5]}", "⟦noItem 5 | ${[1, 2][5]}⟧"],
     ["\\${slideIndex}", "\\${slideIndex}"],
-    ["${slideIndex", "${slideIndex"],
+    ["A ${slideIndex + 1\nB", "A ⟦missingBrace | ${slideIndex + 1⟧\nB"],
     ["`${slideIndex}` and ${slideIndex}", "`${slideIndex}` and 2"],
     ["``a ` ${slideIndex}`` ${slideIndex}", "``a ` ${slideIndex}`` 2"],
   ])("%s → %s", (markdown, expected) => {
-    expect(applyTemplates(markdown, CONTEXT)).toBe(expected);
+    expect(apply(markdown)).toBe(expected);
   });
 
   it("evaluates an expression written on several lines", () => {
@@ -127,10 +147,10 @@ describe("applyTemplates()", () => {
 });
 
 describe("applyTemplates() with statements", () => {
-  const apply = (...lines: string[]) => applyTemplates(lines.join("\n"), CONTEXT).split("\n");
+  const lines = (...source: string[]) => apply(source.join("\n")).split("\n");
 
   it("repeats the lines of a loop", () => {
-    expect(apply("@for i in 0..2", "- ${i} × 3 = ${3 * i}", "@end", "Done")).toEqual([
+    expect(lines("@for i in 0..2", "- ${i} × 3 = ${3 * i}", "@end", "Done")).toEqual([
       "- 0 × 3 = 0",
       "- 1 × 3 = 3",
       "- 2 × 3 = 6",
@@ -139,14 +159,14 @@ describe("applyTemplates() with statements", () => {
   });
 
   it("gives the index and the item of a list", () => {
-    expect(apply('@for i, name in ["Ann", "Bob"]', "${i + 1}. ${name}", "@end")).toEqual([
+    expect(lines('@for i, name in ["Ann", "Bob"]', "${i + 1}. ${name}", "@end")).toEqual([
       "1. Ann",
       "2. Bob",
     ]);
   });
 
   it("nests the loops, even indented, and keeps the indentation of the content", () => {
-    expect(apply("@for a in 1..2", "  @for b in 1..2", "  - ${a}${b}", "  @end", "@end")).toEqual([
+    expect(lines("@for a in 1..2", "  @for b in 1..2", "  - ${a}${b}", "  @end", "@end")).toEqual([
       "  - 11",
       "  - 12",
       "  - 21",
@@ -156,16 +176,16 @@ describe("applyTemplates() with statements", () => {
 
   it("keeps the lines of the first true condition", () => {
     const choose = (condition: string) =>
-      apply(`@if ${condition}`, "A", "@elif slideIndex == 2", "B", "@else", "C", "@end");
+      lines(`@if ${condition}`, "A", "@elif slideIndex == 2", "B", "@else", "C", "@end");
     expect(choose("slideIndex == 2 && 1")).toEqual(["A"]);
     expect(choose("0")).toEqual(["B"]);
-    expect(apply("@if 0", "A", "@else", "C", "@end")).toEqual(["C"]);
-    expect(apply("@if 0", "A", "@end", "D")).toEqual(["D"]);
+    expect(lines("@if 0", "A", "@else", "C", "@end")).toEqual(["C"]);
+    expect(lines("@if 0", "A", "@end", "D")).toEqual(["D"]);
   });
 
   it("defines variables, local to the loops", () => {
     expect(
-      apply(
+      lines(
         "@let n = 2",
         "@for i in 1..n",
         "@let square = i * i",
@@ -173,8 +193,8 @@ describe("applyTemplates() with statements", () => {
         "@end",
         "${square}",
       ),
-    ).toEqual(["1", "4", "${square}"]);
-    expect(apply("@for i in 1..2", "@end", "${i}")).toEqual(["${i}"]);
+    ).toEqual(["1", "4", "⟦unknownVariable square | ${square}⟧"]);
+    expect(lines("@for i in 1..2", "@end", "${i}")).toEqual(["⟦unknownVariable i | ${i}⟧"]);
   });
 
   it("does not modify the context", () => {
@@ -183,7 +203,7 @@ describe("applyTemplates() with statements", () => {
   });
 
   it("repeats the blank lines and the pragmas", () => {
-    expect(apply("@for i in 1..2", "@{", "${i}", "@}", "", "@end")).toEqual([
+    expect(lines("@for i in 1..2", "@{", "${i}", "@}", "", "@end")).toEqual([
       "@{",
       "1",
       "@}",
@@ -196,14 +216,14 @@ describe("applyTemplates() with statements", () => {
   });
 
   it("evaluates the expressions on several lines with the variables of the loop", () => {
-    expect(apply("@for i in 1..2", "${i == 1", '  ? "one" : "two"}', "@end")).toEqual([
+    expect(lines("@for i in 1..2", "${i == 1", '  ? "one" : "two"}', "@end")).toEqual([
       "one",
       "two",
     ]);
   });
 
   it("ignores the statements in fenced code, and repeats the code", () => {
-    expect(apply("@for i in 1..2", "```", "@end ${i}", "```", "@end")).toEqual([
+    expect(lines("@for i in 1..2", "```", "@end ${i}", "```", "@end")).toEqual([
       "```",
       "@end ${i}",
       "```",
@@ -213,45 +233,71 @@ describe("applyTemplates() with statements", () => {
     ]);
   });
 
-  it("displays the invalid statements, escaped", () => {
-    expect(apply("@for i in 1..unknown", "${i}", "@end", "After")).toEqual([
-      "\\@for i in 1..unknown",
+  it("replaces the invalid statements by errors", () => {
+    expect(lines("@for i in 1..unknown", "${i}", "@end", "After")).toEqual([
+      "⟦@unknownVariable unknown | @for i in 1..unknown⟧",
       "After",
     ]);
-    expect(apply("@for i in 3", "@end")).toEqual(["\\@for i in 3"]);
-    expect(apply("@if unknown", "A", "@else", "B", "@end")).toEqual(["\\@if unknown", "B"]);
-    expect(apply("@let x = 1 +", "${x}")).toEqual(["\\@let x = 1 +", "${x}"]);
-    expect(apply("@end", "@else", "@elif 1", "  @for x")).toEqual([
-      "\\@end",
-      "\\@else",
-      "\\@elif 1",
-      "  \\@for x",
+    expect(lines("@for i in 3", "@end")).toEqual(["⟦@listExpected 3 | @for i in 3⟧"]);
+    expect(lines("@if unknown", "A", "@else", "B", "@end")).toEqual([
+      "⟦@unknownVariable unknown | @if unknown⟧",
+      "B",
     ]);
-    expect(apply("@if 1", "A", "@else", "B", "@else", "C", "@end")).toEqual(["A"]);
-    expect(apply("@if 0", "A", "@else", "B", "@else", "C", "@end")).toEqual(["B", "\\@else", "C"]);
+    expect(lines("@let x = 1 +", "${x}")).toEqual([
+      "⟦@unexpectedEnd | @let x = 1 +⟧",
+      "⟦unknownVariable x | ${x}⟧",
+    ]);
+    expect(lines("@end", "@else", "@elif 1", "@for x", "@let 1 = 2", "@if")).toEqual([
+      "⟦@endWithoutBlock | @end⟧",
+      "⟦@noOpenIf else | @else⟧",
+      "⟦@noOpenIf elif | @elif 1⟧",
+      "⟦@forSyntax | @for x⟧",
+      "⟦@letSyntax | @let 1 = 2⟧",
+      "⟦@conditionExpected if | @if⟧",
+    ]);
+    expect(lines("@if 1", "@elif", "@else 2", "@end 3", "@end")).toEqual([
+      "⟦@conditionExpected elif | @elif⟧",
+      "⟦@nothingExpected else | @else 2⟧",
+      "⟦@nothingExpected end | @end 3⟧",
+    ]);
+    expect(lines("@if 0", "A", "@else", "B", "@else", "C", "@end")).toEqual([
+      "B",
+      "⟦@noOpenIf else | @else⟧",
+      "C",
+    ]);
+  });
+
+  it("keeps the indentation of an error, up to 3 spaces", () => {
+    expect(lines("- A", "  @for", "      @if")).toEqual([
+      "- A",
+      "  ⟦@forSyntax | @for⟧",
+      "   ⟦@conditionExpected if | @if⟧",
+    ]);
   });
 
   it("keeps the content of a block without @end", () => {
-    expect(apply("@for i in 1..2", "${slideIndex}", "@if 1", "A", "@else", "B")).toEqual([
-      "\\@for i in 1..2",
+    expect(lines("@for i in 1..2", "${slideIndex}", "@if 1", "A", "@else", "B")).toEqual([
+      "⟦@missingEnd for | @for i in 1..2⟧",
       "2",
-      "\\@if 1",
+      "⟦@missingEnd if | @if 1⟧",
       "A",
-      "\\@else",
       "B",
     ]);
   });
 
   it("stops the loops after too many iterations", () => {
-    const lines = apply("@for a in 1..200", "@for b in 1..100", "x", "@end", "@end");
+    const output = lines("@for a in 1..200", "@for b in 1..100", "x", "@end", "@end");
     // Each iteration counts, the ones of the outer loop too: 99 × (1 + 100) = 9999.
     expect(MAX_ITERATIONS).toBe(10_000);
-    expect(lines.filter((line) => line === "x")).toHaveLength(9900);
-    expect(lines.slice(-2)).toEqual(["\\@for b in 1..100", "\\@for a in 1..200"]);
+    expect(output.filter((line) => line === "x")).toHaveLength(9900);
+    expect(output.slice(-2)).toEqual([
+      "⟦@tooManyIterations 10000 | @for b in 1..100⟧",
+      "⟦@tooManyIterations 10000 | @for a in 1..200⟧",
+    ]);
   });
 
   it("does not take other words for statements", () => {
-    expect(apply("@format", "@iffy", "\\@for i in 1..2", "@endless")).toEqual([
+    expect(lines("@format", "@iffy", "\\@for i in 1..2", "@endless")).toEqual([
       "@format",
       "@iffy",
       "\\@for i in 1..2",

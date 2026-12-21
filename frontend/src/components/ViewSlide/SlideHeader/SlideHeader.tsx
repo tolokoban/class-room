@@ -1,6 +1,8 @@
 import { Theme } from "@tolokoban/ui";
 
 import { type BreadcrumbItem } from "../deck";
+import { TEMPLATE_ERROR_COMPONENTS, TEMPLATE_ERROR_PLUGINS } from "../TemplateError";
+import { TemplateText } from "./TemplateText";
 import { Md } from "@/components/Md";
 
 import Styles from "./SlideHeader.module.css";
@@ -30,12 +32,19 @@ export function SlideHeader({ className, breadcrumb, headings, resolveUrl }: Sli
         <nav>
           {breadcrumb.map(({ level, label }) => (
             <div key={label} data-level={level}>
-              {label}
+              <TemplateText value={label} />
             </div>
           ))}
         </nav>
       )}
-      {headings !== "" && <Md value={headings} resolveUrl={resolveUrl} />}
+      {headings !== "" && (
+        <Md
+          value={headings}
+          remarkPlugins={TEMPLATE_ERROR_PLUGINS}
+          components={TEMPLATE_ERROR_COMPONENTS}
+          resolveUrl={resolveUrl}
+        />
+      )}
     </header>
   );
 }

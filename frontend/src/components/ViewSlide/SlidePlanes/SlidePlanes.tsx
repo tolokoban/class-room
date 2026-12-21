@@ -11,6 +11,7 @@ import {
   type SlidePlane,
 } from "../planes";
 import { resolveCssImageUrls } from "../style";
+import { TEMPLATE_ERROR_COMPONENTS, TEMPLATE_ERROR_PLUGINS } from "../TemplateError";
 
 import Styles from "./SlidePlanes.module.css";
 
@@ -61,7 +62,12 @@ export function SlidePlanes({
       {value.map((plane, index) => (
         <span key={index} data-plane={index} style={getPlaneCss(plane, resolveUrl)}>
           {isPlaneMarkdown(plane.fill) && (
-            <Md value={plane.markdown ?? ""} resolveUrl={resolveUrl} />
+            <Md
+              value={plane.markdown ?? ""}
+              remarkPlugins={TEMPLATE_ERROR_PLUGINS}
+              components={TEMPLATE_ERROR_COMPONENTS}
+              resolveUrl={resolveUrl}
+            />
           )}
         </span>
       ))}

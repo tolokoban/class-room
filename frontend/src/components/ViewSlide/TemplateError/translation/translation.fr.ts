@@ -1,0 +1,35 @@
+const FR = {
+  errorIn: "Erreur dans « $1 » : $2",
+  unknownError: "erreur inconnue",
+  // Expressions.
+  unterminatedString: "un texte entre guillemets n'est pas fermé",
+  unexpectedCharacter: "le caractère « $1 » est inattendu",
+  unexpectedToken: "« $1 » est inattendu ici",
+  unexpectedEnd: "l'expression est incomplète",
+  expected: "« $1 » est attendu",
+  unknownVariable: "« $1 » n'existe pas",
+  unknownFunction: "la fonction « $1 » n'existe pas",
+  tagExpected: "le nom d'une étiquette est attendu, entre guillemets",
+  divisionByZero: "division par zéro",
+  notIndexable: "seule une liste peut être suivie d'un numéro entre crochets",
+  noItem: "la liste n'a pas d'élément numéro $1 (le premier est le numéro 0)",
+  rangeNotIntegers: "les bornes de « .. » doivent être des nombres entiers",
+  listTooLong: "une liste ne peut pas avoir plus de $1 éléments",
+  listsCompared: "les listes ne peuvent pas être comparées avec <, <=, > ou >=",
+  differentTypes: "seules des valeurs du même type peuvent être comparées",
+  numberExpected: "un nombre est attendu, pas « $1 »",
+  infinite: "le résultat est trop grand",
+  missingBrace: "il manque l'accolade fermante « } »",
+  // Statements.
+  listExpected: "une liste est attendue après « in », pas « $1 »",
+  forSyntax: "la forme attendue est « @for nom in liste »",
+  conditionExpected: "une condition est attendue après « @$1 »",
+  letSyntax: "la forme attendue est « @let nom = valeur »",
+  nothingExpected: "rien n'est attendu après « @$1 »",
+  noOpenIf: "« @$1 » doit suivre un « @if » ou un « @elif »",
+  endWithoutBlock: "ce « @end » ne ferme aucun « @for » ni « @if »",
+  missingEnd: "il manque le « @end » de ce « @$1 »",
+  tooManyIterations: "les boucles ne peuvent pas faire plus de $1 tours en tout",
+} satisfies Record<string, string>;
+
+export default FR;

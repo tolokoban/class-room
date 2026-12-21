@@ -15,6 +15,8 @@
  * Any error (syntax, unknown name, wrong type, division by zero…) throws an `ExpressionError`.
  */
 
+import { type TemplateErrorCode } from "./template-error";
+
 export type ExpressionValue = number | string | ExpressionValue[];
 
 export interface ExpressionContext {
@@ -22,7 +24,18 @@ export interface ExpressionContext {
   functions: Record<string, (...args: ExpressionValue[]) => ExpressionValue>;
 }
 
-export class ExpressionError extends Error {}
+/** An error, with its code and the values of the placeholders of its message. */
+export class ExpressionError extends Error {
+  readonly args: string[];
+
+  constructor(
+    readonly code: TemplateErrorCode,
+    ...args: string[]
+  ) {
+    super([code, ...args].join(" "));
+    this.args = args;
+  }
+}
 
 /** Maximum length of a list made by `a..b` or `+`: a template must never hang. */
 export const MAX_LIST_LENGTH = 10_000;
@@ -104,14 +117,14 @@ function tokenize(source: string): Token[] {
       position += name[0].length;
     } else if (rest.startsWith('"') || rest.startsWith("'")) {
       const end = findStringEnd(source, position);
-      if (end < 0) throw new ExpressionError("Unterminated string");
+      if (end < 0) throw new ExpressionError("unterminatedString");
       tokens.push({ kind: "string", value: unescape(source.slice(position + 1, end)) });
       position = end + 1;
     } else if (operator) {
       tokens.push({ kind: "operator", value: operator });
       position += operator.length;
     } else {
-      throw new ExpressionError(`Unexpected character "${rest.charAt(0)}"`);
+      throw new ExpressionError("unexpectedCharacter", rest.charAt(0));
     }
   }
   return tokens;
@@ -153,7 +166,7 @@ class Parser {
 
   expectEnd() {
     const token = this.tokens[this.position];
-    if (token) throw new ExpressionError(`Unexpected "${token.value}"`);
+    if (token) throw new ExpressionError("unexpectedToken", String(token.value));
   }
 
   /** Binary operators of `BINARY_LEVELS[level]` and above. */
@@ -184,7 +197,7 @@ class Parser {
 
   private parsePrimary(): Node {
     const token = this.tokens[this.position++];
-    if (!token) throw new ExpressionError("Unexpected end of the expression");
+    if (!token) throw new ExpressionError("unexpectedEnd");
 
     if (token.kind === "number" || token.kind === "string") {
       return { kind: "value", value: token.value };
@@ -200,7 +213,7 @@ class Parser {
       this.expect(")");
       return node;
     }
-    throw new ExpressionError(`Unexpected "${token.value}"`);
+    throw new ExpressionError("unexpectedToken", String(token.value));
   }
 
   /** @returns The expressions separated by commas, up to `close` (after the opening one). */
@@ -223,7 +236,7 @@ class Parser {
   }
 
   private expect(operator: string) {
-    if (!this.accept(operator)) throw new ExpressionError(`"${operator}" expected`);
+    if (!this.accept(operator)) throw new ExpressionError("expected", operator);
   }
 }
 
@@ -244,12 +257,12 @@ function evaluate(node: Node, context: ExpressionContext): ExpressionValue {
       return node.value;
     case "variable": {
       const value = context.variables[node.name];
-      if (value === undefined) throw new ExpressionError(`Unknown variable "${node.name}"`);
+      if (value === undefined) throw new ExpressionError("unknownVariable", node.name);
       return value;
     }
     case "call": {
       const func = context.functions[node.name];
-      if (!func) throw new ExpressionError(`Unknown function "${node.name}"`);
+      if (!func) throw new ExpressionError("unknownFunction", node.name);
       return func(...node.args.map((arg) => evaluate(arg, context)));
     }
     case "list":
@@ -305,7 +318,7 @@ function evaluateBinary(
   const a = asNumber(left);
   const b = asNumber(right);
   if ((operator === "/" || operator === "%") && b === 0) {
-    throw new ExpressionError("Division by zero");
+    throw new ExpressionError("divisionByZero");
   }
   if (operator === "-") return a - b;
   if (operator === "*") return a * b;
@@ -313,10 +326,10 @@ function evaluateBinary(
 }
 
 function evaluateIndex(list: ExpressionValue, index: ExpressionValue): ExpressionValue {
-  if (!Array.isArray(list)) throw new ExpressionError("Only a list can be indexed");
+  if (!Array.isArray(list)) throw new ExpressionError("notIndexable");
   const position = asNumber(index);
   const item = Number.isInteger(position) ? list[position] : undefined;
-  if (item === undefined) throw new ExpressionError(`No item at the index ${toText(position)}`);
+  if (item === undefined) throw new ExpressionError("noItem", toText(position));
   return item;
 }
 
@@ -325,7 +338,7 @@ function makeRange(from: ExpressionValue, to: ExpressionValue): number[] {
   const first = asNumber(from);
   const last = asNumber(to);
   if (!Number.isInteger(first) || !Number.isInteger(last)) {
-    throw new ExpressionError("The bounds of a range must be integers");
+    throw new ExpressionError("rangeNotIntegers");
   }
   const length = Math.max(0, last - first + 1);
   checkLength({ length });
@@ -334,7 +347,7 @@ function makeRange(from: ExpressionValue, to: ExpressionValue): number[] {
 
 function checkLength<T extends { length: number }>(list: T): T {
   if (list.length > MAX_LIST_LENGTH) {
-    throw new ExpressionError(`A list cannot have more than ${MAX_LIST_LENGTH} items`);
+    throw new ExpressionError("listTooLong", toText(MAX_LIST_LENGTH));
   }
   return list;
 }
@@ -346,10 +359,10 @@ function areEqual(left: ExpressionValue, right: ExpressionValue): boolean {
 
 function compare(operator: string, left: ExpressionValue, right: ExpressionValue): boolean {
   if (Array.isArray(left) || Array.isArray(right)) {
-    throw new ExpressionError("Lists cannot be compared");
+    throw new ExpressionError("listsCompared");
   }
   if (typeof left !== typeof right) {
-    throw new ExpressionError("Only values of the same type can be compared");
+    throw new ExpressionError("differentTypes");
   }
   if (operator === "<") return left < right;
   if (operator === "<=") return left <= right;
@@ -359,7 +372,7 @@ function compare(operator: string, left: ExpressionValue, right: ExpressionValue
 
 function asNumber(value: ExpressionValue): number {
   if (typeof value !== "number") {
-    throw new ExpressionError(`A number is expected, not "${toText(value)}"`);
+    throw new ExpressionError("numberExpected", toText(value));
   }
   return value;
 }

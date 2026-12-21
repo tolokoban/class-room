@@ -1,0 +1,14 @@
+.templateError {
+  background: var(--theme-color-error);
+  color: var(--theme-color-on-error);
+  padding: 0.125em 0.5em;
+  border-radius: 0.25em;
+  font-weight: normal;
+  font-style: normal;
+  white-space: normal;
+
+  &[data-kind="statement"] {
+    display: block;
+    width: fit-content;
+  }
+}

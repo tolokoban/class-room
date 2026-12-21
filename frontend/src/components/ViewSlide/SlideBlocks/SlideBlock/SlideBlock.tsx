@@ -1,6 +1,7 @@
 import { Theme } from "@tolokoban/ui";
 
 import { type SlideBlock as SlideBlockValue } from "../../deck";
+import { TEMPLATE_ERROR_COMPONENTS, TEMPLATE_ERROR_PLUGINS } from "../../TemplateError";
 import { Md } from "@/components/Md";
 
 import Styles from "./SlideBlock.module.css";
@@ -26,6 +27,8 @@ export function SlideBlock({ className, value, resolveUrl, resolvePreviewUrl }: 
       <Md
         className={$.join(className, Styles.markdown)}
         value={value.markdown}
+        remarkPlugins={TEMPLATE_ERROR_PLUGINS}
+        components={TEMPLATE_ERROR_COMPONENTS}
         resolveUrl={resolveUrl}
         resolvePreviewUrl={resolvePreviewUrl}
       />

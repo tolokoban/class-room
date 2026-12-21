@@ -21,6 +21,11 @@ export interface MdProps {
    */
   remarkPlugins?: Options["remarkPlugins"];
   /**
+   * Extra components, merged with the default ones (the links and the images).
+   * Caveat: they must be stable between the renders.
+   */
+  components?: Components;
+  /**
    * Custom resolution of the URLs of links and images (`attachment:name.pdf` for instance).
    * Return `undefined` to let the default (safe) transformation handle the URL.
    */
@@ -43,8 +48,15 @@ const COMPONENTS: Components = {
     ),
 };
 
-export function Md({ className, value, remarkPlugins, resolveUrl, resolvePreviewUrl }: MdProps) {
-  const components = useComponents(resolvePreviewUrl);
+export function Md({
+  className,
+  value,
+  remarkPlugins,
+  components: extraComponents,
+  resolveUrl,
+  resolvePreviewUrl,
+}: MdProps) {
+  const components = useComponents(resolvePreviewUrl, extraComponents);
   const { source, plugins } = useMarkdownSource(value, remarkPlugins);
   const urlTransform = resolveUrl
     ? (url: string) => resolveUrl(url) ?? defaultUrlTransform(url)
@@ -59,18 +71,23 @@ export function Md({ className, value, remarkPlugins, resolveUrl, resolvePreview
 }
 
 /**
- * @returns `COMPONENTS`, with the images that have a preview displayed by `<ProgressiveImage>`.
+ * @returns `COMPONENTS` and `extraComponents`, with the images that have a preview displayed by
+ * `<ProgressiveImage>`.
  */
-function useComponents(resolvePreviewUrl: MdProps["resolvePreviewUrl"]): Components {
+function useComponents(
+  resolvePreviewUrl: MdProps["resolvePreviewUrl"],
+  extraComponents: Components | undefined,
+): Components {
   return React.useMemo(() => {
-    if (!resolvePreviewUrl) return COMPONENTS;
+    const components = extraComponents ? { ...COMPONENTS, ...extraComponents } : COMPONENTS;
+    if (!resolvePreviewUrl) return components;
 
     return {
-      ...COMPONENTS,
+      ...components,
       img: ({ node: _node, ...props }) => {
         const preview = props.src ? resolvePreviewUrl(props.src) : undefined;
         return preview ? <ProgressiveImage {...props} preview={preview} /> : <img {...props} />;
       },
     };
-  }, [resolvePreviewUrl]);
+  }, [resolvePreviewUrl, extraComponents]);
 }

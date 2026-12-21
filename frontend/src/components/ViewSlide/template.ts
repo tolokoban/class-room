@@ -6,8 +6,9 @@
  * - `tagIndex("TAG")`: like `--tag-TAG-index`, or `-1` if the slide does not have the tag;
  * - `tagCount("TAG")`: like `--tag-TAG-count`, or `0` if no slide has the tag.
  *
- * A template is left as it is if its expression is not valid (syntax, unknown name, division
- * by zero…), if it is in code (a fenced block or inline code), or if it is escaped (`\${`).
+ * A template is left as it is if it is in code (a fenced block or inline code), or if it is
+ * escaped (`\${`). If its expression is not valid (syntax, unknown name, division by zero…),
+ * or if it has no `}`, it is replaced by an error (see `template-error.ts`).
  * An expression can be written on several lines: it goes from `${` to the matching `}`.
  *
  * The lines `@for`, `@if`, `@let`… are statements: loops, conditions and variables
@@ -24,6 +25,7 @@ import {
 } from "./expression";
 import { type SlidePlane } from "./planes";
 import { hasStatements, parseStatements, renderStatements } from "./statements";
+import { encodeTemplateError } from "./template-error";
 import {
   getTagVariable,
   SLIDE_COUNT_VARIABLE,
@@ -40,7 +42,7 @@ const RX_INLINE_CODE = /(?<!`)(`+)(?!`)(?:[^\n]|\n(?![ \t]*\n))*?[^`]\1(?!`)/g;
 /** @returns The context of the expressions of the templates of a slide with these variables. */
 export function makeTemplateContext(variables: SlideVariables): ExpressionContext {
   const tagValue = (kind: "index" | "count", fallback: number) => (tag?: ExpressionValue) => {
-    if (typeof tag !== "string") throw new ExpressionError("The name of a tag is expected");
+    if (typeof tag !== "string") throw new ExpressionError("tagExpected");
     const value = variables[getTagVariable(tag, kind)];
     return value === undefined ? fallback : Number(value);
   };
@@ -94,17 +96,23 @@ function applyTemplatesInText(text: string, context: ExpressionContext): string 
     const start = text.indexOf("${", position);
     if (start < 0) return result + text.slice(position);
 
-    const end = findTemplateEnd(text, start + 2);
-    const escaped = start > 0 && text.charAt(start - 1) === "\\";
-    const value = end < 0 || escaped ? null : evaluate(text.slice(start + 2, end), context);
-    if (value === null) {
-      // Left as it is: the search goes on after `${`.
+    if (start > 0 && text.charAt(start - 1) === "\\") {
+      // Escaped: left as it is, the search goes on after `${`.
       result += text.slice(position, start + 2);
       position = start + 2;
-    } else {
-      result += text.slice(position, start) + value;
-      position = end + 1;
+      continue;
     }
+    const end = findTemplateEnd(text, start + 2);
+    // Without `}`, the error takes the rest of the line.
+    const lineEnd = text.indexOf("\n", start);
+    const stop = end >= 0 ? end + 1 : lineEnd < 0 ? text.length : lineEnd;
+    const source = text.slice(start, stop);
+    result +=
+      text.slice(position, start) +
+      (end < 0
+        ? encodeTemplateError({ kind: "expression", source, code: "missingBrace", args: [] })
+        : evaluate(text.slice(start + 2, end), source, context));
+    position = stop;
   }
 }
 
@@ -121,12 +129,20 @@ function findTemplateEnd(text: string, from: number): number {
   return -1;
 }
 
-/** @returns The value of the expression as text, or `null` if it can't be evaluated. */
-function evaluate(expression: string, context: ExpressionContext): string | null {
+/**
+ * @returns The value of the expression as text, or the marker of its error (see
+ * `template-error.ts`) if it can't be evaluated.
+ */
+function evaluate(expression: string, source: string, context: ExpressionContext): string {
   try {
     const value = evaluateExpression(expression, context);
-    return typeof value === "number" && !Number.isFinite(value) ? null : toText(value);
-  } catch {
-    return null;
+    if (typeof value === "number" && !Number.isFinite(value)) {
+      throw new ExpressionError("infinite");
+    }
+    return toText(value);
+  } catch (error) {
+    if (!(error instanceof ExpressionError)) throw error;
+
+    return encodeTemplateError({ kind: "expression", source, code: error.code, args: error.args });
   }
 }

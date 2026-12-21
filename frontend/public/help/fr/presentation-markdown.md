@@ -138,8 +138,9 @@ ${slideIndex == slideCount - 1 ? "**Fin**" : "Page " + (slideIndex + 1)}
 Exercice ${tagIndex("EXERCICE") + 1} sur ${tagCount("EXERCICE")}
 ```
 
-Une expression incorrecte (un nom inconnu, une division par zéro…) reste affichée telle
-quelle : vous voyez tout de suite l'erreur. Les `${…}` du code (entre accents graves, ou dans
+Une expression incorrecte (un nom inconnu, une division par zéro, une accolade `}` oubliée…)
+est remplacée par un **message d'erreur**, sur un fond de couleur, qui explique le problème :
+« Erreur dans « ${3 * * 2} » : « * » est inattendu ici ». Les `${…}` du code (entre accents graves, ou dans
 un bloc de code) ne sont jamais remplacés. Pour afficher `${…}` ailleurs, écrivez `\${…}`.
 
 ## Boucles, conditions et variables
@@ -209,9 +210,9 @@ jusqu'à son `@end`.
   @}
   ```
 
-- Une instruction incorrecte (un nom inconnu, un `@end` en trop ou qui manque…) reste affichée :
-  vous voyez tout de suite l'erreur. Pour afficher une ligne qui commence par `@for`, écrivez
-  `\@for`.
+- Une instruction incorrecte (un nom inconnu, un `@end` en trop ou qui manque…) est remplacée
+  par un **message d'erreur**, sur sa propre ligne. Si c'est le `@end` qui manque, le contenu du
+  bloc est quand même affiché. Pour afficher une ligne qui commence par `@for`, écrivez `\@for`.
 - Les instructions dans un bloc de code ne sont jamais exécutées.
 
 ## Aller plus loin
