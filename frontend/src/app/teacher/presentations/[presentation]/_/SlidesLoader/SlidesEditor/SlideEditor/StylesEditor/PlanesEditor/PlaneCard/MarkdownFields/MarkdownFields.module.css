@@ -1,4 +1,7 @@
-.markdownFields {
+div.markdownFields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
   margin-top: 1em;
 
   textarea {

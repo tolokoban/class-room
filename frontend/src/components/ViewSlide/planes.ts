@@ -3,7 +3,7 @@
  * or above it (the overlays, like a logo on every slide). See `HeadingsStyle.backgrounds`.
  */
 
-import { isNumber, isObject, isString } from "@tolokoban/type-guards";
+import { isBoolean, isNumber, isObject, isString } from "@tolokoban/type-guards";
 
 import { sanitizePageCss } from "./style";
 
@@ -43,6 +43,11 @@ export interface SlidePlane extends Partial<Record<PlaneBoxKey, string>> {
    * (see `sanitizePageCss()` and `getPlanesStyles()`).
    */
   css?: string;
+  /**
+   * For markdown: `true` if the plane receives the clicks (its links can be used, even in an
+   * overlay). `false` by default: the clicks go through it.
+   */
+  clickable?: boolean;
 }
 
 /** Maximum number of backgrounds, and of overlays, of a style. */
@@ -66,6 +71,11 @@ export function isPlaneImage(fill: string): boolean {
 /** @returns `true` if the content of a plane is markdown (see `SlidePlane.markdown`). */
 export function isPlaneMarkdown(fill: string): boolean {
   return fill === PLANE_MARKDOWN;
+}
+
+/** @returns `true` if one of `planes` receives the clicks (see `SlidePlane.clickable`). */
+export function hasClickablePlane(planes: SlidePlane[]): boolean {
+  return planes.some((plane) => isPlaneMarkdown(plane.fill) && plane.clickable === true);
 }
 
 /** @returns `true` if `value` is a valid fill: `#rrggbb`, `image:12` or `markdown`. */
@@ -128,6 +138,7 @@ function sanitizeMarkdownPlane(plane: SlidePlane, item: Record<string, unknown>)
   }
   const css = sanitizePageCss(item.css);
   if (css !== "") plane.css = css;
+  if (isBoolean(item.clickable) && item.clickable) plane.clickable = true;
 }
 
 /** Sizes of the images, according to the mode. */
@@ -154,7 +165,10 @@ export function getPlaneCss(
   };
   if (plane.opacity !== undefined && plane.opacity !== 1) css.opacity = String(plane.opacity);
   // The look of markdown comes from its own CSS (see `getPlanesStyles()`).
-  if (isPlaneMarkdown(plane.fill)) return css;
+  if (isPlaneMarkdown(plane.fill)) {
+    css.pointerEvents = plane.clickable ? "auto" : "none";
+    return css;
+  }
   if (!isPlaneImage(plane.fill)) {
     css.background = plane.fill;
     return css;

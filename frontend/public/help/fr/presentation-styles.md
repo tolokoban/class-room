@@ -67,7 +67,9 @@ En plus de l'opacité, de la position et de la taille, un calque **Markdown** a 
   `color: white; font-size: 3cqh; padding: 1em;`, ou des règles imbriquées avec `&`.
   Les classes définies dans la rubrique **Classes** s'appliquent aussi à son contenu.
 
-Les liens d'un calque de l'**Overlay** ne sont pas cliquables : il laisse passer les clics.
+L'interrupteur **Accepter les clics** (désactivé par défaut) décide si le calque reçoit les clics.
+Désactivé, le calque les laisse passer : on clique sur ce qui est dessous, même dans l'**Overlay**.
+Activé, il les garde : ses liens sont utilisables.
 
 Un champ vide prend sa valeur par défaut : `0` pour la position, `100%` pour la taille. Ainsi,
 sans réglage, le calque couvre toute la diapositive. Sur chaque axe :

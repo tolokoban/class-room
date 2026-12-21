@@ -33,11 +33,13 @@ describe("sanitizePlanes", () => {
     expect(
       sanitizePlanes([
         { fill: "markdown", markdown: "# Hi", css: "color: red; } body { x: 1", top: "5%" },
-        { fill: "markdown", markdown: "", css: 3 },
+        { fill: "markdown", markdown: "", css: 3, clickable: true },
+        { fill: "markdown", clickable: "yes" },
         { fill: "#000000", markdown: "# Hi", css: "color: red" },
       ]),
     ).toEqual([
       { fill: "markdown", markdown: "# Hi", css: "color: red;  body { x: 1}", top: "5%" },
+      { fill: "markdown", clickable: true },
       { fill: "markdown" },
       { fill: "#000000" },
     ]);
@@ -90,7 +92,12 @@ describe("getPlaneCss", () => {
       top: "0",
       bottom: "0",
       opacity: "0.5",
+      pointerEvents: "none",
     });
+  });
+
+  it("should let a clickable markdown plane receive the clicks", () => {
+    expect(getPlaneCss({ fill: "markdown", clickable: true }, resolve).pointerEvents).toBe("auto");
   });
 
   it("should cover the whole slide by default", () => {

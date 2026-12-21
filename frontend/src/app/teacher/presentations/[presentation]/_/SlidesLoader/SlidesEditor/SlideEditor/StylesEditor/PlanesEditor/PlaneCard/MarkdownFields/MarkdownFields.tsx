@@ -1,4 +1,4 @@
-import { Theme, ViewTab, ViewTabs } from "@tolokoban/ui";
+import { Theme, ViewSwitch, ViewTab, ViewTabs } from "@tolokoban/ui";
 
 import { CodeEditor } from "@/components/CodeEditor";
 import { CssEditor } from "@/components/CssEditor";
@@ -17,27 +17,40 @@ export interface MarkdownFieldsProps {
   onChange(this: void, update: (plane: SlidePlane) => SlidePlane): void;
 }
 
-/** The markdown of a plane (tab "Content") and the CSS of its element (tab "Style"). */
+/**
+ * Whether a markdown plane receives the clicks, its markdown (tab "Content") and the CSS of its
+ * element (tab "Style").
+ */
 export function MarkdownFields({ className, value, onChange }: MarkdownFieldsProps) {
   const tr = useTranslation();
   const set = (key: "markdown" | "css", text: string) =>
     onChange((plane) => setPlaneAttribute(plane, key, text === "" ? undefined : text));
 
   return (
-    <ViewTabs className={$.join(className, Styles.markdownFields)} color="neutral-9">
-      <ViewTab key="content" label={tr.content}>
-        <CodeEditor
-          value={value.markdown ?? ""}
-          onChange={(text) => set("markdown", text.slice(0, MAX_PLANE_MARKDOWN_LENGTH))}
-        />
-      </ViewTab>
-      <ViewTab key="style" label={tr.style}>
-        <CssEditor
-          value={value.css ?? ""}
-          onChange={(text) => set("css", text)}
-          maxLength={MAX_PAGE_CSS_LENGTH}
-        />
-      </ViewTab>
-    </ViewTabs>
+    <div className={$.join(className, Styles.markdownFields)}>
+      <ViewSwitch
+        value={value.clickable === true}
+        onChange={(clickable) =>
+          onChange((plane) => setPlaneAttribute(plane, "clickable", clickable || undefined))
+        }
+      >
+        {tr.clickable}
+      </ViewSwitch>
+      <ViewTabs color="neutral-9">
+        <ViewTab key="content" label={tr.content}>
+          <CodeEditor
+            value={value.markdown ?? ""}
+            onChange={(text) => set("markdown", text.slice(0, MAX_PLANE_MARKDOWN_LENGTH))}
+          />
+        </ViewTab>
+        <ViewTab key="style" label={tr.style}>
+          <CssEditor
+            value={value.css ?? ""}
+            onChange={(text) => set("css", text)}
+            maxLength={MAX_PAGE_CSS_LENGTH}
+          />
+        </ViewTab>
+      </ViewTabs>
+    </div>
   );
 }

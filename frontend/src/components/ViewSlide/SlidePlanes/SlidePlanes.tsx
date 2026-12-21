@@ -3,7 +3,13 @@ import React from "react";
 
 import { Md } from "@/components/Md";
 
-import { getPlaneCss, getPlanesStyles, isPlaneMarkdown, type SlidePlane } from "../planes";
+import {
+  getPlaneCss,
+  getPlanesStyles,
+  hasClickablePlane,
+  isPlaneMarkdown,
+  type SlidePlane,
+} from "../planes";
 import { resolveCssImageUrls } from "../style";
 
 import Styles from "./SlidePlanes.module.css";
@@ -18,7 +24,10 @@ export interface SlidePlanesProps {
    * The background of the slide (`@background`), as a CSS `background`: it is above the planes.
    */
   background?: string;
-  /** The planes are above the content: they let the clicks go through. */
+  /**
+   * The planes are above the content: they let the clicks go through, but the markdown planes
+   * that are `clickable`.
+   */
   overlay?: boolean;
   resolveUrl(this: void, url: string): string | undefined;
 }
@@ -26,7 +35,8 @@ export interface SlidePlanesProps {
 /**
  * The backgrounds or the overlays of a slide (see `HeadingsStyle.backgrounds`), on the whole
  * slide. They are `<span>`: the rules `& > div` of the CSS of the page target the content only.
- * A plane with markdown displays it, with its own CSS (see `SlidePlane.css`).
+ * A plane with markdown displays it, with its own CSS (see `SlidePlane.css`). It is hidden from
+ * the screen readers, unless a plane can be clicked.
  */
 export function SlidePlanes({
   className,
@@ -45,7 +55,7 @@ export function SlidePlanes({
     <span
       className={$.join(className, Styles.slidePlanes, overlay && Styles.overlay)}
       data-planes={scope}
-      aria-hidden
+      aria-hidden={!hasClickablePlane(value)}
     >
       {styles && <style>{resolveCssImageUrls(styles, resolveUrl)}</style>}
       {value.map((plane, index) => (
