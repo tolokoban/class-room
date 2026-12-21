@@ -30,6 +30,8 @@ article.planeCard {
 
         img:hover {
             transform: scale(4);
+            transform-origin: left top;
+            z-index: 9;
         }
 
         strong {
