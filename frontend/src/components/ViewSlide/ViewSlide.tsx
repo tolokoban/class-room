@@ -46,6 +46,7 @@ export interface ViewSlideProps {
  * defines the background (above the backgrounds of the style, see `HeadingsStyle.backgrounds`,
  * and under its overlays), `@float left {` … `@}` defines a floating zone, `@{` … `@}` a box
  * and `@class` the CSS rules of the slide (see `deck.ts`).
+ * The CSS variables `--slide-index`, `--tag-{TAG}-count`… are defined on the slide (see `variables.ts`).
  */
 export function ViewSlide({
   className,
@@ -55,11 +56,11 @@ export function ViewSlide({
   resolvePreviewUrl,
   slideStyle,
 }: ViewSlideProps) {
-  const { tr, slide, isError, background, scope, styles, resolveUrl, centered, planes } =
+  const { tr, slide, isError, background, scope, variables, styles, resolveUrl, centered, planes } =
     useViewSlide(value, index, customResolveUrl, slideStyle);
   return (
     <div className={$.join(className, Styles.viewSlide)}>
-      <div className={Styles.slide} data-slide-scope={scope}>
+      <div className={Styles.slide} data-slide-scope={scope} style={variables}>
         {styles && <style>{styles}</style>}
         <SlidePlanes value={planes.backgrounds} background={background} resolveUrl={resolveUrl} />
         <div>

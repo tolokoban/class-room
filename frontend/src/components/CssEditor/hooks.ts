@@ -8,6 +8,7 @@ import { basicSetup } from "codemirror";
 import React from "react";
 
 import { CssImagePicker, isInBackgroundValue, makeImagePickerExtension } from "./image-picker";
+import { CssVariablesContext, makeVariablesCompletionSource } from "./variables";
 
 /**
  * CSS where the top level is a list of declarations, like the attribute `style`,
@@ -98,11 +99,14 @@ export function useCssEditor(
   const onChangeRef = React.useRef(onChange);
   const onPasteImageRef = React.useRef(onPasteImage);
   const imagePickerRef = React.useRef(imagePicker);
+  const variables = React.useContext(CssVariablesContext);
+  const variablesRef = React.useRef(variables);
   React.useEffect(() => {
     onChangeRef.current = onChange;
     onPasteImageRef.current = onPasteImage;
     imagePickerRef.current = imagePicker;
-  }, [onChange, onPasteImage, imagePicker]);
+    variablesRef.current = variables;
+  }, [onChange, onPasteImage, imagePicker, variables]);
   React.useEffect(() => {
     const parent = ref.current;
     if (!parent) return;
@@ -118,6 +122,9 @@ export function useCssEditor(
             cssDeclarations,
             cssDeclarations.data.of({ autocomplete: cssCompletionSource }),
           ),
+          cssDeclarations.data.of({
+            autocomplete: makeVariablesCompletionSource(() => variablesRef.current),
+          }),
           syntaxHighlighting(HIGHLIGHT),
           THEME,
           EditorView.lineWrapping,

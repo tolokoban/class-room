@@ -35,6 +35,9 @@ Global overrides of `<ViewDialog>` (from `@tolokoban/ui`, used by every modal) l
   with syntax highlighting (theme colors) and autocompletion (`Ctrl+Space`).
   In the value of `background`/`background-image`, optional `onPasteImage` (pasted images) and
   `imagePicker` (a hint after the cursor, and `Tab` opens a picker) insert images.
+  As soon as `--` is typed, it suggests the variables of the closest `<CssVariablesContext value={…}>`
+  (the `StylesEditor` provides the variables of the slides: `--slide-index`, `--tag-{TAG}-count`…,
+  see `ViewSlide/variables.ts`).
 
 ## Confirmation dialogs
 

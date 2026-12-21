@@ -22,6 +22,7 @@ import {
   slideStyleToCss,
 } from "./style";
 import { useTranslation } from "./translation";
+import { getSlideVariables } from "./variables";
 
 /**
  * Load the slides from the first one to the one at `index` (the previous slides
@@ -87,6 +88,8 @@ export function useViewSlide(
       : undefined,
     /** Value of the attribute `data-slide-scope` of the root element. */
     scope,
+    /** CSS variables of the slide (`--slide-index`…, see `variables.ts`), for its root element. */
+    variables: getSlideVariables(value, last),
     styles: resolveStylesUrls(
       joinStyles(
         slideStyleToCss(resolvedStyle, scope),
@@ -144,6 +147,8 @@ function parseSources(
   ).map((source): SlideFile | null => {
     if (source === null) return null;
     if (isSlideContent(source)) {
+      if (source.markdown === null) return null;
+
       return { url: document.baseURI, content: source.markdown, disabled: source.disabled };
     }
 

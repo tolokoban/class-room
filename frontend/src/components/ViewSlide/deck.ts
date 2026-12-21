@@ -30,7 +30,11 @@ import { formatTitleNumber, getNumberings, type HeadingLevel, type Numbering } f
 
 /** A slide whose markdown is already known. */
 export interface SlideContent {
-  markdown: string;
+  /**
+   * `null` for a slide that is not a markdown slide (an activity): like a `null` source, it is
+   * skipped, but its tags and `disabled` count in the variables of the slides (see `variables.ts`).
+   */
+  markdown: string | null;
   /**
    * A disabled slide gets the titles, numbers, background and styles of the slides before it,
    * but it has no effect on the next slides, as if it was not in the deck.

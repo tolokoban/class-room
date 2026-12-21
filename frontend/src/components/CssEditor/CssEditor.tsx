@@ -33,6 +33,7 @@ export interface CssEditorProps {
  * `Tab` indents (`Escape` then `Tab` moves the focus).
  * An image can be pasted in the value of `background` or `background-image` (see `onPasteImage`),
  * or chosen with `Tab` (see `imagePicker`).
+ * The variables of the closest `CssVariablesContext` are suggested as soon as `--` is typed.
  */
 export function CssEditor({
   className,

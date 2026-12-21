@@ -1,9 +1,17 @@
 import React from "react";
 
-import { HeadingsStyle, SlideStyle } from "@/components/ViewSlide";
+import { CssVariable } from "@/components/CssEditor";
+import {
+  getTagVariable,
+  HeadingsStyle,
+  SLIDE_COUNT_VARIABLE,
+  SLIDE_INDEX_VARIABLE,
+  SlideStyle,
+} from "@/components/ViewSlide";
 
 import { getClassName, hasStyleClass } from "./classes";
 import { changeLayerStyle, EditedLayer, findLayer, formatStyleRules, StyleItem } from "./layers";
+import { useTranslation } from "./translation";
 
 /**
  * The title, or the page, whose style is edited, in the default style (`layer` is `null`)
@@ -46,4 +54,24 @@ export function useStylesEditor(
     changeEdited: (update: (style: HeadingsStyle) => HeadingsStyle) =>
       onChange((style) => changeLayerStyle(style, selection.layer, update)),
   };
+}
+
+/**
+ * @returns The CSS variables defined on the slides (`--slide-index`…), with their description,
+ * suggested by the CSS editors of the styles.
+ * @param tags All the tags of the slides.
+ */
+export function useSlideCssVariables(tags: string[]): CssVariable[] {
+  const tr = useTranslation();
+  return React.useMemo(
+    () => [
+      { name: SLIDE_INDEX_VARIABLE, description: tr.varSlideIndex },
+      { name: SLIDE_COUNT_VARIABLE, description: tr.varSlideCount },
+      ...tags.flatMap((tag) => [
+        { name: getTagVariable(tag, "index"), description: tr.varTagIndex$(tag) },
+        { name: getTagVariable(tag, "count"), description: tr.varTagCount$(tag) },
+      ]),
+    ],
+    [tags, tr],
+  );
 }

@@ -197,6 +197,63 @@ diapositive :
 Les marges autour du texte et sa taille sont définies sur le contenu (`& > div`), pas sur le
 conteneur : pour les changer, utilisez une règle imbriquée comme ci-dessus.
 
+### Les variables des diapositives
+
+Chaque diapositive définit des **variables CSS**, utilisables dans tous les CSS des styles
+(page, classes, calques Markdown) :
+
+- `--slide-index` : le numéro de la diapositive, **à partir de 0** ;
+- `--slide-count` : le nombre de diapositives ;
+- `--tag-ÉTIQUETTE-index` : son numéro parmi les diapositives qui ont l'étiquette `ÉTIQUETTE`,
+  à partir de 0. Il n'existe que sur ces diapositives ;
+- `--tag-ÉTIQUETTE-count` : le nombre de diapositives qui ont l'étiquette `ÉTIQUETTE`.
+
+Seules les diapositives **activées** comptent, les activités comprises : ce sont les numéros
+du diaporama. Une diapositive désactivée prend le numéro qu'elle aurait si elle était activée.
+
+Dès que vous tapez `--`, l'éditeur propose ces variables, avec les étiquettes de la présentation.
+
+Ce sont des **nombres** : utilisez-les dans `calc()`. Pour les afficher, passez par un
+compteur :
+
+```css
+/* « Page 3 / 12 » en bas à droite. */
+counter-reset: page calc(var(--slide-index) + 1) total var(--slide-count);
+&::after {
+  content: "Page " counter(page) " / " counter(total);
+  position: absolute;
+  right: 1em;
+  bottom: 1em;
+}
+```
+
+Dans un style `+CHAPITRE`, une règle avec un point par diapositive de l'étiquette, et une
+flèche sur celui de la diapositive affichée :
+
+```css
+/* La règle : les points sont répartis sur sa hauteur. */
+&::after {
+  content: "";
+  position: absolute;
+  right: 1em;
+  top: 10%;
+  width: 1em;
+  height: 80%;
+  background: radial-gradient(circle, currentColor 25%, transparent 30%) top / 1em
+    calc(100% / var(--tag-CHAPITRE-count)) repeat-y;
+}
+
+/* La flèche, devant les calques de l'arrière-plan. */
+&::before {
+  content: "▶";
+  position: absolute;
+  z-index: 1;
+  right: 2.2em;
+  top: calc(10% + 80% * (var(--tag-CHAPITRE-index) + 0.5) / var(--tag-CHAPITRE-count));
+  translate: 0 -50%;
+}
+```
+
 ### Ce qui l'emporte
 
 - Le CSS de chaque style qui s'applique à une diapositive est ajouté dans l'ordre de l'arbre :

@@ -1,9 +1,10 @@
 import { Theme } from "@tolokoban/ui";
 
+import { CssVariablesContext } from "@/components/CssEditor";
 import { SlideStyle } from "@/components/ViewSlide";
 
 import { HeadingEditor } from "./HeadingEditor";
-import { useStylesEditor } from "./hooks";
+import { useSlideCssVariables, useStylesEditor } from "./hooks";
 import { isPlaneListKey } from "./layers";
 import { PageEditor } from "./PageEditor";
 import { PlanesEditor } from "./PlanesEditor";
@@ -30,6 +31,7 @@ export interface StylesEditorProps {
  * (the default style, then the layers applied to the slides according to their tags),
  * and the details of the selected title, the CSS of the page or of a class, or the backgrounds
  * or the overlays, on the right.
+ * Its CSS editors suggest the variables of the slides (`--slide-index`…).
  */
 export function StylesEditor({
   className,
@@ -40,43 +42,46 @@ export function StylesEditor({
 }: StylesEditorProps) {
   const tr = useTranslation();
   const editor = useStylesEditor(value, onChange, tr.default);
+  const variables = useSlideCssVariables(tags);
 
   return (
-    <div className={$.join(className, Styles.stylesEditor)}>
-      <StyleTree
-        value={value}
-        tags={tags}
-        defaultCaption={tr.default}
-        selection={editor.selection}
-        onSelect={editor.select}
-        onChange={onChange}
-      />
-      {isPlaneListKey(editor.selection.item) ? (
-        <PlanesEditor
-          presentationId={presentationId}
-          value={editor.edited}
-          listKey={editor.selection.item}
-          caption={editor.caption}
-          onChange={editor.changeEdited}
+    <CssVariablesContext value={variables}>
+      <div className={$.join(className, Styles.stylesEditor)}>
+        <StyleTree
+          value={value}
+          tags={tags}
+          defaultCaption={tr.default}
+          selection={editor.selection}
+          onSelect={editor.select}
+          onChange={onChange}
         />
-      ) : typeof editor.selection.item === "string" ? (
-        <PageEditor
-          key={`${editor.selection.layer ?? ""}|${editor.selection.item}`}
-          presentationId={presentationId}
-          value={editor.edited}
-          base={editor.base}
-          cssClass={editor.cssClass}
-          onChange={editor.changeEdited}
-        />
-      ) : (
-        <HeadingEditor
-          level={editor.selection.item}
-          value={editor.edited}
-          base={editor.base}
-          caption={editor.caption}
-          onChange={editor.changeEdited}
-        />
-      )}
-    </div>
+        {isPlaneListKey(editor.selection.item) ? (
+          <PlanesEditor
+            presentationId={presentationId}
+            value={editor.edited}
+            listKey={editor.selection.item}
+            caption={editor.caption}
+            onChange={editor.changeEdited}
+          />
+        ) : typeof editor.selection.item === "string" ? (
+          <PageEditor
+            key={`${editor.selection.layer ?? ""}|${editor.selection.item}`}
+            presentationId={presentationId}
+            value={editor.edited}
+            base={editor.base}
+            cssClass={editor.cssClass}
+            onChange={editor.changeEdited}
+          />
+        ) : (
+          <HeadingEditor
+            level={editor.selection.item}
+            value={editor.edited}
+            base={editor.base}
+            caption={editor.caption}
+            onChange={editor.changeEdited}
+          />
+        )}
+      </div>
+    </CssVariablesContext>
   );
 }

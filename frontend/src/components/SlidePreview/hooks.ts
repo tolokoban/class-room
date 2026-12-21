@@ -35,14 +35,15 @@ export function usePreviewScale() {
  * It only changes with `slides`. The disabled slides have no effect on the numbers of the titles
  * (nor the background…) of the next ones (see `SlideContent.disabled`), like in the slideshows,
  * where they are skipped. The tags of the slides choose the layers of styles applied to them.
+ * The activities are `{ markdown: null }`: they are not displayed, but they count in the
+ * variables of the slides (`--slide-index`…, see `getSlideVariables()`).
  */
-export function useDeck(slides: PresentationSlide[]): Array<SlideContent | null> {
+export function useDeck(slides: PresentationSlide[]): SlideContent[] {
   return React.useMemo(
     () =>
-      slides.map(({ markdown, enabled, tags }) => {
-        if (markdown === null) return null;
-        return enabled ? { markdown, tags } : { markdown, tags, disabled: true };
-      }),
+      slides.map(({ markdown, enabled, tags }) =>
+        enabled ? { markdown, tags } : { markdown, tags, disabled: true },
+      ),
     [slides],
   );
 }
