@@ -123,10 +123,13 @@ Dans une expression, vous pouvez utiliser :
 
 - les nombres (`2`, `0.5`) et les textes entre guillemets (`"Bravo !"`), qui peuvent contenir
   du Markdown ;
+- les listes entre crochets (`["Anne", "Bob"]`), dont on lit un élément par son numéro, à
+  partir de 0 : `["Anne", "Bob"][1]` donne « Bob ». `1..5` est la liste des nombres de 1 à 5 ;
 - les opérations `+`, `-`, `*`, `/` et `%` (le reste de la division), et les parenthèses.
   `+` colle les textes : `"Exercice " + (tagIndex("EXERCICE") + 1)` ;
 - les comparaisons `==`, `!=`, `<`, `<=`, `>` et `>=`, et `&&` (et), `||` (ou), `!` (non) ;
-- le choix `condition ? si vrai : si faux`. `0` et `""` sont faux, le reste est vrai.
+- le choix `condition ? si vrai : si faux`. `0`, `""` et `[]` (la liste vide) sont faux, le
+  reste est vrai.
 
 Une longue expression peut s'écrire sur plusieurs lignes : elle va de `${` jusqu'à son `}`.
 
@@ -138,6 +141,78 @@ Exercice ${tagIndex("EXERCICE") + 1} sur ${tagCount("EXERCICE")}
 Une expression incorrecte (un nom inconnu, une division par zéro…) reste affichée telle
 quelle : vous voyez tout de suite l'erreur. Les `${…}` du code (entre accents graves, ou dans
 un bloc de code) ne sont jamais remplacés. Pour afficher `${…}` ailleurs, écrivez `\${…}`.
+
+## Boucles, conditions et variables
+
+Les lignes qui commencent par `@for`, `@if`, `@elif`, `@else`, `@let` ou `@end` ne s'affichent
+pas : elles répètent, choisissent ou préparent les lignes qui les suivent, jusqu'au `@end`.
+
+### Répéter : `@for`
+
+```md
+@for i in 1..10
+- ${i} × 3 = ${3 * i}
+@end
+```
+
+Les lignes entre `@for` et `@end` sont répétées pour chaque élément de la liste (ici, les
+nombres de 1 à 10), qui s'appelle `i`. Avec deux noms, le premier est le numéro de l'élément,
+à partir de 0 :
+
+```md
+@for numero, prenom in ["Anne", "Bob", "Chloé"]
+${numero + 1}. ${prenom}
+@end
+```
+
+### Choisir : `@if`
+
+```md
+@if slideIndex == 0
+**Bienvenue !**
+@elif slideIndex == slideCount - 1
+**Merci de votre attention.**
+@else
+Page ${slideIndex + 1}
+@end
+```
+
+Seules les lignes de la première condition vraie sont gardées ; celles de `@else` si aucune ne
+l'est. `@elif` et `@else` sont facultatifs.
+
+### Nommer une valeur : `@let`
+
+```md
+@let table = 7
+@for i in 1..10
+- ${i} × ${table} = ${i * table}
+@end
+```
+
+`@let` donne un nom à une valeur, pour les lignes qui suivent. Dans une boucle, il ne vaut que
+jusqu'à son `@end`.
+
+### Les règles à connaître
+
+- Les instructions peuvent être **indentées** comme vous le voulez (pour les boucles
+  imbriquées, ou à l'intérieur d'un élément de liste). Le contenu, lui, est recopié tel quel :
+  écrivez-le comme du Markdown normal, sans le décaler (4 espaces en font du code).
+- Les **lignes vides** et les instructions de [mise en page](#/help/presentation-layout) entre
+  `@for` et `@end` sont répétées aussi. Pour faire une colonne par élément :
+
+  ```md
+  @columns 1fr 1fr 1fr {
+  @for i in 1..3
+  **Exercice ${i}**
+
+  @end
+  @}
+  ```
+
+- Une instruction incorrecte (un nom inconnu, un `@end` en trop ou qui manque…) reste affichée :
+  vous voyez tout de suite l'erreur. Pour afficher une ligne qui commence par `@for`, écrivez
+  `\@for`.
+- Les instructions dans un bloc de code ne sont jamais exécutées.
 
 ## Aller plus loin
 

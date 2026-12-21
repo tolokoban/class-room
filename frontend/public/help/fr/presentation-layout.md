@@ -3,7 +3,11 @@
 Au-delà du Markdown, les diapositives comprennent des **instructions** : des lignes qui
 commencent par `@`. Elles ne s'affichent jamais, mais changent la mise en page.
 
-Les instructions écrites dans un bloc de code sont ignorées.
+Les instructions écrites dans un bloc de code sont ignorées. Elles peuvent être précédées de 3
+espaces au plus (avec 4, la ligne fait partie d'un bloc de code).
+
+Les instructions `@for`, `@if` et `@let` répètent ou choisissent des lignes : voir
+[Markdown](#/help/presentation-markdown).
 
 ## Arrière-plan : `@background`
 

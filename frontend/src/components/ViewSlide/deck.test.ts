@@ -258,3 +258,17 @@ describe("parseDeck with @class", () => {
     expect(md(slide)).toBe("Text");
   });
 });
+
+describe("parseDeck with indented pragmas", () => {
+  it("should accept up to 3 spaces before a pragma", () => {
+    const [slide] = deck("   @background #f00\n  @{\nText\n @}");
+    expect(slide.background).toEqual([{ kind: "color", value: "#f00" }]);
+    expect(slide.blocks).toHaveLength(1);
+    expect("children" in slide.blocks[0]).toBe(true);
+  });
+
+  it("should not take a line indented by 4 spaces for a pragma (indented code)", () => {
+    const [slide] = deck("Code:\n\n    @Override\n    void run() {}");
+    expect(md(slide)).toBe("Code:\n\n    @Override\n    void run() {}");
+  });
+});

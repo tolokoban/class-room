@@ -9,6 +9,9 @@
  * A template is left as it is if its expression is not valid (syntax, unknown name, division
  * by zero…), if it is in code (a fenced block or inline code), or if it is escaped (`\${`).
  * An expression can be written on several lines: it goes from `${` to the matching `}`.
+ *
+ * The lines `@for`, `@if`, `@let`… are statements: loops, conditions and variables
+ * (see `statements.ts`).
  */
 
 import {
@@ -20,6 +23,7 @@ import {
   toText,
 } from "./expression";
 import { type SlidePlane } from "./planes";
+import { hasStatements, parseStatements, renderStatements } from "./statements";
 import {
   getTagVariable,
   SLIDE_COUNT_VARIABLE,
@@ -27,7 +31,6 @@ import {
   type SlideVariables,
 } from "./variables";
 
-const RX_FENCE = /^\s*(```|~~~)/;
 /**
  * Inline code: a run of backticks, up to the next run of the same length, in the same paragraph
  * (it never goes through a blank line).
@@ -53,13 +56,11 @@ export function makeTemplateContext(variables: SlideVariables): ExpressionContex
   };
 }
 
-/** @returns `markdown` with its templates `${…}` replaced (see `template.ts`). */
+/** @returns `markdown` with its templates `${…}` and its statements replaced (see `template.ts`). */
 export function applyTemplates(markdown: string, context: ExpressionContext): string {
-  if (!markdown.includes("${")) return markdown;
+  if (!markdown.includes("${") && !hasStatements(markdown)) return markdown;
 
-  return splitFencedCode(markdown)
-    .map(({ code, text }) => (code ? text : applyTemplatesOutsideOfInlineCode(text, context)))
-    .join("");
+  return renderStatements(parseStatements(markdown), context, applyTemplatesOutsideOfInlineCode);
 }
 
 /** @returns The planes with the templates of their markdown replaced. */
@@ -67,35 +68,12 @@ export function applyPlanesTemplates(
   planes: SlidePlane[],
   context: ExpressionContext,
 ): SlidePlane[] {
-  return planes.map((plane) =>
-    plane.markdown?.includes("${")
-      ? { ...plane, markdown: applyTemplates(plane.markdown, context) }
-      : plane,
-  );
-}
+  return planes.map((plane) => {
+    if (!plane.markdown) return plane;
 
-/**
- * @returns The parts of `markdown`, in order: the fenced code blocks (from the line of the opening
- * fence to the line of the closing one, included) are `code`. Joined, they give `markdown`.
- */
-function splitFencedCode(markdown: string): Array<{ code: boolean; text: string }> {
-  const parts: Array<{ code: boolean; text: string }> = [];
-  let fence: string | null = null;
-  const lines = markdown.split("\n");
-  lines.forEach((line, index) => {
-    const text = index < lines.length - 1 ? `${line}\n` : line;
-    const marker = RX_FENCE.exec(line)?.[1];
-    const code = fence !== null || marker !== undefined;
-    if (fence !== null) {
-      if (marker === fence) fence = null;
-    } else if (marker) {
-      fence = marker;
-    }
-    const previous = parts[parts.length - 1];
-    if (previous?.code === code) previous.text += text;
-    else parts.push({ code, text });
+    const markdown = applyTemplates(plane.markdown, context);
+    return markdown === plane.markdown ? plane : { ...plane, markdown };
   });
-  return parts;
 }
 
 /** @returns The text with its templates replaced, but in its inline code. */

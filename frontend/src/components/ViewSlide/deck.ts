@@ -115,12 +115,18 @@ export interface SlideFile {
 }
 
 const RX_FENCE = /^\s*(```|~~~)/;
-const RX_PRAGMA = /^@([A-Za-z]+)(.*)$/;
+/**
+ * A pragma may be indented by up to 3 spaces: with 4, the line would be in an indented code block
+ * (where `@Override` must not be taken as a pragma).
+ * The names `for`, `if`, `elif`, `else`, `end` and `let` are reserved for the statements of the
+ * templates, handled before the parsing (see `statements.ts`): never use them for a pragma.
+ */
+const RX_PRAGMA = /^ {0,3}@([A-Za-z]+)(.*)$/;
 const RX_FLOAT_START = /^\s+(left|right)\s*\{\s*$/;
 const RX_COLUMNS_START = /^\s+([^{]*[^\s{])\s*\{\s*$/;
-const RX_ZONE_END = /^@\}\s*$/;
-const RX_BOX_START = /^@((?:\.[A-Za-z_-][\w-]*)*)\s*\{\s*$/;
-const RX_BOX_LIKE = /^@[.{]/;
+const RX_ZONE_END = /^ {0,3}@\}\s*$/;
+const RX_BOX_START = /^ {0,3}@((?:\.[A-Za-z_-][\w-]*)*)\s*\{\s*$/;
+const RX_BOX_LIKE = /^ {0,3}@[.{]/;
 const RX_TITLE = /^(#{1,5})\s+(.+?)\s*#*\s*$/;
 const RX_COLOR = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i;
 

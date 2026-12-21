@@ -115,8 +115,12 @@ never changes it.
 
 ### Pragmas
 
-A pragma is a line that starts with `@`. It is never displayed.
+A pragma is a line that starts with `@`, after at most 3 spaces. It is never displayed.
 Pragmas inside code blocks (` ``` ` or `~~~`) are ignored.
+
+The templates (`${expression}`, see `template.ts`) and the statements (`@for`, `@if`, `@elif`,
+`@else`, `@let`, `@end`, at any indentation, see `statements.ts`) are applied before: they can
+generate pragmas. Their names are reserved.
 
 #### `@background`
 

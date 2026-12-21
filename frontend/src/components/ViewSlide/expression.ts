@@ -1,30 +1,38 @@
 /**
  * Small expressions, for the templates `${…}` of the markdown of the slides (see `template.ts`).
  *
- * - Values: numbers (`12`, `0.5`) and strings (`"…"` or `'…'`, with `\` escapes).
+ * - Values: numbers (`12`, `0.5`), strings (`"…"` or `'…'`, with `\` escapes) and lists
+ *   (`[1, "a", [2]]`). A list is read with an index from 0: `list[0]`.
  * - Variables (`slideIndex`) and function calls (`tagCount("EXERCISE")`), given by the context.
  * - Operators, from the lowest precedence to the highest:
- *   `? :`, `||`, `&&`, `==` `!=`, `<` `<=` `>` `>=`, `+` `-`, `*` `/` `%`, unary `-` `+` `!`.
- * - `+` joins the strings (if one of the operands is a string), the other arithmetic operators
- *   only accept numbers. The comparisons give `1` or `0`. `0` and `""` are false.
+ *   `? :`, `||`, `&&`, `==` `!=`, `<` `<=` `>` `>=`, `..`, `+` `-`, `*` `/` `%`, unary `-` `+` `!`.
+ * - `a..b` is the list of the integers from `a` to `b`, both included (empty if `b < a`).
+ * - `+` joins the lists (if both operands are lists) or the strings (if one of the operands is a
+ *   string), the other arithmetic operators only accept numbers. The comparisons give `1` or `0`.
+ *   `0`, `""` and `[]` are false.
  * - `&&`, `||` and `? :` only evaluate the operands they need.
  *
  * Any error (syntax, unknown name, wrong type, division by zero…) throws an `ExpressionError`.
  */
 
-export type ExpressionValue = number | string;
+export type ExpressionValue = number | string | ExpressionValue[];
 
 export interface ExpressionContext {
-  variables: Record<string, number>;
+  variables: Record<string, ExpressionValue>;
   functions: Record<string, (...args: ExpressionValue[]) => ExpressionValue>;
 }
 
 export class ExpressionError extends Error {}
 
+/** Maximum length of a list made by `a..b` or `+`: a template must never hang. */
+export const MAX_LIST_LENGTH = 10_000;
+
 type Node =
   | { kind: "value"; value: ExpressionValue }
   | { kind: "variable"; name: string }
   | { kind: "call"; name: string; args: Node[] }
+  | { kind: "list"; items: Node[] }
+  | { kind: "index"; list: Node; index: Node }
   | { kind: "unary"; operator: string; operand: Node }
   | { kind: "binary"; operator: string; left: Node; right: Node }
   | { kind: "ternary"; condition: Node; ifTrue: Node; ifFalse: Node };
@@ -43,9 +51,9 @@ export function evaluateExpression(source: string, context: ExpressionContext): 
   return evaluate(node, context);
 }
 
-/** @returns `false` for `0` and `""`, `true` for any other value. */
+/** @returns `false` for `0`, `""` and `[]`, `true` for any other value. */
 export function isTruthy(value: ExpressionValue): boolean {
-  return value !== 0 && value !== "";
+  return Array.isArray(value) ? value.length > 0 : value !== 0 && value !== "";
 }
 
 /**
@@ -58,6 +66,7 @@ export function formatNumber(value: number): string {
 
 /** Operators of two characters first: `<=` is not `<` followed by `=`. */
 const OPERATORS = [
+  "..",
   "==",
   "!=",
   "<=",
@@ -72,7 +81,7 @@ const OPERATORS = [
   "/",
   "%",
   "!",
-].concat(["?", ":", "(", ")", ","]);
+].concat(["?", ":", "(", ")", "[", "]", ","]);
 const RX_NUMBER = /^\d+(?:\.\d+)?/;
 const RX_NAME = /^[A-Za-z_]\w*/;
 
@@ -165,7 +174,12 @@ class Parser {
     const operator = ["-", "+", "!"].find((candidate) => this.accept(candidate));
     if (operator) return { kind: "unary", operator, operand: this.parseUnary() };
 
-    return this.parsePrimary();
+    let node = this.parsePrimary();
+    while (this.accept("[")) {
+      node = { kind: "index", list: node, index: this.parseExpression() };
+      this.expect("]");
+    }
+    return node;
   }
 
   private parsePrimary(): Node {
@@ -178,20 +192,26 @@ class Parser {
     if (token.kind === "name") {
       if (!this.accept("(")) return { kind: "variable", name: token.value };
 
-      const args: Node[] = [];
-      if (!this.accept(")")) {
-        do args.push(this.parseExpression());
-        while (this.accept(","));
-        this.expect(")");
-      }
-      return { kind: "call", name: token.value, args };
+      return { kind: "call", name: token.value, args: this.parseItems(")") };
     }
+    if (token.value === "[") return { kind: "list", items: this.parseItems("]") };
     if (token.value === "(") {
       const node = this.parseExpression();
       this.expect(")");
       return node;
     }
     throw new ExpressionError(`Unexpected "${token.value}"`);
+  }
+
+  /** @returns The expressions separated by commas, up to `close` (after the opening one). */
+  private parseItems(close: string): Node[] {
+    const items: Node[] = [];
+    if (this.accept(close)) return items;
+
+    do items.push(this.parseExpression());
+    while (this.accept(","));
+    this.expect(close);
+    return items;
   }
 
   private accept(operator: string): boolean {
@@ -213,6 +233,7 @@ const BINARY_LEVELS = [
   ["&&"],
   ["==", "!="],
   ["<=", ">=", "<", ">"],
+  [".."],
   ["+", "-"],
   ["*", "/", "%"],
 ];
@@ -231,6 +252,10 @@ function evaluate(node: Node, context: ExpressionContext): ExpressionValue {
       if (!func) throw new ExpressionError(`Unknown function "${node.name}"`);
       return func(...node.args.map((arg) => evaluate(arg, context)));
     }
+    case "list":
+      return node.items.map((item) => evaluate(item, context));
+    case "index":
+      return evaluateIndex(evaluate(node.list, context), evaluate(node.index, context));
     case "unary": {
       const operand = evaluate(node.operand, context);
       if (node.operator === "!") return isTruthy(operand) ? 0 : 1;
@@ -260,19 +285,22 @@ function evaluateBinary(
   const right = evaluate(rightNode, context);
   switch (operator) {
     case "==":
-      return left === right ? 1 : 0;
+      return areEqual(left, right) ? 1 : 0;
     case "!=":
-      return left !== right ? 1 : 0;
+      return areEqual(left, right) ? 0 : 1;
     case "<":
     case "<=":
     case ">":
     case ">=":
       return compare(operator, left, right) ? 1 : 0;
+    case "..":
+      return makeRange(left, right);
     case "+":
+      if (Array.isArray(left) && Array.isArray(right)) return checkLength([...left, ...right]);
       if (typeof left === "string" || typeof right === "string") {
         return toText(left) + toText(right);
       }
-      return left + right;
+      return asNumber(left) + asNumber(right);
   }
   const a = asNumber(left);
   const b = asNumber(right);
@@ -284,7 +312,42 @@ function evaluateBinary(
   return operator === "/" ? a / b : a % b;
 }
 
+function evaluateIndex(list: ExpressionValue, index: ExpressionValue): ExpressionValue {
+  if (!Array.isArray(list)) throw new ExpressionError("Only a list can be indexed");
+  const position = asNumber(index);
+  const item = Number.isInteger(position) ? list[position] : undefined;
+  if (item === undefined) throw new ExpressionError(`No item at the index ${toText(position)}`);
+  return item;
+}
+
+/** @returns The integers from `from` to `to`, both included. */
+function makeRange(from: ExpressionValue, to: ExpressionValue): number[] {
+  const first = asNumber(from);
+  const last = asNumber(to);
+  if (!Number.isInteger(first) || !Number.isInteger(last)) {
+    throw new ExpressionError("The bounds of a range must be integers");
+  }
+  const length = Math.max(0, last - first + 1);
+  checkLength({ length });
+  return Array.from({ length }, (_, index) => first + index);
+}
+
+function checkLength<T extends { length: number }>(list: T): T {
+  if (list.length > MAX_LIST_LENGTH) {
+    throw new ExpressionError(`A list cannot have more than ${MAX_LIST_LENGTH} items`);
+  }
+  return list;
+}
+
+function areEqual(left: ExpressionValue, right: ExpressionValue): boolean {
+  if (!Array.isArray(left) || !Array.isArray(right)) return left === right;
+  return left.length === right.length && left.every((item, index) => areEqual(item, right[index]));
+}
+
 function compare(operator: string, left: ExpressionValue, right: ExpressionValue): boolean {
+  if (Array.isArray(left) || Array.isArray(right)) {
+    throw new ExpressionError("Lists cannot be compared");
+  }
   if (typeof left !== typeof right) {
     throw new ExpressionError("Only values of the same type can be compared");
   }
@@ -295,11 +358,14 @@ function compare(operator: string, left: ExpressionValue, right: ExpressionValue
 }
 
 function asNumber(value: ExpressionValue): number {
-  if (typeof value !== "number") throw new ExpressionError(`A number is expected, not "${value}"`);
+  if (typeof value !== "number") {
+    throw new ExpressionError(`A number is expected, not "${toText(value)}"`);
+  }
   return value;
 }
 
-/** @returns The value as it is displayed. */
+/** @returns The value as it is displayed: the items of a list are separated by commas. */
 export function toText(value: ExpressionValue): string {
+  if (Array.isArray(value)) return value.map(toText).join(", ");
   return typeof value === "number" ? formatNumber(value) : value;
 }
