@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPlaneLength, getPlaneCss, parsePlaneLength, sanitizePlanes } from "./planes";
+import {
+  formatPlaneLength,
+  getPlaneCss,
+  getPlanesStyles,
+  parsePlaneLength,
+  sanitizePlanes,
+} from "./planes";
 import { mergeHeadingsStyles, resolveSlideStyle, sanitizeSlideStyle } from "./style";
 
 const resolve = (url: string) => (url === "image:12" ? "https://x/12.webp" : undefined);
@@ -23,6 +29,20 @@ describe("sanitizePlanes", () => {
     ]);
   });
 
+  it("should keep the markdown and the CSS of the markdown planes only", () => {
+    expect(
+      sanitizePlanes([
+        { fill: "markdown", markdown: "# Hi", css: "color: red; } body { x: 1", top: "5%" },
+        { fill: "markdown", markdown: "", css: 3 },
+        { fill: "#000000", markdown: "# Hi", css: "color: red" },
+      ]),
+    ).toEqual([
+      { fill: "markdown", markdown: "# Hi", css: "color: red;  body { x: 1}", top: "5%" },
+      { fill: "markdown" },
+      { fill: "#000000" },
+    ]);
+  });
+
   it("should return an empty list for anything else than an array", () => {
     expect(sanitizePlanes({ fill: "#000000" })).toEqual([]);
   });
@@ -42,7 +62,37 @@ describe("parsePlaneLength / formatPlaneLength", () => {
   });
 });
 
+describe("getPlanesStyles", () => {
+  it("should give a rule for each markdown plane with CSS", () => {
+    expect(
+      getPlanesStyles(
+        [
+          { fill: "markdown", css: "color: red" },
+          { fill: "#000000", css: "color: blue" },
+          { fill: "markdown" },
+          { fill: "markdown", css: "padding: 1em }" },
+        ],
+        "#x",
+      ),
+    ).toBe('#x > [data-plane="0"] {\ncolor: red\n}\n#x > [data-plane="3"] {\npadding: 1em \n}');
+  });
+
+  it("should return undefined when there is no CSS", () => {
+    expect(getPlanesStyles([{ fill: "#000000" }, { fill: "markdown" }], "#x")).toBeUndefined();
+  });
+});
+
 describe("getPlaneCss", () => {
+  it("should have no background for markdown", () => {
+    expect(getPlaneCss({ fill: "markdown", opacity: 0.5, width: "50%" }, resolve)).toEqual({
+      left: "0",
+      width: "50%",
+      top: "0",
+      bottom: "0",
+      opacity: "0.5",
+    });
+  });
+
   it("should cover the whole slide by default", () => {
     expect(getPlaneCss({ fill: "#123456" }, resolve)).toEqual({
       left: "0",

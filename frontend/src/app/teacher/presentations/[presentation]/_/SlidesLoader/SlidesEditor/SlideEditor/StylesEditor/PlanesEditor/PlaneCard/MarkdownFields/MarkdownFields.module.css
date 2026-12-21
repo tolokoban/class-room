@@ -1,0 +1,9 @@
+.markdownFields {
+  margin-top: 1em;
+
+  textarea {
+    width: 100%;
+    min-height: 10em;
+    resize: vertical;
+  }
+}

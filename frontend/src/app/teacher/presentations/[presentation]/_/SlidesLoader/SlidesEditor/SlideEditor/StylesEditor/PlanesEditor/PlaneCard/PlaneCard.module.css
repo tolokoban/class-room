@@ -15,27 +15,10 @@ article.planeCard {
         background: var(--theme-color-primary-7);
         padding: 0.25em;
 
-        /* Preview of the fill: a color or an image, on a checkerboard for the transparency. */
-        span,
-        img {
-            width: 3em;
-            height: 2em;
-            border: 1px solid var(--theme-color-neutral-5);
-            border-radius: 0.25em;
-            object-fit: contain;
-            background: repeating-conic-gradient(var(--theme-color-neutral-7) 0 25%,
-                    var(--theme-color-neutral-9) 0 50%) 0 0 / 0.5em 0.5em;
-            transition: .2s;
-        }
-
-        img:hover {
-            transform: scale(4);
-            transform-origin: left top;
-            z-index: 9;
-        }
-
-        strong {
+        /* The summary of the plane: a long markdown is cut, not the buttons. */
+        > :first-child {
             flex: 1;
+            min-width: 0;
         }
 
         >div {

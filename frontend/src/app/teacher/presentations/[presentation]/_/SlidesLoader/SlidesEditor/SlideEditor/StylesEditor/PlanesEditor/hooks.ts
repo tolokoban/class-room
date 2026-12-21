@@ -1,6 +1,6 @@
 import React from "react";
 
-import { HeadingsStyle, MAX_PLANES, SlidePlane } from "@/components/ViewSlide";
+import { HeadingsStyle, MAX_PLANES, PLANE_MARKDOWN, SlidePlane } from "@/components/ViewSlide";
 import { useServicePresentationImages } from "@/service/hooks/presentation";
 
 import { useImageUpload } from "../../hooks";
@@ -13,7 +13,7 @@ const DEFAULT_COLOR = "#ffffff";
 /**
  * The backgrounds or the overlays (`listKey`) of a style, and the functions that change them.
  * A new plane is put at the top of the list. An image pasted anywhere on the page (Ctrl+V)
- * is added to the library of the presentation, then as a new plane.
+ * (but in a field) is added to the library of the presentation, then as a new plane.
  */
 export function usePlanesEditor(
   presentationId: number,
@@ -23,7 +23,11 @@ export function usePlanesEditor(
 ) {
   const [expandedPlaneIndex, setExpandedPlaneIndex] = React.useState(0);
   const planes = getPlanes(value, listKey);
-  const add = (fill: string) => onChange((style) => addPlane(style, listKey, fill));
+  /** The new plane is at the top of the list: it is expanded, to be edited. */
+  const add = (fill: string) => {
+    onChange((style) => addPlane(style, listKey, fill));
+    setExpandedPlaneIndex(planes.length);
+  };
   const upload = useUploads(presentationId, (id) => add(`image:${id}`));
   const picker = useLibraryPicker(presentationId, (target, id) => {
     const fill = `image:${id}`;
@@ -38,6 +42,7 @@ export function usePlanesEditor(
     planes,
     isFull: planes.length >= MAX_PLANES,
     addColor: () => add(DEFAULT_COLOR),
+    addMarkdown: () => add(PLANE_MARKDOWN),
     upload,
     picker,
     change: (index: number, change: (plane: SlidePlane) => SlidePlane) =>
@@ -93,7 +98,10 @@ function useUploads(presentationId: number, onUploaded: (imageId: number) => voi
   return { pending, send: (files: File[]) => void send(files) };
 }
 
-/** Calls `onPaste` with the images pasted anywhere on the page (Ctrl+V). */
+/**
+ * Calls `onPaste` with the images pasted anywhere on the page (Ctrl+V), but in a field
+ * (like the markdown of a plane, or its CSS).
+ */
 function usePasteImage(onPaste: (files: File[]) => void) {
   const ref = React.useRef(onPaste);
   React.useLayoutEffect(() => {
@@ -101,6 +109,8 @@ function usePasteImage(onPaste: (files: File[]) => void) {
   });
   React.useEffect(() => {
     const handlePaste = (event: ClipboardEvent) => {
+      if (isEditable(event.target)) return;
+
       const files = [...(event.clipboardData?.files ?? [])].filter((file) =>
         file.type.startsWith("image/"),
       );
@@ -112,4 +122,12 @@ function usePasteImage(onPaste: (files: File[]) => void) {
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
   }, []);
+}
+
+/** @returns `true` if `target` is a field where the user types (input, textarea, editor…). */
+function isEditable(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.closest("input, textarea, [contenteditable]") !== null)
+  );
 }

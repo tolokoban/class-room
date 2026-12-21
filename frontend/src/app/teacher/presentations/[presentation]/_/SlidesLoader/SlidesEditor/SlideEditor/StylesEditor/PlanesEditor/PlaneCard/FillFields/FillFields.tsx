@@ -2,7 +2,13 @@ import { IconImage, Theme, ViewCombo } from "@tolokoban/ui";
 import React from "react";
 
 import { UiButton } from "@/components/UiButton";
-import { isPlaneImage, PlaneMode, PLANE_MODES, SlidePlane } from "@/components/ViewSlide";
+import {
+  isPlaneImage,
+  isPlaneMarkdown,
+  PlaneMode,
+  PLANE_MODES,
+  SlidePlane,
+} from "@/components/ViewSlide";
 
 import { setPlaneAttribute } from "../../planes";
 import { useTranslation } from "./translation";
@@ -21,7 +27,7 @@ export interface FillFieldsProps {
 
 /**
  * The fill of a plane: its color, or its image (that can be replaced by another one of the
- * library) and how it fills the plane. And its opacity.
+ * library) and how it fills the plane. And its opacity (the only field for markdown).
  */
 export function FillFields({ className, value, onChange, onPickImage }: FillFieldsProps) {
   const tr = useTranslation();
@@ -47,7 +53,7 @@ export function FillFields({ className, value, onChange, onPickImage }: FillFiel
             ))}
           </ViewCombo>
         </>
-      ) : (
+      ) : isPlaneMarkdown(value.fill) ? null : (
         <label>
           <span>{tr.color}</span>
           <input

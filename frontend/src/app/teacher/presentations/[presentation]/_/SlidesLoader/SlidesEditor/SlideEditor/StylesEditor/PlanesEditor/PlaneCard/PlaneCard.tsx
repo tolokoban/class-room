@@ -10,11 +10,12 @@ import {
   ViewTouchable,
 } from "@tolokoban/ui";
 
-import { isPlaneImage, SlidePlane } from "@/components/ViewSlide";
-import { getPresentationImageUrl } from "@/service/calls/presentation";
+import { isPlaneMarkdown, SlidePlane } from "@/components/ViewSlide";
 
 import { FillFields } from "./FillFields";
+import { MarkdownFields } from "./MarkdownFields";
 import { PlaneBoxFields } from "./PlaneBoxFields";
+import { PlaneSummary } from "./PlaneSummary";
 import { useTranslation } from "./translation";
 
 import Styles from "./PlaneCard.module.css";
@@ -39,7 +40,10 @@ export interface PlaneCardProps {
   onPickImage?(this: void): void;
 }
 
-/** A plane of the backgrounds or of the overlays: its fill, its position and its size. */
+/**
+ * A plane of the backgrounds or of the overlays: its fill, its position and its size.
+ * And for markdown, its content and its CSS.
+ */
 export function PlaneCard({
   className,
   value,
@@ -54,19 +58,13 @@ export function PlaneCard({
   onPickImage,
 }: PlaneCardProps) {
   const tr = useTranslation();
-  const imageId = isPlaneImage(value.fill) ? Number(value.fill.slice("image:".length)) : null;
 
   return (
     <article className={$.join(className, Styles.planeCard)}>
       <header>
         <ViewTouchable onClick={() => (expanded ? onCollapse() : onExpand())}>
           {expanded ? <IconChevronDown /> : <IconChevronRight />}
-          {imageId === null ? (
-            <span style={{ background: value.fill }} />
-          ) : (
-            <img src={getPresentationImageUrl(imageId, undefined, true)} alt="" />
-          )}
-          <strong>{imageId === null ? tr.color : tr.image$(String(imageId))}</strong>
+          <PlaneSummary value={value} />
         </ViewTouchable>
         <div>
           <ViewTooltip content={tr.moveUp}>
@@ -104,6 +102,7 @@ export function PlaneCard({
         <main>
           <FillFields value={value} onChange={onChange} onPickImage={onPickImage} />
           <PlaneBoxFields value={value} onChange={onChange} />
+          {isPlaneMarkdown(value.fill) && <MarkdownFields value={value} onChange={onChange} />}
         </main>
       )}
     </article>

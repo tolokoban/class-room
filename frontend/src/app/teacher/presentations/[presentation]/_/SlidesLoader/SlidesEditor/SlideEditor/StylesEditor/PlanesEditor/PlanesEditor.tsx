@@ -10,7 +10,6 @@ import { PlaneCard } from "./PlaneCard";
 import { useTranslation } from "./translation";
 
 import Styles from "./PlanesEditor.module.css";
-import React from "react";
 
 const $ = Theme.classNames;
 
@@ -53,6 +52,7 @@ export function PlanesEditor({
       <AddButtons
         enabled={!editor.isFull}
         onAddColor={editor.addColor}
+        onAddMarkdown={editor.addMarkdown}
         onPickImage={picker.images.length > 0 ? () => picker.open("add") : undefined}
         onImport={editor.upload.send}
       />

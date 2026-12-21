@@ -5,6 +5,8 @@
 
 import { isNumber, isObject, isString } from "@tolokoban/type-guards";
 
+import { sanitizePageCss } from "./style";
+
 /** How an image fills its plane. */
 export const PLANE_MODES = ["cover", "contain", "stretch"] as const;
 
@@ -20,18 +22,34 @@ export const PLANE_BOX_KEYS = ["left", "top", "right", "bottom", "width", "heigh
 
 export type PlaneBoxKey = (typeof PLANE_BOX_KEYS)[number];
 
-/** An element with an absolute position, filled with a color or an image. */
+/** The fill of a plane whose content is markdown (see `SlidePlane.markdown`). */
+export const PLANE_MARKDOWN = "markdown";
+
+/** An element with an absolute position, filled with a color, an image or markdown. */
 export interface SlidePlane extends Partial<Record<PlaneBoxKey, string>> {
-  /** A color (`#rrggbb`) or an image of the presentation (`image:12`, see `isPlaneImage()`). */
+  /**
+   * A color (`#rrggbb`), an image of the presentation (`image:12`, see `isPlaneImage()`),
+   * or `markdown` (see `isPlaneMarkdown()`).
+   */
   fill: string;
   /** For an image: `cover` by default. */
   mode?: PlaneMode;
   /** From 0 to 1: 1 by default. */
   opacity?: number;
+  /** For markdown: the content of the plane. */
+  markdown?: string;
+  /**
+   * For markdown: CSS of the element of the plane, declarations and rules nested with `&`
+   * (see `sanitizePageCss()` and `getPlanesStyles()`).
+   */
+  css?: string;
 }
 
 /** Maximum number of backgrounds, and of overlays, of a style. */
 export const MAX_PLANES = 20;
+
+/** Maximum number of characters of the markdown of a plane. */
+export const MAX_PLANE_MARKDOWN_LENGTH = 4000;
 
 /** Limit of the absolute value of a length. */
 const MAX_LENGTH = 1000;
@@ -45,9 +63,16 @@ export function isPlaneImage(fill: string): boolean {
   return RX_IMAGE.test(fill);
 }
 
-/** @returns `true` if `value` is a valid fill: `#rrggbb` or `image:12`. */
+/** @returns `true` if the content of a plane is markdown (see `SlidePlane.markdown`). */
+export function isPlaneMarkdown(fill: string): boolean {
+  return fill === PLANE_MARKDOWN;
+}
+
+/** @returns `true` if `value` is a valid fill: `#rrggbb`, `image:12` or `markdown`. */
 export function isPlaneFill(value: unknown): value is string {
-  return isString(value) && (RX_COLOR.test(value) || RX_IMAGE.test(value));
+  return (
+    isString(value) && (RX_COLOR.test(value) || RX_IMAGE.test(value) || isPlaneMarkdown(value))
+  );
 }
 
 /** @returns The number and the unit of a length of a plane, or `null` if it is not valid. */
@@ -85,6 +110,7 @@ export function sanitizePlanes(value: unknown): SlidePlane[] {
       plane.mode = mode as PlaneMode;
     }
     if (isNumber(opacity) && opacity >= 0 && opacity <= 1) plane.opacity = opacity;
+    if (isPlaneMarkdown(item.fill)) sanitizeMarkdownPlane(plane, item);
     for (const key of PLANE_BOX_KEYS) {
       const length = item[key];
       if (parsePlaneLength(length)) plane[key] = length as string;
@@ -92,6 +118,16 @@ export function sanitizePlanes(value: unknown): SlidePlane[] {
     planes.push(plane);
   }
   return planes.slice(0, MAX_PLANES);
+}
+
+/** Copies into `plane` the valid markdown and CSS of `item` (see `sanitizePlanes()`). */
+function sanitizeMarkdownPlane(plane: SlidePlane, item: Record<string, unknown>) {
+  const { markdown } = item;
+  if (isString(markdown) && markdown !== "") {
+    plane.markdown = markdown.slice(0, MAX_PLANE_MARKDOWN_LENGTH);
+  }
+  const css = sanitizePageCss(item.css);
+  if (css !== "") plane.css = css;
 }
 
 /** Sizes of the images, according to the mode. */
@@ -117,6 +153,8 @@ export function getPlaneCss(
     ...getAxisCss(plane.top, plane.bottom, plane.height, ["top", "bottom", "height"]),
   };
   if (plane.opacity !== undefined && plane.opacity !== 1) css.opacity = String(plane.opacity);
+  // The look of markdown comes from its own CSS (see `getPlanesStyles()`).
+  if (isPlaneMarkdown(plane.fill)) return css;
   if (!isPlaneImage(plane.fill)) {
     css.background = plane.fill;
     return css;
@@ -128,6 +166,23 @@ export function getPlaneCss(
   css.backgroundPosition = "center";
   css.backgroundRepeat = "no-repeat";
   return css;
+}
+
+/**
+ * @returns The CSS rules of the planes with markdown (see `SlidePlane.css`), or `undefined` if
+ * there is none. The element of the plane at index `i` is `${selector} > [data-plane="i"]`.
+ * Caveat: `selector` must be specific enough to win over the module CSS of `SlidePlanes`.
+ */
+export function getPlanesStyles(planes: SlidePlane[], selector: string): string | undefined {
+  const rules: string[] = [];
+  planes.forEach((plane, index) => {
+    if (!isPlaneMarkdown(plane.fill)) return;
+
+    // Sanitized again: while it is edited, it is not sanitized yet.
+    const css = sanitizePageCss(plane.css);
+    if (css !== "") rules.push(`${selector} > [data-plane="${index}"] {\n${css}\n}`);
+  });
+  return rules.length > 0 ? rules.join("\n") : undefined;
 }
 
 /** @returns The CSS of the position and the size of a plane on one axis (see `getPlaneCss()`). */

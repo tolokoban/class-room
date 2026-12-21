@@ -1,6 +1,10 @@
 import { Theme } from "@tolokoban/ui";
+import React from "react";
 
-import { getPlaneCss, type SlidePlane } from "../planes";
+import { Md } from "@/components/Md";
+
+import { getPlaneCss, getPlanesStyles, isPlaneMarkdown, type SlidePlane } from "../planes";
+import { resolveCssImageUrls } from "../style";
 
 import Styles from "./SlidePlanes.module.css";
 
@@ -22,6 +26,7 @@ export interface SlidePlanesProps {
 /**
  * The backgrounds or the overlays of a slide (see `HeadingsStyle.backgrounds`), on the whole
  * slide. They are `<span>`: the rules `& > div` of the CSS of the page target the content only.
+ * A plane with markdown displays it, with its own CSS (see `SlidePlane.css`).
  */
 export function SlidePlanes({
   className,
@@ -30,12 +35,25 @@ export function SlidePlanes({
   overlay = false,
   resolveUrl,
 }: SlidePlanesProps) {
+  const scope = React.useId();
   if (value.length === 0 && !background) return null;
 
+  const quoted = JSON.stringify(scope);
+  // The attribute is repeated to be more specific than the rules of `SlidePlanes.module.css`.
+  const styles = getPlanesStyles(value, `span[data-planes=${quoted}][data-planes]`);
   return (
-    <span className={$.join(className, Styles.slidePlanes, overlay && Styles.overlay)} aria-hidden>
+    <span
+      className={$.join(className, Styles.slidePlanes, overlay && Styles.overlay)}
+      data-planes={scope}
+      aria-hidden
+    >
+      {styles && <style>{resolveCssImageUrls(styles, resolveUrl)}</style>}
       {value.map((plane, index) => (
-        <span key={index} style={getPlaneCss(plane, resolveUrl)} />
+        <span key={index} data-plane={index} style={getPlaneCss(plane, resolveUrl)}>
+          {isPlaneMarkdown(plane.fill) && (
+            <Md value={plane.markdown ?? ""} resolveUrl={resolveUrl} />
+          )}
+        </span>
       ))}
       {background && <span style={{ inset: 0, background }} />}
     </span>

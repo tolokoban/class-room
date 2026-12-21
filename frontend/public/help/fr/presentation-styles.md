@@ -11,7 +11,7 @@ L'onglet est divisé en deux :
 
 Chaque style contient cinq rubriques :
 
-- **Arrière-plan** : des calques de couleur ou d'image, sous le contenu des diapositives ;
+- **Arrière-plan** : des calques de couleur, d'image ou de texte, sous le contenu des diapositives ;
 - **Titres** : les cinq niveaux de titres, de `#` à `#####`, avec un aperçu de chacun ;
 - **Page** : le CSS du conteneur des diapositives ;
 - **Classes** : le CSS de vos propres classes, comme le ferait `@class` dans une diapositive ;
@@ -36,7 +36,8 @@ Ces deux rubriques empilent des **calques** sur toute la diapositive :
 - **Couleur** : un calque blanc, dont vous choisissez ensuite la couleur ;
 - **Image** : choisissez une image déjà dans la présentation ;
 - **Importer** : choisissez un fichier sur votre ordinateur ;
-- ou **collez** une image (Ctrl + V) n'importe où dans la page.
+- **Markdown** : un calque de texte, écrit en markdown comme une diapositive ;
+- ou **collez** une image (Ctrl + V) n'importe où dans la page (sauf dans un champ de saisie).
 
 Les images importées ou collées sont ajoutées aux images de la présentation. Une image utilisée
 par un calque ne peut pas être supprimée, comme celles des diapositives.
@@ -56,6 +57,17 @@ reculer d'un cran. La corbeille le supprime.
 - **Opacité** : de 0 % (invisible) à 100 % (par défaut) ;
 - **Position** (gauche, haut, droite, bas) et **Taille** (largeur, hauteur), comme en CSS.
   Les unités sont `%`, `cqw`, `cqh`, `cqmin` et `cqmax` (voir « Les unités », plus bas).
+
+### Les calques Markdown
+
+En plus de l'opacité, de la position et de la taille, un calque **Markdown** a deux onglets :
+
+- **Contenu** : le texte du calque, en markdown (titres, listes, images `image:12`…) ;
+- **Style** : le CSS de l'élément du calque, comme pour la **Page** : par exemple
+  `color: white; font-size: 3cqh; padding: 1em;`, ou des règles imbriquées avec `&`.
+  Les classes définies dans la rubrique **Classes** s'appliquent aussi à son contenu.
+
+Les liens d'un calque de l'**Overlay** ne sont pas cliquables : il laisse passer les clics.
 
 Un champ vide prend sa valeur par défaut : `0` pour la position, `100%` pour la taille. Ainsi,
 sans réglage, le calque couvre toute la diapositive. Sur chaque axe :
