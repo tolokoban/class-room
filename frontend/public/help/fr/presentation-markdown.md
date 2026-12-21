@@ -134,7 +134,17 @@ Dans une expression, vous pouvez utiliser :
   séparateur. `join(1..3, " | ")` donne « 1 | 2 | 3 » ;
 - `split(texte, séparateur)` : la liste des morceaux du texte entre les séparateurs.
   `split("Anne,Bob", ",")` donne `["Anne", "Bob"]` ; avec `""`, la liste de ses caractères.
-  Les morceaux sont toujours des textes, même s'ils ressemblent à des nombres.
+  Les morceaux sont toujours des textes, même s'ils ressemblent à des nombres ;
+- `push(liste, élément)` : la liste avec l'élément ajouté à la fin. `push([1, 2], 3)` donne
+  `[1, 2, 3]` ;
+- `pop(liste)` : la liste sans son dernier élément. `pop([1, 2, 3])` donne `[1, 2]`.
+
+Ces fonctions s'écrivent aussi après leur premier argument, avec un point : `cases.push(3)`,
+`ligne.split(",")`, `notes.pop()`. Elles s'enchaînent : `[1].push(2).push(3)`. Pour une
+liste `1..5`, ajoutez des parenthèses : `(1..5).join(", ")`.
+
+`push` et `pop` ne modifient pas la liste : elles en donnent une nouvelle. Pour changer la
+liste d'un nom, écrivez `@let cases = cases.push(3)`.
 
 Une longue expression peut s'écrire sur plusieurs lignes : elle va de `${` jusqu'à son `}`.
 
@@ -150,7 +160,7 @@ un bloc de code) ne sont jamais remplacés. Pour afficher `${…}` ailleurs, éc
 
 ## Boucles, conditions et variables
 
-Les lignes qui commencent par `@for`, `@if`, `@elif`, `@else`, `@let`, `@set`, `@skip` ou `@end` ne
+Les lignes qui commencent par `@for`, `@if`, `@elif`, `@else`, `@let`, `@skip` ou `@end` ne
 s'affichent pas : elles répètent, choisissent ou préparent les lignes qui les suivent, jusqu'au `@end`.
 
 ### Répéter : `@for`
@@ -214,37 +224,35 @@ l'est. `@elif` et `@else` sont facultatifs.
 @end
 ```
 
-`@let` donne un nom à une valeur, pour les lignes qui suivent. Dans une boucle, il ne vaut que
-jusqu'à son `@end`.
+`@let` donne un nom à une valeur, pour les lignes qui suivent. Si le nom existe déjà, sa valeur
+est remplacée, même à l'intérieur d'une boucle : la nouvelle valeur reste après le `@end`.
+Le nom de l'élément d'une boucle (`i` ci-dessus) existe aussi après son `@end`, avec sa
+dernière valeur.
 
-### Changer une valeur : `@set`
-
-`@set` change la valeur d'un nom déjà défini par `@let`, même depuis l'intérieur d'une boucle :
-la nouvelle valeur reste après le `@end`. C'est ainsi qu'on accumule des valeurs, par exemple
-pour construire un tableau dont les colonnes sont calculées :
+C'est ainsi qu'on accumule des valeurs, par exemple pour construire un tableau dont les
+colonnes sont calculées :
 
 ```md
 @let entete = "| × |"
 @let separateur = "|---|"
 @for j in 1..5
-@set entete = entete + " " + j + " |"
-@set separateur = separateur + "---|"
+@let entete = entete + " " + j + " |"
+@let separateur = separateur + "---|"
 @end
 ${entete}
 ${separateur}
 @for i in 1..5
 @let cases = []
 @for j in 1..5
-@set cases = cases + [i * j]
+@let cases = cases.push(i * j)
 @end
-| **${i}** | ${join(cases, " | ")} |
+| **${i}** | ${cases.join(" | ")} |
 @end
 ```
 
-Une ligne de tableau doit tenir sur **une seule ligne** : on la prépare dans une variable avec
-`@set` (ou une liste avec `join()`), puis on l'affiche avec `${…}`. Si le nom n'a jamais été
-défini par `@let`, `@set` affiche une erreur. Au contraire, un `@let` dans une boucle crée un
-nouveau nom, qui disparaît à son `@end`.
+Une ligne de tableau doit tenir sur **une seule ligne** : on la prépare dans un nom (un texte,
+ou une liste avec `join()`), puis on l'affiche avec `${…}`. Pour repartir de zéro à chaque tour,
+redonnez sa valeur de départ au début de la boucle, comme `@let cases = []` ci-dessus.
 
 ### Les règles à connaître
 

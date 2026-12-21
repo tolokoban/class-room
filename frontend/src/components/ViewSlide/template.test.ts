@@ -76,6 +76,16 @@ describe("evaluateExpression()", () => {
     ['split(2024, "")', ["2", "0", "2", "4"]],
     ['split("", ",")', [""]],
     ['join(split("a b c", " "), "+")', "a+b+c"],
+    ["push([1, 2], 3)", [1, 2, 3]],
+    ["push([], [1])", [[1]]],
+    ["pop([1, 2, 3])", [1, 2]],
+    ["pop([])", []],
+    ['"a,b".split(",")', ["a", "b"]],
+    ["[1].push(2).push(3).pop()", [1, 2]],
+    ['(1..3).join("-")', "1-2-3"],
+    ['"x;y".split(";")[1]', "y"],
+    ['1 + [1, 2].pop().join("")', "11"],
+    ["1.5 + 1", 2.5],
   ])("%s → %s", (expression, expected) => {
     expect(run(expression)).toEqual(expected);
   });
@@ -107,6 +117,13 @@ describe("evaluateExpression()", () => {
     "join([1], [2])",
     'split([1], ",")',
     'split("a", ",", 1)',
+    "push([1])",
+    "pop(1)",
+    "pop([1], 2)",
+    "[1].",
+    "[1].2",
+    "[1].pop",
+    "[1].unknown()",
   ])("throws on %s", (expression) => {
     expect(() => run(expression)).toThrow(ExpressionError);
   });
@@ -196,7 +213,7 @@ describe("applyTemplates() with statements", () => {
     expect(lines("@if 0", "A", "@end", "D")).toEqual(["D"]);
   });
 
-  it("defines variables, local to the loops", () => {
+  it("defines variables, without block scope", () => {
     expect(
       lines(
         "@let n = 2",
@@ -204,10 +221,12 @@ describe("applyTemplates() with statements", () => {
         "@let square = i * i",
         "${square}",
         "@end",
-        "${square}",
+        "${square} ${i}",
       ),
-    ).toEqual(["1", "4", "⟦unknownVariable square | ${square}⟧"]);
-    expect(lines("@for i in 1..2", "@end", "${i}")).toEqual(["⟦unknownVariable i | ${i}⟧"]);
+    ).toEqual(["1", "4", "4 2"]);
+    // A loop over an empty list does not define its variable.
+    expect(lines("@for i in 1..0", "@end", "${i}")).toEqual(["⟦unknownVariable i | ${i}⟧"]);
+    expect(lines("${toString}")).toEqual(["⟦unknownVariable toString | ${toString}⟧"]);
   });
 
   it("does not modify the context", () => {
@@ -363,62 +382,35 @@ describe("applyTemplates() with statements", () => {
     ]);
   });
 
-  it("changes the closest variable with @set, even from inside of the loops", () => {
+  it("changes a variable defined before a loop with @let", () => {
     expect(
       lines(
         '@let row = "|"',
         "@for i in 1..3",
-        "@let square = i * i",
-        '@set row = row + " " + square + " |"',
+        '@let row = row + " " + i * i + " |"',
         "@end",
         "${row}",
       ),
     ).toEqual(["| 1 | 4 | 9 |"]);
-    // `@set` changes the variable of the closest scope that defines it: here, the one of the loop.
-    expect(
-      lines(
-        "@let x = 1",
-        "@for i in 1..2",
-        "@let x = 10",
-        "@set x = x + i",
-        "${x}",
-        "@end",
-        "${x}",
-      ),
-    ).toEqual(["11", "12", "1"]);
   });
 
-  it("refuses @set on an unknown variable, or with a wrong syntax", () => {
-    expect(lines("@set x = 1", "@set 1 = 2", "@set y", "${x}")).toEqual([
-      "⟦@unknownVariable x | @set x = 1⟧",
-      "⟦@setSyntax | @set 1 = 2⟧",
-      "⟦@setSyntax | @set y⟧",
-      "⟦unknownVariable x | ${x}⟧",
-    ]);
-  });
-
-  it("does not modify the context with @set", () => {
-    applyTemplates("@set slideIndex = 5", CONTEXT);
-    expect(CONTEXT.variables.slideIndex).toBe(2);
-  });
-
-  it("builds a table with @set and join()", () => {
+  it("builds a table with @let, push() and join()", () => {
     expect(
       lines(
         '@let header = "| × |"',
         '@let separator = "|---|"',
         "@for j in 1..3",
-        '@set header = header + " " + j + " |"',
-        '@set separator = separator + "---|"',
+        '@let header = header + " " + j + " |"',
+        '@let separator = separator + "---|"',
         "@end",
         "${header}",
         "${separator}",
         "@for i in 1..2",
         "@let cells = []",
         "@for j in 1..3",
-        "@set cells = cells + [i * j]",
+        "@let cells = cells.push(i * j)",
         "@end",
-        '| **${i}** | ${join(cells, " | ")} |',
+        '| **${i}** | ${cells.join(" | ")} |',
         "@end",
       ),
     ).toEqual([

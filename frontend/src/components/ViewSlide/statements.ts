@@ -16,12 +16,13 @@
  * @end
  * ```
  *
- * - `@for item in list` or `@for index, item in list` repeats the lines up to its `@end`:
- *   the variables are only defined inside of the loop. `@let` inside a loop is local to it too.
+ * - `@for item in list` or `@for index, item in list` repeats the lines up to its `@end`.
  * - `@if`, `@elif`, `@else` keep the lines of the first true condition, up to the `@end`.
- * - `@let name = expression` defines a variable for the lines that follow.
- * - `@set name = expression` changes the value of the closest variable with this name, even if it
- *   is defined outside of the loop: it is the way to accumulate values in a loop.
+ * - `@let name = expression` defines a variable, or changes its value, for the lines that follow.
+ *
+ * There is no block scope (as in Python): a variable defined in a loop, the variables of the
+ * `@for` included, still exists after its `@end`, with its last value. So `@let` in a loop can
+ * accumulate values in a variable defined before it.
  * - `@skip first` (or `@skip last`) keeps the lines up to its `@end`, except for the first (or
  *   the last) iteration of the closest `@for` around it: for the separators between the items.
  *
@@ -49,7 +50,7 @@ export const MAX_ITERATIONS = 10_000;
 export type TemplateNode =
   | { kind: "lines"; code: boolean; lines: string[] }
   | ErrorNode
-  | { kind: "let" | "set"; line: string; name: string; expression: string }
+  | { kind: "let"; line: string; name: string; expression: string }
   | ForNode
   | IfNode
   | SkipNode;
@@ -92,8 +93,8 @@ interface LoopState {
 /** Renders the text lines (not the code) with the variables of their scope. */
 export type TextRenderer = (text: string, context: ExpressionContext) => string;
 
-const RX_STATEMENT = /^\s*@(for|if|elif|else|end|let|set|skip)\b(.*)$/;
-const RX_STATEMENT_ANYWHERE = /^\s*@(?:for|if|elif|else|end|let|set|skip)\b/m;
+const RX_STATEMENT = /^\s*@(for|if|elif|else|end|let|skip)\b(.*)$/;
+const RX_STATEMENT_ANYWHERE = /^\s*@(?:for|if|elif|else|end|let|skip)\b/m;
 const RX_FENCE = /^\s*(```|~~~)/;
 const RX_FOR = /^\s+([A-Za-z_]\w*)(?:\s*,\s*([A-Za-z_]\w*))?\s+in\s+(\S.*)$/;
 const RX_SKIP = /^\s+(first|last)\s*$/;
@@ -193,7 +194,7 @@ function parseStatement(
     stack.pop();
   } else {
     const [, variable, expression] = RX_LET.exec(args)!;
-    body.push({ kind: name === "set" ? "set" : "let", line, name: variable, expression });
+    body.push({ kind: "let", line, name: variable, expression });
   }
 }
 
@@ -219,8 +220,6 @@ function getSyntaxError(
       return RX_FOR.test(args) ? null : { code: "forSyntax", args: [] };
     case "let":
       return RX_LET.test(args) ? null : { code: "letSyntax", args: [] };
-    case "set":
-      return RX_LET.test(args) ? null : { code: "setSyntax", args: [] };
     case "if":
     case "elif":
       if (name === "elif" && !hasIf) return { code: "noOpenIf", args: [name] };
@@ -235,16 +234,6 @@ function getSyntaxError(
       if (!hasBlock) return { code: "endWithoutBlock", args: [] };
       return blank ? null : { code: "nothingExpected", args: [name] };
   }
-}
-
-type Variables = ExpressionContext["variables"];
-
-/** @returns The scope (in the prototype chain of `variables`) that defines `name`, if any. */
-function findOwner(variables: Variables, name: string): Variables | null {
-  for (let scope: Variables | null = variables; scope; scope = Object.getPrototypeOf(scope)) {
-    if (Object.prototype.hasOwnProperty.call(scope, name)) return scope;
-  }
-  return null;
 }
 
 function isSkipped(which: SkipNode["which"], { index, count }: LoopState): boolean {
@@ -263,11 +252,8 @@ function pushLine(body: TemplateNode[], line: string, code: boolean) {
 
 /**
  * @returns The markdown of the tree, with the variables of `context`.
- * `context` is not modified: `@let` and `@set` change a copy of its variables.
- *
- * The variables of a scope are an object whose prototype is the variables of the scope around
- * it: the expressions read them all, `@let` defines its variable in the scope of its lines, and
- * `@set` changes the variable in the scope where it is defined.
+ * `context` is not modified: `@let` and the loops change a copy of its variables, shared by all
+ * the lines (there is no block scope). The copy has no prototype: `${toString}` is unknown.
  */
 export function renderStatements(
   nodes: TemplateNode[],
@@ -275,7 +261,10 @@ export function renderStatements(
   renderText: TextRenderer,
 ): string {
   const output: string[] = [];
-  const variables: Variables = Object.assign(Object.create(null), context.variables);
+  const variables: ExpressionContext["variables"] = Object.assign(
+    Object.create(null),
+    context.variables,
+  );
   const scope = { ...context, variables };
   new Renderer(renderText, output).render(nodes, scope, null);
   return output.join("\n");
@@ -303,14 +292,6 @@ class Renderer {
         case "let":
           this.attempt(node.line, () => {
             scope.variables[node.name] = evaluateExpression(node.expression, scope);
-          });
-          break;
-        case "set":
-          this.attempt(node.line, () => {
-            const owner = findOwner(scope.variables, node.name);
-            if (!owner) throw new ExpressionError("unknownVariable", node.name);
-
-            owner[node.name] = evaluateExpression(node.expression, scope);
           });
           break;
         case "if":
@@ -353,10 +334,9 @@ class Renderer {
         this.error(node.line, "tooManyIterations", [toText(MAX_ITERATIONS)]);
         return;
       }
-      const variables: Variables = Object.create(scope.variables);
-      variables[node.item] = item;
-      if (node.index) variables[node.index] = index;
-      this.render(node.body, { ...scope, variables }, { index, count });
+      scope.variables[node.item] = item;
+      if (node.index) scope.variables[node.index] = index;
+      this.render(node.body, scope, { index, count });
     }
   }
 

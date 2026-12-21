@@ -4,6 +4,8 @@
  * - Values: numbers (`12`, `0.5`), strings (`"…"` or `'…'`, with `\` escapes) and lists
  *   (`[1, "a", [2]]`). A list is read with an index from 0: `list[0]`.
  * - Variables (`slideIndex`) and function calls (`tagCount("EXERCISE")`), given by the context.
+ *   A call can also be written as a method of its first argument: `list.join(", ")` is
+ *   `join(list, ", ")`. The methods are applied before the operators: `(1..3).join(",")`.
  * - Operators, from the lowest precedence to the highest:
  *   `? :`, `||`, `&&`, `==` `!=`, `<` `<=` `>` `>=`, `..`, `+` `-`, `*` `/` `%`, unary `-` `+` `!`.
  * - `a..b` is the list of the integers from `a` to `b`, both included (empty if `b < a`).
@@ -94,7 +96,7 @@ const OPERATORS = [
   "/",
   "%",
   "!",
-].concat(["?", ":", "(", ")", "[", "]", ","]);
+].concat(["?", ":", "(", ")", "[", "]", ",", "."]);
 const RX_NUMBER = /^\d+(?:\.\d+)?/;
 const RX_NAME = /^[A-Za-z_]\w*/;
 
@@ -188,11 +190,25 @@ class Parser {
     if (operator) return { kind: "unary", operator, operand: this.parseUnary() };
 
     let node = this.parsePrimary();
-    while (this.accept("[")) {
-      node = { kind: "index", list: node, index: this.parseExpression() };
-      this.expect("]");
+    for (;;) {
+      if (this.accept("[")) {
+        node = { kind: "index", list: node, index: this.parseExpression() };
+        this.expect("]");
+      } else if (this.accept(".")) {
+        node = this.parseMethod(node);
+      } else {
+        return node;
+      }
     }
-    return node;
+  }
+
+  /** `object.name(args…)` (after the dot): the call `name(object, args…)`. */
+  private parseMethod(object: Node): Node {
+    const token = this.tokens[this.position++];
+    if (token?.kind !== "name") throw new ExpressionError("methodExpected");
+
+    this.expect("(");
+    return { kind: "call", name: token.value, args: [object, ...this.parseItems(")")] };
   }
 
   private parsePrimary(): Node {

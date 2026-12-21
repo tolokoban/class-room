@@ -5,14 +5,14 @@
  * - `slideIndex`, `slideCount`: like `--slide-index` and `--slide-count`;
  * - `tagIndex("TAG")`: like `--tag-TAG-index`, or `-1` if the slide does not have the tag;
  * - `tagCount("TAG")`: like `--tag-TAG-count`, or `0` if no slide has the tag;
- * - the functions of `functions.ts` (`join()`, `split()`).
+ * - the functions of `functions.ts` (`join()`, `split()`, `push()`, `pop()`).
  *
  * A template is left as it is if it is in code (a fenced block or inline code), or if it is
  * escaped (`\${`). If its expression is not valid (syntax, unknown name, division by zero…),
  * or if it has no `}`, it is replaced by an error (see `template-error.ts`).
  * An expression can be written on several lines: it goes from `${` to the matching `}`.
  *
- * The lines `@for`, `@if`, `@let`, `@set`… are statements: loops, conditions and variables
+ * The lines `@for`, `@if`, `@let`… are statements: loops, conditions and variables
  * (see `statements.ts`).
  */
 
