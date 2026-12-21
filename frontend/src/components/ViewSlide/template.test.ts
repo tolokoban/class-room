@@ -68,6 +68,14 @@ describe("evaluateExpression()", () => {
     ["[1, 2] == [1, 2]", 1],
     ["[1, 2] != [1]", 1],
     ["[] ? 1 : 0", 0],
+    ['join(1..3, " | ")', "1 | 2 | 3"],
+    ['join([], ",")', ""],
+    ['join([0.5, "a", [1, 2]], "-")', "0.5-a-1, 2"],
+    ['split("a,b,,c", ",")', ["a", "b", "", "c"]],
+    ['split("ab😀", "")', ["a", "b", "😀"]],
+    ['split(2024, "")', ["2", "0", "2", "4"]],
+    ['split("", ",")', [""]],
+    ['join(split("a b c", " "), "+")', "a+b+c"],
   ])("%s → %s", (expression, expected) => {
     expect(run(expression)).toEqual(expected);
   });
@@ -94,6 +102,11 @@ describe("evaluateExpression()", () => {
     "0..100000",
     "[1] < [2]",
     "[1] + 1",
+    "join(1..3)",
+    'join("abc", ",")',
+    "join([1], [2])",
+    'split([1], ",")',
+    'split("a", ",", 1)',
   ])("throws on %s", (expression) => {
     expect(() => run(expression)).toThrow(ExpressionError);
   });
@@ -350,13 +363,75 @@ describe("applyTemplates() with statements", () => {
     ]);
   });
 
-  it("does not take other words for statements", () => {
-    expect(lines("@format", "@iffy", "@skipper", "\\@for i in 1..2", "@endless")).toEqual([
-      "@format",
-      "@iffy",
-      "@skipper",
-      "\\@for i in 1..2",
-      "@endless",
+  it("changes the closest variable with @set, even from inside of the loops", () => {
+    expect(
+      lines(
+        '@let row = "|"',
+        "@for i in 1..3",
+        "@let square = i * i",
+        '@set row = row + " " + square + " |"',
+        "@end",
+        "${row}",
+      ),
+    ).toEqual(["| 1 | 4 | 9 |"]);
+    // `@set` changes the variable of the closest scope that defines it: here, the one of the loop.
+    expect(
+      lines(
+        "@let x = 1",
+        "@for i in 1..2",
+        "@let x = 10",
+        "@set x = x + i",
+        "${x}",
+        "@end",
+        "${x}",
+      ),
+    ).toEqual(["11", "12", "1"]);
+  });
+
+  it("refuses @set on an unknown variable, or with a wrong syntax", () => {
+    expect(lines("@set x = 1", "@set 1 = 2", "@set y", "${x}")).toEqual([
+      "⟦@unknownVariable x | @set x = 1⟧",
+      "⟦@setSyntax | @set 1 = 2⟧",
+      "⟦@setSyntax | @set y⟧",
+      "⟦unknownVariable x | ${x}⟧",
     ]);
+  });
+
+  it("does not modify the context with @set", () => {
+    applyTemplates("@set slideIndex = 5", CONTEXT);
+    expect(CONTEXT.variables.slideIndex).toBe(2);
+  });
+
+  it("builds a table with @set and join()", () => {
+    expect(
+      lines(
+        '@let header = "| × |"',
+        '@let separator = "|---|"',
+        "@for j in 1..3",
+        '@set header = header + " " + j + " |"',
+        '@set separator = separator + "---|"',
+        "@end",
+        "${header}",
+        "${separator}",
+        "@for i in 1..2",
+        "@let cells = []",
+        "@for j in 1..3",
+        "@set cells = cells + [i * j]",
+        "@end",
+        '| **${i}** | ${join(cells, " | ")} |',
+        "@end",
+      ),
+    ).toEqual([
+      "| × | 1 | 2 | 3 |",
+      "|---|---|---|---|",
+      "| **1** | 1 | 2 | 3 |",
+      "| **2** | 2 | 4 | 6 |",
+    ]);
+  });
+
+  it("does not take other words for statements", () => {
+    expect(
+      lines("@format", "@iffy", "@skipper", "@settings", "\\@for i in 1..2", "@endless"),
+    ).toEqual(["@format", "@iffy", "@skipper", "@settings", "\\@for i in 1..2", "@endless"]);
   });
 });

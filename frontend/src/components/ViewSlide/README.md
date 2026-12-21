@@ -119,7 +119,7 @@ A pragma is a line that starts with `@`, after at most 3 spaces. It is never dis
 Pragmas inside code blocks (` ``` ` or `~~~`) are ignored.
 
 The templates (`${expression}`, see `template.ts`) and the statements (`@for`, `@if`, `@elif`,
-`@else`, `@let`, `@skip`, `@end`, at any indentation, see `statements.ts`) are applied before: they can
+`@else`, `@let`, `@set`, `@skip`, `@end`, at any indentation, see `statements.ts`) are applied before: they can
 generate pragmas. Their names are reserved. Their errors are displayed in the slide, translated,
 on the error color (see `template-error.ts` and `<TemplateError>`).
 

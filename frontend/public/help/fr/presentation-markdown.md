@@ -129,7 +129,12 @@ Dans une expression, vous pouvez utiliser :
   `+` colle les textes : `"Exercice " + (tagIndex("EXERCICE") + 1)` ;
 - les comparaisons `==`, `!=`, `<`, `<=`, `>` et `>=`, et `&&` (et), `||` (ou), `!` (non) ;
 - le choix `condition ? si vrai : si faux`. `0`, `""` et `[]` (la liste vide) sont faux, le
-  reste est vrai.
+  reste est vrai ;
+- `join(liste, séparateur)` : les éléments de la liste collés en un seul texte, séparés par le
+  séparateur. `join(1..3, " | ")` donne « 1 | 2 | 3 » ;
+- `split(texte, séparateur)` : la liste des morceaux du texte entre les séparateurs.
+  `split("Anne,Bob", ",")` donne `["Anne", "Bob"]` ; avec `""`, la liste de ses caractères.
+  Les morceaux sont toujours des textes, même s'ils ressemblent à des nombres.
 
 Une longue expression peut s'écrire sur plusieurs lignes : elle va de `${` jusqu'à son `}`.
 
@@ -145,7 +150,7 @@ un bloc de code) ne sont jamais remplacés. Pour afficher `${…}` ailleurs, éc
 
 ## Boucles, conditions et variables
 
-Les lignes qui commencent par `@for`, `@if`, `@elif`, `@else`, `@let`, `@skip` ou `@end` ne
+Les lignes qui commencent par `@for`, `@if`, `@elif`, `@else`, `@let`, `@set`, `@skip` ou `@end` ne
 s'affichent pas : elles répètent, choisissent ou préparent les lignes qui les suivent, jusqu'au `@end`.
 
 ### Répéter : `@for`
@@ -211,6 +216,35 @@ l'est. `@elif` et `@else` sont facultatifs.
 
 `@let` donne un nom à une valeur, pour les lignes qui suivent. Dans une boucle, il ne vaut que
 jusqu'à son `@end`.
+
+### Changer une valeur : `@set`
+
+`@set` change la valeur d'un nom déjà défini par `@let`, même depuis l'intérieur d'une boucle :
+la nouvelle valeur reste après le `@end`. C'est ainsi qu'on accumule des valeurs, par exemple
+pour construire un tableau dont les colonnes sont calculées :
+
+```md
+@let entete = "| × |"
+@let separateur = "|---|"
+@for j in 1..5
+@set entete = entete + " " + j + " |"
+@set separateur = separateur + "---|"
+@end
+${entete}
+${separateur}
+@for i in 1..5
+@let cases = []
+@for j in 1..5
+@set cases = cases + [i * j]
+@end
+| **${i}** | ${join(cases, " | ")} |
+@end
+```
+
+Une ligne de tableau doit tenir sur **une seule ligne** : on la prépare dans une variable avec
+`@set` (ou une liste avec `join()`), puis on l'affiche avec `${…}`. Si le nom n'a jamais été
+défini par `@let`, `@set` affiche une erreur. Au contraire, un `@let` dans une boucle crée un
+nouveau nom, qui disparaît à son `@end`.
 
 ### Les règles à connaître
 
