@@ -22,6 +22,17 @@ export const PLANE_BOX_KEYS = ["left", "top", "right", "bottom", "width", "heigh
 
 export type PlaneBoxKey = (typeof PLANE_BOX_KEYS)[number];
 
+/**
+ * The size (`width` or `height`) of a markdown plane that fits its content
+ * (see `isPlaneAutoSizeAllowed()`).
+ */
+export const PLANE_AUTO = "auto";
+
+/** @returns `true` if the attribute `key` of a plane filled with `fill` can be `auto`. */
+export function isPlaneAutoSizeAllowed(fill: string, key: PlaneBoxKey): boolean {
+  return isPlaneMarkdown(fill) && (key === "width" || key === "height");
+}
+
 /** The fill of a plane whose content is markdown (see `SlidePlane.markdown`). */
 export const PLANE_MARKDOWN = "markdown";
 
@@ -123,7 +134,8 @@ export function sanitizePlanes(value: unknown): SlidePlane[] {
     if (isPlaneMarkdown(item.fill)) sanitizeMarkdownPlane(plane, item);
     for (const key of PLANE_BOX_KEYS) {
       const length = item[key];
-      if (parsePlaneLength(length)) plane[key] = length as string;
+      const isAuto = length === PLANE_AUTO && isPlaneAutoSizeAllowed(item.fill, key);
+      if (isAuto || parsePlaneLength(length)) plane[key] = length as string;
     }
     planes.push(plane);
   }
@@ -153,6 +165,7 @@ const BACKGROUND_SIZES: Record<PlaneMode, string> = {
  * position. On each axis, the missing attributes are `0` (start and end) and `100%` (size):
  * - without size, the plane goes from its start to its end;
  * - with a size, it is placed from its start, or from its end if only the end is given.
+ *   A size `auto` (markdown only) fits the content.
  * @param resolveUrl Gives the real URL of an image (`image:12`).
  */
 export function getPlaneCss(

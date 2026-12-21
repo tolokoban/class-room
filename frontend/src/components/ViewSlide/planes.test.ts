@@ -45,6 +45,18 @@ describe("sanitizePlanes", () => {
     ]);
   });
 
+  it("should accept the size auto for the markdown planes only", () => {
+    expect(
+      sanitizePlanes([
+        { fill: "markdown", width: "auto", height: "auto", left: "auto" },
+        { fill: "#000000", width: "auto", height: "10%" },
+      ]),
+    ).toEqual([
+      { fill: "markdown", width: "auto", height: "auto" },
+      { fill: "#000000", height: "10%" },
+    ]);
+  });
+
   it("should return an empty list for anything else than an array", () => {
     expect(sanitizePlanes({ fill: "#000000" })).toEqual([]);
   });
@@ -92,6 +104,18 @@ describe("getPlaneCss", () => {
       top: "0",
       bottom: "0",
       opacity: "0.5",
+      pointerEvents: "none",
+    });
+  });
+
+  it("should place a plane of size auto like a sized one", () => {
+    expect(
+      getPlaneCss({ fill: "markdown", right: "2%", width: "auto", height: "auto" }, resolve),
+    ).toEqual({
+      right: "2%",
+      width: "auto",
+      top: "0",
+      height: "auto",
       pointerEvents: "none",
     });
   });

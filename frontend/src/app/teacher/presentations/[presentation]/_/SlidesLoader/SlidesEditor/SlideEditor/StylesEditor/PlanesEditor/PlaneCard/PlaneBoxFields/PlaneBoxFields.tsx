@@ -1,6 +1,6 @@
 import { Theme } from "@tolokoban/ui";
 
-import { PlaneBoxKey, SlidePlane } from "@/components/ViewSlide";
+import { isPlaneAutoSizeAllowed, PlaneBoxKey, SlidePlane } from "@/components/ViewSlide";
 
 import { setPlaneAttribute } from "../../planes";
 import { PlaneLengthField } from "./PlaneLengthField";
@@ -18,7 +18,8 @@ export interface PlaneBoxFieldsProps {
 
 /**
  * The position (`left`, `top`, `right`, `bottom`: `0` by default) and the size (`width`,
- * `height`: `100%` by default) of a plane, like the CSS properties (see `getPlaneCss()`).
+ * `height`: `100%` by default, or `auto` for markdown) of a plane, like the CSS properties
+ * (see `getPlaneCss()`).
  */
 export function PlaneBoxFields({ className, value, onChange }: PlaneBoxFieldsProps) {
   const tr = useTranslation();
@@ -27,6 +28,7 @@ export function PlaneBoxFields({ className, value, onChange }: PlaneBoxFieldsPro
       label={tr[key]}
       value={value[key]}
       placeholder={key === "width" || key === "height" ? "100%" : "0"}
+      allowAuto={isPlaneAutoSizeAllowed(value.fill, key)}
       onChange={(length) => onChange((plane) => setPlaneAttribute(plane, key, length))}
     />
   );

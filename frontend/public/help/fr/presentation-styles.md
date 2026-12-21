@@ -60,6 +60,10 @@ reculer d'un cran. La corbeille le supprime.
 
 ### Les calques Markdown
 
+Sa **largeur** et sa **hauteur** peuvent aussi être `auto` (dans la liste des unités) : le calque
+prend alors la taille de son contenu. Comme pour une taille donnée, il est placé depuis la gauche
+(ou le haut), sauf si seule la droite (ou le bas) est remplie.
+
 En plus de l'opacité, de la position et de la taille, un calque **Markdown** a deux onglets :
 
 - **Contenu** : le texte du calque, en markdown (titres, listes, images `image:12`…) ;
